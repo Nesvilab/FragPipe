@@ -1,10 +1,10 @@
-![Release](https://img.shields.io/github/release/Nesvilab/FragPipe.svg) ![Downloads](https://img.shields.io/github/downloads/Nesvilab/FragPipe/total.svg) ![Docker pulls](https://img.shields.io/docker/pulls/fcyucn/fragpipe) ![Downloads](https://img.shields.io/github/downloads/Nesvilab/FragPipe/latest/total.svg)
+![Release](https://img.shields.io/github/v/release/Nesvilab/FragPipe.svg) ![Downloads](https://img.shields.io/github/downloads/Nesvilab/FragPipe/total.svg) ![Docker pulls](https://img.shields.io/docker/pulls/fcyucn/fragpipe) ![Downloads](https://img.shields.io/github/downloads/Nesvilab/FragPipe/latest/total.svg)
 
 <div align="center">
 <img src="https://raw.githubusercontent.com/Nesvilab/FragPipe/master/images/fragpipe-01.png" width="350px"/>
 </div>
 
-FragPipe is a comprehensive computational platform designed for the analysis of mass spectrometry-based proteomics data. It includes a Graphical User Interface and pipeline wrapper code (FragPipe-GUI), distributed alongside various independent software tools and workflow files. FragPipe can be run using GUI or in the command line mode, on Windows, Linux, or in the cloud environment. It is powered by [MSFragger](https://msfragger.nesvilab.org/) - an ultrafast proteomic search engine suitable for both conventional and "open" (wide precursor mass tolerance) peptide identification. FragPipe includes Percolator and the [Philosopher](https://nesvilab.github.io/philosopher/) toolkit for downstream post-processing of MSFragger search results (PeptideProphet, iProphet, ProteinProphet), FDR filtering, and multi-experiment summary report generation. FragPipe includes MSBooster module for deep-learning based rescoring of peptide identifications. [Crystal-C](https://www.nesvilab.org/Crystal-C/) and [PTM-Shepherd](https://github.com/Nesvilab/PTM-Shepherd) are included to aid interpretation of results from "open" and "mass offset" searches for post-translational modifications (PTM). FragPipe supports all modes of quantification, including MS1-based isotope labeling (e.g. SILAC) or MS1-based label-free quantification with FDR-controlled match-between-run (LFQ-MBR) using IonQuant [IonQuant](http://ionquant.nesvilab.org/), TMT/iTRAQ isobaric labeling-based quantification using IonQuant and [TMT-Integrator](http://tmt-integrator.nesvilab.org/). FragPipe provides a comprehensive list of workflows for the analysis of data independent acquisition (DIA) data with MSFragger-DIA, DIA-Umpire/MSFragger, and diaTracer/MSFragger workflows for direct ("library-free") peptide identification from DIA files, spectral library building with EasyPQP, and extraction of quantification using DIA-NN and Skyline.     
+FragPipe is a comprehensive computational platform designed for the analysis of mass spectrometry-based proteomics data. It includes a Graphical User Interface and pipeline wrapper code (FragPipe-GUI), distributed alongside various independent software tools and workflow files. FragPipe can be run using GUI or in the command line mode, on Windows, Linux, or in the cloud environment. It is powered by [MSFragger](https://msfragger.nesvilab.org/) - an ultrafast proteomic search engine suitable for both conventional and "open" (wide precursor mass tolerance) peptide identification. FragPipe includes Percolator and the [Philosopher](https://nesvilab.github.io/philosopher/) toolkit for downstream post-processing of MSFragger search results (PeptideProphet, iProphet, ProteinProphet), FDR filtering, and multi-experiment summary report generation. FragPipe includes MSBooster module for deep-learning based rescoring of peptide identifications. [Crystal-C](https://www.nesvilab.org/Crystal-C/) and [PTM-Shepherd](https://github.com/Nesvilab/PTM-Shepherd) are included to aid interpretation of results from "open" and "mass offset" searches for post-translational modifications (PTM). FragPipe supports all modes of quantification, including MS1-based isotope labeling (e.g. SILAC) or MS1-based label-free quantification with FDR-controlled match-between-run (LFQ-MBR) using IonQuant [IonQuant](https://ionquant.nesvilab.org/), TMT/iTRAQ isobaric labeling-based quantification using IonQuant and [TMT-Integrator](https://tmt-integrator.nesvilab.org/). FragPipe provides a comprehensive list of workflows for the analysis of data independent acquisition (DIA) data with MSFragger-DIA, DIA-Umpire/MSFragger, and diaTracer/MSFragger workflows for direct ("library-free") peptide identification from DIA files, spectral library building with EasyPQP, and extraction of quantification using DIA-NN and Skyline.     
 
 
 ### [Download](https://github.com/Nesvilab/FragPipe/releases)
@@ -84,15 +84,15 @@ _Quantification from Thermo .raw files with DIA-NN requires installation of Ther
 - [MSBooster](https://github.com/Nesvilab/MSBooster)
 - [Philosopher wiki](https://github.com/Nesvilab/philosopher/wiki)
 - [PTM-Shepherd](https://ptmshepherd.nesvilab.org/)
-- [IonQuant](http://ionquant.nesvilab.org/)
-- [TMT-Integrator](http://tmt-integrator.nesvilab.org/)
+- [IonQuant](https://ionquant.nesvilab.org/)
+- [TMT-Integrator](https://tmt-integrator.nesvilab.org/)
 
 #### Questions and Technical Support
 View previous questions/bug reports in the
 [FragPipe issue tracker](https://github.com/Nesvilab/FragPipe/issues).
 
 For other tools developed by Nesvizhskii lab, visit our website 
-[nesvilab.org](http://www.nesvilab.org)
+[nesvilab.org](https://www.nesvilab.org)
 
 #### How to Run
 - **Windows**:
@@ -109,7 +109,7 @@ FragPipe is open source and the output is currently supported by the following s
 - [AlphaMap](https://github.com/MannLabs/alphamap)
 - [directLFQ](https://github.com/MannLabs/directlfq)
 - [DIA-NN](https://github.com/vdemichev/DiaNN)
-- [MSstats](http://msstats.org/)
+- [MSstats](https://msstats.org/)
 - [picked_group_fdr](https://github.com/kusterlab/picked_group_fdr)
 - [FragPipe-Analyst](http://fragpipe-analyst.nesvilab.org/)
 

@@ -213,7 +213,7 @@ MSBooster (new since v17.0) uses deep learning to predict additional features (i
  <br>
  
 ### PTMs
-For open search workflows, [PTM-Shepherd](https://github.com/Nesvilab/PTM-Shepherd/wiki/PTM-Shepherd) summarizes delta masses and provides reports on residue localization, retention time similarity, and more. For glyco workflows, PTM-Shepherd provides multi-attribute glycan assignment and FDR control, see [this section of the glyco tutorial](https://fragpipe.nesvilab.org/docs/tutorial_glyco.html#glycan-identification-and-fdr-in-ptm-shepherd) for more detail. 
+For open search workflows, [PTM-Shepherd](https://github.com/Nesvilab/PTM-Shepherd/wiki/2.-PTM-Shepherd-basics) summarizes delta masses and provides reports on residue localization, retention time similarity, and more. For glyco workflows, PTM-Shepherd provides multi-attribute glycan assignment and FDR control, see [this section of the glyco tutorial](https://fragpipe.nesvilab.org/docs/tutorial_glyco.html#glycan-identification-and-fdr-in-ptm-shepherd) for more detail. 
 
 ![](https://raw.githubusercontent.com/Nesvilab/FragPipe/gh-pages/images/fragpipe_tutorial-ptmshepherd.png)
 
@@ -223,7 +223,7 @@ For open search workflows, [PTM-Shepherd](https://github.com/Nesvilab/PTM-Shephe
 
 To perform label-free quantification or stable isotope-based quantification (e.g., SILAC, dimethyl), make sure 'Run MS1 quant' is selected. Analyses performed without any quantification method selected will report spectral counts by default. 
 
-[IonQuant](http://ionquant.nesvilab.org/) is the default LFQ tool in FragPipe. **Min ions** (default = 1) controls how many quantifiable ions are required for protein-level quantification. Select a **Protein quant** option (either top-N, e.g. summation of the top 3 most intense peptides, or MaxLFQ approach. The latter is recommended). Match-between-runs (**MBR**) is available for closed search workflows.
+[IonQuant](https://ionquant.nesvilab.org/) is the default LFQ tool in FragPipe. **Min ions** (default = 1) controls how many quantifiable ions are required for protein-level quantification. Select a **Protein quant** option (either top-N, e.g. summation of the top 3 most intense peptides, or MaxLFQ approach. The latter is recommended). Match-between-runs (**MBR**) is available for closed search workflows.
 
 ![](https://raw.githubusercontent.com/Nesvilab/FragPipe/gh-pages/images/share-lfq.png)
 

@@ -60,4 +60,4 @@ processedData <- dataProcess(raw, logTrans = 10)
 
 Details of the functions and options can be found [here](https://bioconductor.org/packages/release/bioc/manuals/MSstats/man/MSstats.pdf).
 
-With `processedData`, users can perform various downstream analyses described in the [MSstats user manual](http://msstats.org/wp-content/uploads/2020/02/MSstats_v3.18.1_manual_2020Feb26-v2.pdf).
+With `processedData`, users can perform various downstream analyses described in the [MSstats user manual](https://msstats.org/wp-content/uploads/2020/02/MSstats_v3.18.1_manual_2020Feb26-v2.pdf).

@@ -23,7 +23,7 @@ Options:
         --config-python <string>        # (optional) specify the location of the Python directory. If not specified, using the one in the cache.
 ```
 
-The built-in workflow files can be found in [https://github.com/Nesvilab/FragPipe/tree/develop/workflows](https://github.com/Nesvilab/FragPipe/tree/develop/workflows)
+The built-in workflow files can be found in [https://github.com/Nesvilab/FragPipe/tree/master/workflows](https://github.com/Nesvilab/FragPipe/tree/master/workflows)
 
 The manifest file format is `<path to LC-MS file>	<experiment name>	<bioreplicate>	<data type>`. The columns are separted by tab. The following is an example:
 ```test
