@@ -1,7 +1,7 @@
 - FragPipe GUI: open source (GPL 3.0)
 - DIA-Umpire: open source (GPL 3.0)
-- diaTracer: free academic [license](https://msfragger-upgrader.nesvilab.org/diatracer/diaTracer%20UM%20%23%202024-417%20Academic%20Research%20Use%20License%2005142024.pdf). Paid non-academic license (contact the University of Michigan Office of Technology Transfer (Drew Bennett, andbenne@umich.edu) to obtain a commercial license.)
-- MSFragger: free academic [license](https://msfragger-upgrader.nesvilab.org/upgrader/MSFragger-LICENSE.pdf). Paid non-academic license (contact the University of Michigan Office of Technology Transfer (Drew Bennett, andbenne@umich.edu) to obtain a commercial license.)
+- diaTracer: free academic [license](https://fragpipe.info/diatracer/LICENSE-ACADEMIC.pdf). Paid non-academic license (contact the University of Michigan Office of Technology Transfer (Drew Bennett, andbenne@umich.edu) to obtain a commercial license.)
+- MSFragger: free academic [license](https://fragpipe.info/msfragger/LICENSE-ACADEMIC.pdf). Paid non-academic license (contact the University of Michigan Office of Technology Transfer (Drew Bennett, andbenne@umich.edu) to obtain a commercial license.)
 - Crystal-C: open source (Apache 2.0)
 - MSBooster: open source (Apache 2.0)
 - PeptideProphet: open source (LGPL 2.0, GPL 2.0)
@@ -9,7 +9,7 @@
 - PTMProphet: open source (LGPL 2.0, GPL 2.0)
 - Philosopher: open source (GPL 3.0)
 - PTM-Shepherd: open source (Apache 2.0)
-- IonQuant: free academic [license](https://msfragger-upgrader.nesvilab.org/ionquant/IonQuant%20Academic%20Use%20License%2005162022.pdf). Paid non-academic license (contact the University of Michigan Office of Technology Transfer (Drew Bennett, andbenne@umich.edu) to obtain a commercial license.)
+- IonQuant: free academic [license](https://fragpipe.info/ionquant/LICENSE-ACADEMIC.pdf). Paid non-academic license (contact the University of Michigan Office of Technology Transfer (Drew Bennett, andbenne@umich.edu) to obtain a commercial license.)
 - TMT-Integrator: open source after the paper published
 - EasyPQP: open source (BSD 3-Clause)
 - DIA-NN: check https://github.com/vdemichev/DiaNN for the license information
