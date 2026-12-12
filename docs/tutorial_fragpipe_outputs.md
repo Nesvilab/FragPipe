@@ -61,7 +61,7 @@ Quantification results from MS1-based isotopic labeling experiments are generate
 ##### Configuration files
 * fragger.params - configuration file for [MSFragger](https://msfragger.nesvilab.org/) search parameters
 * fragpipe_[timestamp].config - configuration file for the entire FragPipe analysis
-* shepherd.config - parameter file for [PTM-Shepherd](https://ptmshepherd.nesvilab.org/)
+* shepherd.config - parameter file for [PTM-Shepherd](https://github.com/Nesvilab/PTM-Shepherd)
 * annotation.txt - annotation file containing labels for TMT/iTRAQ channels
 * tmt-integrator-conf.yml - configuration file for [TMT-Integrator](https://tmt-integrator.nesvilab.org/)
 
@@ -536,7 +536,7 @@ Quantification results from MS1-based isotopic labeling experiments are generate
 <br>
 
 ### global.profile.tsv
-##### `global.profile.tsv` reports the most prominent features from [PTM-Shepherd](https://ptmshepherd.nesvilab.org/) analysis of mass shifts observed from FDR-filtered open search results. Each row corresponds to a different detected mass shift, thus **not all PSMs will be represented in this table**. Please note that mass shifts are annotated based on UniMod mapping, thus they are not definitive chemical identities and should be used as a starting point along with localization and amino acid enrichment information. Unless otherwise indicated, values are summed from all datasets in the analysis. Column contents are listed below.
+##### `global.profile.tsv` reports the most prominent features from [PTM-Shepherd](https://github.com/Nesvilab/PTM-Shepherd) analysis of mass shifts observed from FDR-filtered open search results. Each row corresponds to a different detected mass shift, thus **not all PSMs will be represented in this table**. Please note that mass shifts are annotated based on UniMod mapping, thus they are not definitive chemical identities and should be used as a starting point along with localization and amino acid enrichment information. Unless otherwise indicated, values are summed from all datasets in the analysis. Column contents are listed below.
 
 **peak_apex** apex of the detected delta mass peak (in Da)
 
@@ -619,7 +619,7 @@ Quantification results from MS1-based isotopic labeling experiments are generate
 
 
 ### global.modsummary.tsv
-##### `global.modsummary.tsv` is a modification-centric table generated from [PTM-Shepherd](https://ptmshepherd.nesvilab.org/) summarization of mass shifts observed in open search workflows. Please note that mass shifts are annotated based on UniMod mapping, thus they are not definitive chemical identities and should be used as a starting point along with localization and amino acid enrichment information. Contents of each column are listed below.
+##### `global.modsummary.tsv` is a modification-centric table generated from [PTM-Shepherd](https://github.com/Nesvilab/PTM-Shepherd) summarization of mass shifts observed in open search workflows. Please note that mass shifts are annotated based on UniMod mapping, thus they are not definitive chemical identities and should be used as a starting point along with localization and amino acid enrichment information. Contents of each column are listed below.
 
 **Modification** Name/annotation of the modification (as found in the global.profile.tsv file)
 

@@ -83,7 +83,7 @@ _Quantification from Thermo .raw files with DIA-NN requires installation of Ther
 - [Crystal-C](https://www.nesvilab.org/Crystal-C/)
 - [MSBooster](https://github.com/Nesvilab/MSBooster)
 - [Philosopher wiki](https://github.com/Nesvilab/philosopher/wiki)
-- [PTM-Shepherd](https://ptmshepherd.nesvilab.org/)
+- [PTM-Shepherd](https://github.com/Nesvilab/PTM-Shepherd)
 - [IonQuant](https://ionquant.nesvilab.org/)
 - [TMT-Integrator](https://tmt-integrator.nesvilab.org/)
 
