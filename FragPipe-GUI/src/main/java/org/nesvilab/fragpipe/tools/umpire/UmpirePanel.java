@@ -47,9 +47,7 @@ import static org.nesvilab.utils.SwingUtils.isEnabledAndChecked;
 import org.nesvilab.fragpipe.Fragpipe;
 import org.nesvilab.fragpipe.api.Bus;
 import org.nesvilab.fragpipe.messages.MessageIsUmpireRun;
-import org.nesvilab.fragpipe.messages.NoteConfigCrystalC;
 import org.nesvilab.fragpipe.messages.NoteConfigPeptideProphet;
-import org.nesvilab.fragpipe.messages.NoteConfigPtmProphet;
 import org.nesvilab.fragpipe.messages.NoteConfigPtmShepherd;
 import org.nesvilab.fragpipe.messages.NoteConfigTmtI;
 import org.nesvilab.fragpipe.messages.NoteConfigUmpire;
@@ -57,9 +55,12 @@ import org.nesvilab.fragpipe.params.ThisAppProps;
 import org.nesvilab.fragpipe.tabs.TabWorkflow;
 import org.nesvilab.utils.StringUtils;
 import org.nesvilab.utils.SwingUtils;
+import org.nesvilab.utils.swing.Card;
 import org.nesvilab.utils.swing.FileChooserUtils;
 import org.nesvilab.utils.swing.FileChooserUtils.FcMode;
 import org.nesvilab.utils.swing.FormEntry;
+import org.nesvilab.utils.swing.FormGroup;
+import org.nesvilab.utils.swing.FormLayouts;
 import org.nesvilab.utils.swing.JPanelBase;
 import org.nesvilab.utils.swing.UiCheck;
 import org.nesvilab.utils.swing.UiCombo;
@@ -68,7 +69,6 @@ import java.awt.Component;
 import java.awt.Container;
 import java.awt.ItemSelectable;
 import java.awt.event.ActionEvent;
-import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -81,25 +81,16 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.stream.Stream;
-import javax.imageio.ImageIO;
-import javax.swing.BoxLayout;
-import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JFileChooser;
 import javax.swing.JFormattedTextField;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.border.TitledBorder;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.text.DefaultFormatterFactory;
 import javax.swing.text.NumberFormatter;
-import net.miginfocom.layout.CC;
-import net.miginfocom.layout.LC;
-import net.miginfocom.swing.MigLayout;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
@@ -110,7 +101,6 @@ public class UmpirePanel extends JPanelBase {
   public JCheckBox checkRunUmpireSe;
   private JPanel keyPanel;
   private JPanel pSe;
-  private ImageIcon icon;
   private UiCombo uiComboLoadDefaultsNames;
   private String customParamsPath = null;
   private FormEntry feQ1;
@@ -158,38 +148,24 @@ public class UmpirePanel extends JPanelBase {
   }
 
   protected void init() {
-    icon = new ImageIcon(Objects.requireNonNull(getClass().getResource("/org/nesvilab/fragpipe/icons/dia-umpire-16x16.png")));
-
-    this.setLayout(new MigLayout(new LC().flowY().fillX()));
-    this.setBorder(new TitledBorder("DIA spectrum deconvolution"));
-
-    LC lc = new LC();//.debug();
-
-    // Panel - top
-    JPanel pTop = mu.newPanel(mu.lcFillXNoInsetsTopBottom());
-
-    checkRunUmpireSe = new UiCheck("Run DIA-Umpire SE (signal extraction) for non-timsTOF data", null, false);
+    // the card's title; it enables keyPanel (getEnablementToggleComponent) and, through enablePanels, keyPanel and
+    // pSe, none of which holds it
+    checkRunUmpireSe = new UiCheck("DIA spectrum deconvolution for non-timsTOF data (DIA-Umpire SE)", null, false);
+    checkRunUmpireSe.setToolTipText("Run DIA-Umpire SE (signal extraction) for non-timsTOF data"); // its text until it titled the card
     checkRunUmpireSe.setName("diaumpire.run-diaumpire");
-    pTop.add(checkRunUmpireSe, new CC().spanX().wrap());
 
     checkRunUmpireSe.addItemListener(e -> {
       if (isRun()) {
-        Bus.post(new NoteConfigCrystalC(true));
         Bus.post(new NoteConfigPeptideProphet(true));
-        Bus.post(new NoteConfigPtmProphet(true));
         Bus.post(new NoteConfigPtmShepherd(true));
       } else {
         TabWorkflow tabWorkflow = Fragpipe.getStickyStrict(TabWorkflow.class);
         if (tabWorkflow.hasDataType("DIA") || tabWorkflow.hasDataType("GPF-DIA") || tabWorkflow.hasDataType("DIA-Lib")) {
-          Bus.post(new NoteConfigCrystalC(false));
           Bus.post(new NoteConfigPeptideProphet(false));
-          Bus.post(new NoteConfigPtmProphet(false));
           Bus.post(new NoteConfigPtmShepherd(false));
           Bus.post(new NoteConfigTmtI(false));
         } else if (tabWorkflow.hasDataType("DDA+")) {
-          Bus.post(new NoteConfigCrystalC(false));
           Bus.post(new NoteConfigPeptideProphet(false));
-          Bus.post(new NoteConfigPtmProphet(true));
           Bus.post(new NoteConfigPtmShepherd(false));
           Bus.post(new NoteConfigTmtI(false));
         }
@@ -202,19 +178,6 @@ public class UmpirePanel extends JPanelBase {
     uiComboLoadDefaultsNames = UiUtils.createUiCombo(loadOptions);
     JButton btnLoad = new JButton("Load");
     btnLoad.addActionListener(this::actionBtnConfigLoad);
-
-    JLabel imageLabel = new JLabel();
-    try {
-      BufferedImage image = ImageIO.read(Objects.requireNonNull(getClass().getResource("/org/nesvilab/fragpipe/icons/DIA-Umpire_logo.png")));
-      imageLabel = new JLabel(new ImageIcon(image));
-    } catch (Exception ex) {
-      ex.printStackTrace();
-    }
-
-    mu.add(pTop, btnLoad).split(3);
-    mu.add(pTop, new JLabel(":"));
-    mu.add(pTop, uiComboLoadDefaultsNames);
-    mu.add(pTop, imageLabel, mu.ccR()).gapRight("50").wrap();
 
     DefaultFormatterFactory decimalAsInt = new DefaultFormatterFactory(
         new NumberFormatter(new DecimalFormat("#0")));
@@ -243,84 +206,54 @@ public class UmpirePanel extends JPanelBase {
     FormEntry feSN = new FormEntry(PROP_SN, "MS1 SN", new JFormattedTextField(decimal), PREFIX);
     FormEntry feMS2SN = new FormEntry(PROP_MS2SN, "MS2 SN", new JFormattedTextField(decimal), PREFIX);
 
-    CC ccComp = new CC().width("30:50:70px");
-    CC ccFmtWrap = new CC().width("30:50:70px").wrap();
-    CC ccLbl = new CC().alignX("right").gapBefore("5px");
+    // The parameter file to load, without the colon label that sat between the button and the combo box. Neither is
+    // in keyPanel or pSe, so the check box enables neither, as before.
+    final FormGroup pLoad = new FormGroup(1);
+    pLoad.row(btnLoad, uiComboLoadDefaultsNames);
 
-    // Key options
-    keyPanel = new JPanel(new MigLayout(lc));
-    keyPanel.setBorder(new TitledBorder("Main options"));
-    keyPanel.add(feMs1Ppm.label(), ccLbl);
-    keyPanel.add(feMs1Ppm.comp, ccComp);
-    keyPanel.add(feMs2Ppm.label(), ccLbl);
-    keyPanel.add(feMs2Ppm.comp, ccFmtWrap);
+    // Main options: keyPanel, which the check box enables (getEnablementToggleComponent); the same controls as before,
+    // each a label and its field or text-less check box, three pairs to a row as in Advanced options below
+    final FormGroup main = new FormGroup("Main options", 3);
+    main.row(feMs1Ppm, feMs2Ppm, feNoMissedScans);
+    main.row(feEstimateBG, feMassDefectFilter);
+    keyPanel = main;
 
-    keyPanel.add(feNoMissedScans.label(), ccLbl);
-    keyPanel.add(feNoMissedScans.comp, ccFmtWrap);
+    // Advanced options: pSe, with the same controls as before, three pairs to a row as in the old grid. Its first two
+    // columns and RT overlap stay where they were; the three check boxes with long labels, the old bottom row, go down
+    // the third column, so each column is as wide as one long label, and Q1, Q2 and Q3 make the bottom row.
+    final FormGroup advanced = new FormGroup("Advanced options", 3);
+    advanced.row(feRpMax, feRfMax, feRtOverlap);
+    advanced.row(feCorrThresh, feDeltaApex, feCheckBoostComplimentaryIons);
+    advanced.row(feMassDefectOffset, feIsoPattern, feCheckAdjustFragIntensitys);
+    advanced.row(feSN, feMS2SN, feExportPrecursorPeak);
+    advanced.row(feQ1, feQ2, feQ3);
+    pSe = advanced;
 
-    keyPanel.add(feEstimateBG.label(), ccLbl);
-    keyPanel.add(feEstimateBG.comp, ccFmtWrap);
+    // the two groups one under the other, their columns lined up: they do not pair, as Main options holds 5 controls
+    // and Advanced options 15, so side by side in two equal columns Main options was mostly blank
+    FormGroup.alignColumns(main, advanced);
+    final Card card = new Card(checkRunUmpireSe);
+    card.add(pLoad);
+    card.add(keyPanel);
+    card.add(pSe);
+    FormLayouts.fill(this, card);
 
-    keyPanel.add(feMassDefectFilter.label(), ccLbl);
-    keyPanel.add(feMassDefectFilter.comp, ccFmtWrap);
-
-    // Panel - Signal Extraction Parameters
-    pSe = new JPanel(new MigLayout(lc));
-    pSe.setBorder(new TitledBorder("Advanced options"));
-    pSe.add(feRpMax.label(), ccLbl);
-    pSe.add(feRpMax.comp, ccComp);
-    pSe.add(feRfMax.label(), ccLbl);
-    pSe.add(feRfMax.comp, ccComp);
-    pSe.add(feRtOverlap.label(), ccLbl);
-    pSe.add(feRtOverlap.comp, ccFmtWrap);
-
-    pSe.add(feCorrThresh.label(), ccLbl);
-    pSe.add(feCorrThresh.comp, ccComp);
-    pSe.add(feDeltaApex.label(), ccLbl);
-    pSe.add(feDeltaApex.comp, ccComp);
-    pSe.add(feQ1.label(), ccLbl);
-    pSe.add(feQ1.comp, ccFmtWrap);
-
-    pSe.add(feMassDefectOffset.label(), ccLbl);
-    pSe.add(feMassDefectOffset.comp, ccComp);
-    pSe.add(feIsoPattern.label(), ccLbl);
-    pSe.add(feIsoPattern.comp, ccComp);
-    pSe.add(feQ2.label(), ccLbl);
-    pSe.add(feQ2.comp, ccFmtWrap);
-
-    pSe.add(feSN.label(), ccLbl);
-    pSe.add(feSN.comp, ccComp);
-    pSe.add(feMS2SN.label(), ccLbl);
-    pSe.add(feMS2SN.comp, ccComp);
-    pSe.add(feQ3.label(), ccLbl);
-    pSe.add(feQ3.comp, ccFmtWrap);
-
-    pSe.add(feCheckBoostComplimentaryIons.label(), ccLbl);
-    pSe.add(feCheckBoostComplimentaryIons.comp, ccComp);
-    pSe.add(feCheckAdjustFragIntensitys.label(), ccLbl);
-    pSe.add(feCheckAdjustFragIntensitys.comp, ccComp);
-    pSe.add(feExportPrecursorPeak.label(), ccLbl);
-    pSe.add(feExportPrecursorPeak.comp, ccFmtWrap);
-
-    JPanel emptyPanel = mu.newPanel("", mu.lcFillXNoInsetsTopBottom());
-    emptyPanel.setLayout(new BoxLayout(emptyPanel, BoxLayout.X_AXIS));
-    emptyPanel.setBorder(null);
-
-    mu.add(emptyPanel, keyPanel).spanX();
-    mu.add(emptyPanel, pSe).spanX().wrap();
-
-    CC ccGrowX = new CC().growX();
-    this.add(pTop, ccGrowX);
-    this.add(emptyPanel, ccGrowX);
-
-    enablePanels(checkRunUmpireSe.isSelected());
+    final boolean[] panelsEnabled = {checkRunUmpireSe.isSelected()};
+    enablePanels(panelsEnabled[0]);
+    // The box's settings follow the box. Whether DIA-Umpire runs follows the box and its enablement: the box greys out,
+    // still ticked, when no input file is DIA, DIA-Lib or GPF-DIA, and DIA-Umpire then does not run, so MS1
+    // quantification, which is ruled out while it runs, is told it can run again.
     checkRunUmpireSe.addChangeListener(e -> {
-      final boolean isRun = checkRunUmpireSe.isSelected();
+      final boolean isSelected = checkRunUmpireSe.isSelected();
+      if (isSelected != panelsEnabled[0]) {
+        panelsEnabled[0] = isSelected;
+        enablePanels(isSelected);
+      }
+      final boolean isRun = isRun();
       MessageIsUmpireRun m = Bus.getStickyEvent(MessageIsUmpireRun.class);
       if (m != null && m.isEnabled == isRun) {
         return; // no change since we last observed it
       }
-      enablePanels(isRun);
       Bus.postSticky(new MessageIsUmpireRun(isRun));
     });
 

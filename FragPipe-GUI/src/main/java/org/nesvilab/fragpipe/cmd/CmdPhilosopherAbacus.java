@@ -55,8 +55,15 @@ public class CmdPhilosopherAbacus extends CmdBase {
     return NAME;
   }
 
-  public boolean configure(Component comp, UsageTrigger usePhilosopher, String textReportFilterCmdOpts, boolean isProtLevelSummary, boolean isPepLevelSummary, boolean isCheckFilterNoProtxml, String decoyTag, int plex, Map<LcmsFileGroup, Path> mapGroupsToProtxml) {
-    final List<String> flagsAbacus = Arrays.asList("--picked", "--uniqueonly");
+  /**
+   * One {@code philosopher abacus} per prot.xml of the experiments: {@code --picked} with the picked protein FDR
+   * ({@code picked}) and the prot.xml ({@code isCheckFilterNoProtxml} unchecked), as philosopher filter gets it
+   * ({@link CmdPhilosopherFilter#flags}), then {@code --uniqueonly} if the Filter field's text
+   * ({@code textReportFilterCmdOpts}) has it, then {@code --razor} and {@code --reprint}.
+   */
+  public boolean configure(Component comp, UsageTrigger usePhilosopher, String textReportFilterCmdOpts, boolean picked, boolean isProtLevelSummary, boolean isPepLevelSummary, boolean isCheckFilterNoProtxml, String decoyTag, int plex, Map<LcmsFileGroup, Path> mapGroupsToProtxml) {
+    // the only flag of the Filter field's text abacus takes; the check box sets --picked
+    final List<String> flagsAbacus = Arrays.asList("--uniqueonly");
 
     initPreConfig();
 
@@ -108,9 +115,13 @@ public class CmdPhilosopherAbacus extends CmdBase {
       }
 
       // we'll only take the flags from the command that Abacus recognizes, and other than --razor and --reprint
-      final List<String> filterCmdLineParts = StringUtils.splitCommandLine(textReportFilterCmdOpts);
-      final LinkedHashSet<String> cmdAddonParts = filterCmdLineParts.stream()
-          .filter(flagsAbacus::contains).collect(Collectors.toCollection(LinkedHashSet::new));
+      final List<String> filterCmdLineParts = StringUtils.isNullOrWhitespace(textReportFilterCmdOpts)
+          ? Collections.emptyList() : StringUtils.splitCommandLine(textReportFilterCmdOpts);
+      final LinkedHashSet<String> cmdAddonParts = new LinkedHashSet<>();
+      if (picked && !isCheckFilterNoProtxml) {
+        cmdAddonParts.add(CmdPhilosopherFilter.PICKED_FLAG);
+      }
+      filterCmdLineParts.stream().filter(flagsAbacus::contains).forEach(cmdAddonParts::add);
 
       // Alexey wants to always use only `--reprint --razor`
       cmdAddonParts.add("--razor");

@@ -1,0 +1,208 @@
+Third-party licenses of diatracer 3.1.5
+For FragPipe's Windows package, academic edition.
+
+Packages by license
+[0BSD OR MIT OR Apache-2.0, taken under 0BSD]
+  adler2 2.0.1
+[Apache-2.0 OR MIT, taken under Apache-2.0]
+  rustc-hash 2.1.2
+[blessing]
+  SQLite 3.53.2
+[CC-BY-4.0]
+  PSI-MS controlled vocabulary 4.1.192, Unit Ontology (UO) releases/2023-05-25
+[ISC]
+  libloading 0.9.0:
+    Copyright © 2015, Simonas Kazlauskas
+[MIT]
+  libm 0.2.16
+  libmimalloc-sys 0.1.49:
+    Copyright 2019 Octavian Oncescu
+    Copyright (c) 2018-2025 Microsoft Corporation, Daan Leijen
+  libsqlite3-sys 0.38.1, rusqlite 0.40.1:
+    Copyright (c) 2014 The rusqlite developers
+  mimalloc 0.1.52:
+    Copyright 2019 Octavian Oncescu
+  simd-adler32 0.3.9:
+    Copyright (c) [2021] [Marvin Countryman]
+[MIT AND Apache-2.0 WITH LLVM-exception AND (MIT OR Apache-2.0)]
+  compiler_builtins (of the Rust standard library) 0.1.160
+[MIT OR Apache-2.0, taken under Apache-2.0]
+  anyhow 1.0.102, base64 0.22.1, bitflags 2.13.0, cfg-if 1.0.4,
+  cfg-if (of the Rust standard library) 1.0.4, crc32fast 1.5.0, crossbeam-channel 0.5.16,
+  crossbeam-deque 0.8.6, crossbeam-epoch 0.9.18, crossbeam-utils 0.8.21, either 1.16.0,
+  fallible-iterator 0.3.0, fallible-streaming-iterator 0.1.9, flate2 1.1.9, hash32 0.3.1,
+  hashbrown 0.17.1, hashbrown (of the Rust standard library) 0.17.1, hashlink 0.12.0,
+  heapless 0.8.0, num-traits 0.2.19, rayon 1.12.0, rayon-core 1.13.0, rstar 0.12.2,
+  Rust standard library 1.100.1, Rust standard library (library/backtrace) 1.100.1,
+  Rust standard library (library/std/src/sync/mpmc) 1.100.1,
+  rustc-demangle (of the Rust standard library) 0.1.28, smallvec 1.15.2, stable_deref_trait 1.2.1,
+  thiserror 2.0.18, windows-link 0.2.1
+[MIT OR Zlib OR Apache-2.0, taken under Zlib]
+  miniz_oxide 0.8.9
+[NOASSERTION]
+  Microsoft C runtime (static libraries) MSVC 14.52
+[Unicode-3.0]
+  Rust standard library (library/core/src/unicode/unicode_data.rs) 1.100.1:
+    Copyright © 1991-2024 Unicode, Inc.
+[Unlicense OR MIT, taken under Unlicense]
+  byteorder 1.5.0
+[Zlib]
+  foldhash 0.2.0
+
+Statements their licenses require
+  PSI-MS controlled vocabulary 4.1.192: Published by the HUPO Proteomics Standards Initiative Mass Spectrometry
+    Standards Working Group and HUPO Proteomics Standards Initiative Proteomics Informatics Working Group
+    (http://purl.obolibrary.org/obo/ms/psi-ms.obo) under the Creative Commons Attribution 4.0 International (CC BY
+    4.0) license. The programs hold 31 of its terms, each by accession and name.
+  Unit Ontology (UO) releases/2023-05-25: Licensed under CC-BY-4.0 by
+    https://github.com/bio-ontology-research-group/unit-ontology. The programs hold 1 of its terms, each by
+    accession and name.
+
+Standard license texts, in license-texts/ at the top of FragPipe: 0BSD, Apache-2.0, blessing, CC-BY-4.0, ISC, LLVM-exception, MIT, Unicode-3.0, Unlicense, Zlib
+
+Other license texts
+
+====================================================================================================
+[1]
+  compiler_builtins (of the Rust standard library) 0.1.160
+----------------------------------------------------------------------------------------------------
+The compiler-builtins crate is available for use under both the MIT license
+and the Apache-2.0 license with the LLVM exception (MIT AND Apache-2.0 WITH
+LLVM-exception).
+
+The libm crate is available for use under the MIT license.
+
+As a contributor, you agree that your code may be used under any of the
+following: the MIT license, the Apache-2.0 license, or the Apache-2.0 license
+with the LLVM exception. In other words, original (non-derivative) work is
+licensed under MIT OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception. This is
+the default license for all other source in this repository.
+
+Text of the relevant licenses is provided below:
+
+------------------------------------------------------------------------------
+[license-texts/MIT.txt]
+------------------------------------------------------------------------------
+[license-texts/Apache-2.0.txt]
+[license-texts/LLVM-exception.txt]
+------------------------------------------------------------------------------
+
+Portions of this software are derived from third-party works licensed under
+terms compatible with the above Apache-2.0 WITH LLVM-exception AND MIT
+license:
+
+* compiler-builtins is derived from LLVM's compiler-rt (https://llvm.org/).
+  Work derived from compiler-rt prior to 2019-01-19 is usable under the MIT
+  license, with the following copyright:
+
+      Copyright (c) 2009-2016 by the contributors listed in CREDITS.TXT
+
+  The relevant CREDITS.TXT is located at
+  https://github.com/llvm/llvm-project/blob/main/compiler-rt/CREDITS.TXT.
+
+* Work derived from compiler-rt after 2019-01-19 is usable under the
+  Apache-2.0 license with the LLVM exception.
+
+* The bundled `math` module is from the libm crate, usable under the MIT
+  license. For further details and copyrights, see see libm/LICENSE.txt at
+  https://github.com/rust-lang/compiler-builtins.
+
+Additionally, some source files may contain comments with specific copyrights
+or licenses.
+
+====================================================================================================
+[2]
+  compiler_builtins (of the Rust standard library) 0.1.160, libm 0.2.16
+----------------------------------------------------------------------------------------------------
+rust-lang/libm as a whole is available for use under the MIT license:
+
+------------------------------------------------------------------------------
+[license-texts/MIT.txt]
+------------------------------------------------------------------------------
+
+As a contributor, you agree that your code can be used under either the MIT
+license or the Apache-2.0 license:
+
+------------------------------------------------------------------------------
+[license-texts/Apache-2.0.txt]
+------------------------------------------------------------------------------
+
+This Rust library contains the following copyrights:
+
+    Copyright (c) 2018 Jorge Aparicio
+
+Portions of this software are derived from third-party works licensed under
+terms compatible with the above MIT license:
+
+* musl libc https://www.musl-libc.org/. This library contains the following
+  copyright:
+
+      Copyright © 2005-2020 Rich Felker, et al.
+
+* The CORE-MATH project https://core-math.gitlabpages.inria.fr/. CORE-MATH
+  routines are available under the MIT license on a per-file basis.
+
+The musl libc COPYRIGHT file also includes the following notice relevant to
+math portions of the library:
+
+------------------------------------------------------------------------------
+Much of the math library code (src/math/* and src/complex/*) is
+Copyright © 1993,2004 Sun Microsystems or
+Copyright © 2003-2011 David Schultz or
+Copyright © 2003-2009 Steven G. Kargl or
+Copyright © 2003-2009 Bruce D. Evans or
+Copyright © 2008 Stephen L. Moshier or
+Copyright © 2017-2018 Arm Limited
+and labelled as such in comments in the individual source files. All
+have been licensed under extremely permissive terms.
+------------------------------------------------------------------------------
+
+Copyright notices are retained in src/* files where relevant.
+
+====================================================================================================
+[3]
+  hashlink 0.12.0
+----------------------------------------------------------------------------------------------------
+This work is derived in part from the `linked-hash-map` crate, Copyright (c)
+2015 The Rust Project Developers
+
+[license-texts/MIT.txt]
+
+====================================================================================================
+[4]
+  Rust standard library 1.100.1
+----------------------------------------------------------------------------------------------------
+Short version for non-lawyers:
+
+The Rust Project is dual-licensed under Apache 2.0 and MIT
+terms.
+
+It is Copyright (c) The Rust Project Contributors.
+
+Longer version:
+
+Copyrights in the Rust project are retained by their contributors. No
+copyright assignment is required to contribute to the Rust project.
+
+Some files include explicit copyright notices and/or license notices.
+For full authorship information, see the version control history or
+<https://thanks.rust-lang.org>
+
+Except as otherwise noted, Rust is licensed under the Apache License, Version
+2.0 <LICENSE-APACHE> or <http://www.apache.org/licenses/LICENSE-2.0> or the MIT
+license <LICENSE-MIT> or <http://opensource.org/licenses/MIT>, at your option.
+
+We track licenses for third-party materials in two ways:
+
+* We use [REUSE](https://reuse.software) to track license information for
+  in-tree source files - both those authored by the Rust project and those
+  authored by third parties. See `REUSE.toml`, and our cached output of the
+  `reuse` tool which is committed to `license-metadata.json`.
+* We use `cargo` to track license information for out-of-tree dependencies.
+
+These two sources of information are collected by the tool `generate-copyright`
+into a file called `COPYRIGHT.html`, which is shipped with each binary release
+of Rust. Please refer to that file for detailed information as to the components of
+any given Rust release. We also produce a `COPYRIGHT-library.html` file which only
+covers the subset of source code used in the Rust Standard Library, as opposed
+to the toolchain as a whole.

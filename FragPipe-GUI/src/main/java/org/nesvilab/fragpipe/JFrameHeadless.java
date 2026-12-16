@@ -19,13 +19,14 @@ package org.nesvilab.fragpipe;
 
 import javax.swing.JFrame;
 import java.awt.event.WindowListener;
+import org.nesvilab.utils.swing.MinimumSizeFrame;
 
 public class JFrameHeadless {
     private JFrame j;
 
     public JFrameHeadless(final boolean headless) {
         if (!headless)
-            j = new JFrame();
+            j = new MinimumSizeFrame(); // its minimum size holds on a scaled screen too
     }
 
     public void addWindowListener(WindowListener l) {

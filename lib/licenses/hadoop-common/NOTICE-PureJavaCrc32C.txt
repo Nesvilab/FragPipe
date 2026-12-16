@@ -1,0 +1,4 @@
+org.apache.hadoop.util.PureJavaCrc32C, in the jar of hadoop-common, carries this notice:
+
+  Some portions of this file Copyright (c) 2004-2006 Intel Corportation
+  and licensed under the BSD license.

@@ -1,0 +1,29 @@
+PTM-Shepherd 3.2.1: third-party notices
+
+MannWhitneyUTest is a modified copy of the class of Hipparchus 1.8, itself a modified copy of Apache Commons Math
+3.6.1 (Apache-2.0, license-texts/Apache-2.0.txt). The parts of their NOTICE files that apply to the class:
+
+Hipparchus
+Copyright 2016-2018 The Hipparchus project
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/)
+Copyright 2001-2016 The Apache Software Foundation
+
+Apache Commons Math
+Copyright 2001-2016 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+Its tables unimod.txt and, in edu/umich/andykong/ptmshepherd/peakpicker/, unimod.txt, unimod_20221028.txt,
+common_mods_20251006.txt and reduced_20200812.txt hold names and monoisotopic masses of modifications selected from
+Unimod (https://www.unimod.org/) and reformatted by PTM-Shepherd. Tables were added on 2019-08-28, 2020-08-13 and
+2022-10-28; entries were removed up to 2019-11-04; names and entries were changed or added on 2025-10-06, 2025-10-21,
+2025-11-21, 2026-04-22 and 2026-11-20.
+
+  Copyright (C) 2002-2006 Unimod; this information may be copied, distributed and/or
+  modified under certain conditions, but it comes WITHOUT ANY WARRANTY; see the
+  accompanying Design Science License for more details
+
+The Design Science License is license-texts/LicenseRef-Design-Science-License.txt.

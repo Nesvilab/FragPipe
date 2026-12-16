@@ -19,6 +19,8 @@ package org.nesvilab.utils;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.nesvilab.fragpipe.api.DotnetInfo;
 
@@ -67,6 +69,63 @@ public class OsUtils {
 
     public static boolean isWindows() {
         return getOsName().toLowerCase().contains("win");
+    }
+
+    /**
+     * Logical processors of the computer, for the default thread count. Windows puts more than 64
+     * logical processors into processor groups of at most 64, and Java counts only the group it runs
+     * in, so on Windows this takes {@code NUMBER_OF_PROCESSORS} when it is above 64: only a count over
+     * several groups can be, which Windows 11 22H2 and later report there. It does so only when Java's
+     * count fills a group's share of it; a smaller count means FragPipe runs under a process affinity
+     * or a job limit, which the tools inherit, so Java's count is kept. Earlier Windows reports one
+     * group, and a computer with at most 64 logical processors has one group, so both keep Java's count.
+     */
+    public static int logicalProcessors() {
+        return logicalProcessors(isWindows(), System.getenv("NUMBER_OF_PROCESSORS"), Runtime.getRuntime().availableProcessors());
+    }
+
+    static int logicalProcessors(boolean windows, String numberOfProcessors, int availableProcessors) {
+        if (windows && numberOfProcessors != null) {
+            try {
+                final int n = Integer.parseInt(numberOfProcessors.trim());
+                final int groups = (n + 63) / 64;
+                if (n > 64 && availableProcessors * groups >= n) {
+                    return Math.max(n, availableProcessors);
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return availableProcessors;
+    }
+
+    /**
+     * Whether Windows spreads a process over all processor groups, as Windows 11 and Windows Server
+     * 2022 and later do. It is the check HotSpot makes before it takes -XX:+UseAllWindowsProcessorGroups,
+     * read from {@code os.name}, which Java 17.0.2 and later sets from the Windows build: "Windows 11"
+     * from build 22000, "Windows Server 2022" from 20348, "Windows Server 2025" from 26040. A Windows
+     * whose major version is above 10 is newer still; a 10.x other than 10.0 is unknown and taken as not.
+     */
+    public static boolean schedulesAllProcessorGroups(String osName, String osVersion) {
+        if (osName == null || osVersion == null || !osName.startsWith("Windows")) {
+            return false;
+        }
+        final Matcher version = Pattern.compile("^(\\d+)\\.(\\d+)").matcher(osVersion);
+        if (!version.find()) {
+            return false;
+        }
+        final int major = Integer.parseInt(version.group(1));
+        if (major > 10) {
+            return true;
+        }
+        if (major < 10 || !version.group(2).equals("0")) {
+            return false;
+        }
+        final Matcher server = Pattern.compile("^Windows Server (\\d{4})\\b").matcher(osName);
+        if (server.find()) {
+            return Integer.parseInt(server.group(1)) >= 2022;
+        }
+        final Matcher client = Pattern.compile("^Windows (\\d+)$").matcher(osName);
+        return client.find() && Integer.parseInt(client.group(1)) >= 11;
     }
 
     public static boolean isMac() {

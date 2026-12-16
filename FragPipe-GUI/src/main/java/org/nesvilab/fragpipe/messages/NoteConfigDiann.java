@@ -17,12 +17,14 @@
 
 package org.nesvilab.fragpipe.messages;
 
-import static org.nesvilab.fragpipe.tools.diann.Diann.fallBackDiannVersion;
-import static org.nesvilab.fragpipe.tools.diann.Diann.fallbackDiannPath;
-
 import java.util.StringJoiner;
 import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 
+/**
+ * The DIA-NN executable set in the Quant tab, and the version it printed, as
+ * {@link org.nesvilab.fragpipe.tools.diann.Diann#configNote} found it. Posted sticky: the run reads it to build DIA-NN's
+ * command and refuses to run DIA-NN without a valid one, since FragPipe does not include DIA-NN.
+ */
 public class NoteConfigDiann implements INoteConfig {
 
   public final String path;
@@ -43,16 +45,9 @@ public class NoteConfigDiann implements INoteConfig {
     }
   }
 
+  /** DIA-NN not set: no executable, version "N/A", and not valid. */
   public NoteConfigDiann() {
-    this.path = fallbackDiannPath;
-    this.version = fallBackDiannVersion;
-    this.ex = null;
-    this.isValid = true;
-    if (version != null) {
-      this.versionObj = new DefaultArtifactVersion(version);
-    } else {
-      this.versionObj = null;
-    }
+    this(null, "N/A", null, false);
   }
 
   public NoteConfigDiann(NoteConfigDiann other, boolean isValid) {

@@ -25,11 +25,23 @@ public class MessageLoadUi {
   public final Properties props;
   public final boolean validateFasta;
   public final boolean updateBins;
+  /** Whether this loads the --workflow file of a headless run, which waits for it ({@code Fragpipe.loadWorkflowStep}). */
+  public final boolean isHeadlessWorkflow;
 
   public MessageLoadUi(Properties props, boolean validateFasta, boolean updateBins) {
+    this(props, validateFasta, updateBins, false);
+  }
+
+  private MessageLoadUi(Properties props, boolean validateFasta, boolean updateBins, boolean isHeadlessWorkflow) {
     Objects.requireNonNull(props);
     this.props = props;
     this.validateFasta = validateFasta;
     this.updateBins = updateBins;
+    this.isHeadlessWorkflow = isHeadlessWorkflow;
+  }
+
+  /** Loads the --workflow file of a headless run, validating its FASTA and updating the tools. */
+  public static MessageLoadUi headlessWorkflow(Properties props) {
+    return new MessageLoadUi(props, true, true, true);
   }
 }

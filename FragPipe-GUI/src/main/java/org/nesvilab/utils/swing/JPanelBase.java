@@ -22,6 +22,7 @@ import org.nesvilab.utils.StringUtils;
 import org.nesvilab.utils.SwingUtils;
 import java.awt.Component;
 import java.awt.ItemSelectable;
+import javax.swing.AbstractButton;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,6 +40,15 @@ public abstract class JPanelBase extends JPanelWithEnablement {
   protected abstract Component getEnablementToggleComponent();
   protected abstract String getComponentNamePrefix();
   protected abstract boolean isRun();
+
+  /**
+   * The check box or radio button that turns this panel's tool on ({@link #getRunCheckbox}), for a view that follows
+   * it, such as the Validation tab's diagram of steps; null if the panel has none.
+   */
+  public final AbstractButton runButton() {
+    final ItemSelectable run = getRunCheckbox();
+    return run instanceof AbstractButton ? (AbstractButton) run : null;
+  }
 
   /** Override if the component itself doesn't need to be
    * published to the bus by initMore() method. */

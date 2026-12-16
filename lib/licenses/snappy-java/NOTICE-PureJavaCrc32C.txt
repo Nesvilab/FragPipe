@@ -1,0 +1,4 @@
+org.xerial.snappy.PureJavaCrc32C, in the jar of snappy-java, carries this notice:
+
+  Some portions of this file Copyright (c) 2004-2006 Intel Corportation
+  and licensed under the BSD license.

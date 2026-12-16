@@ -22,9 +22,7 @@ import static java.nio.file.StandardWatchEventKinds.ENTRY_MODIFY;
 import static java.nio.file.StandardWatchEventKinds.OVERFLOW;
 import static javax.swing.JOptionPane.OK_CANCEL_OPTION;
 
-import java.awt.BorderLayout;
 import java.awt.Component;
-import java.awt.Dimension;
 import java.io.IOException;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
@@ -46,7 +44,12 @@ import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 import javax.swing.JProgressBar;
+import net.miginfocom.layout.AC;
+import net.miginfocom.layout.CC;
+import net.miginfocom.layout.LC;
+import net.miginfocom.swing.MigLayout;
 import org.nesvilab.fragpipe.FragpipeLocations;
 import org.nesvilab.fragpipe.cmd.CmdDatabaseDownload;
 import org.nesvilab.fragpipe.cmd.CmdDatabaseUpdate;
@@ -63,6 +66,7 @@ import org.nesvilab.utils.PathUtils;
 import org.nesvilab.utils.StringUtils;
 import org.nesvilab.utils.SwingUtils;
 import org.nesvilab.utils.UsageTrigger;
+import org.nesvilab.utils.swing.Dialogs;
 import org.nesvilab.utils.swing.FileChooserUtils;
 import org.nesvilab.utils.swing.FileChooserUtils.FcMode;
 import org.slf4j.Logger;
@@ -81,7 +85,38 @@ public class DownloadDbHelper {
    * @param binPhi Philosopher binary path.
    */
   public static void downloadDb(Component parent, String binPhi) throws Exception {
-    downloadDb(parent, binPhi);
+    downloadDb(parent, binPhi, null);
+  }
+
+  /** The title of the window a database download shows while Philosopher runs. */
+  static final String DOWNLOAD_TITLE = "Downloading database";
+  /** The status line of the window a database download shows while Philosopher runs. */
+  static final String DOWNLOAD_STATUS = "Philosopher is downloading the database.";
+  /** The title of the window a database update shows while Philosopher runs. */
+  static final String UPDATE_TITLE = "Updating database";
+  /** The status line of the window a database update shows while Philosopher runs. */
+  static final String UPDATE_STATUS = "Philosopher is updating the database.";
+
+  /**
+   * The modal window a database download or update shows while philosopher runs, under {@code title}: inside the page
+   * insets, the line {@code status} over a busy bar as wide as a message ({@link Dialogs#MESSAGE_CHARS}), packed, not
+   * resizable, and placed but not shown.
+   */
+  static JDialog createProgressDialog(Component parent, String title, String status) {
+    JFrame frame = SwingUtils.findParentFrame(parent);
+    final JDialog dlg = new JDialog(frame, title, true);
+    JProgressBar bar = new JProgressBar(0, 100);
+    bar.setIndeterminate(true);
+    final JLabel label = new JLabel(status);
+    final JPanel content = new JPanel(new MigLayout(new LC().insets("0").fillX().wrapAfter(1), new AC().grow().fill()));
+    content.setOpaque(false);
+    content.add(label);
+    content.add(bar, new CC().growX().width(Dialogs.width(label, Dialogs.MESSAGE_CHARS) + "px"));
+    dlg.setContentPane(Dialogs.content(content));
+    dlg.setResizable(false); // a small window: it packs
+    dlg.pack();
+    dlg.setLocationRelativeTo(parent);
+    return dlg;
   }
 
   /**
@@ -92,7 +127,8 @@ public class DownloadDbHelper {
    */
   public static void downloadDb(Component parent, String binPhi, String hintSaveLocation) throws Exception {
     DbUniprotIdPanel p = new DbUniprotIdPanel();
-    final int confirmation = SwingUtils.showConfirmDialog2(parent, p, "Download options", OK_CANCEL_OPTION);
+    final int confirmation = JOptionPane.showConfirmDialog(parent, Dialogs.asMessage(p, false), "Download options",
+        OK_CANCEL_OPTION);
     if (JOptionPane.OK_OPTION == confirmation) {
       final Path addSpikeInFasta = p.addSpikeIn();
       final String uniprotId = p.getSelectedUniprotId();
@@ -150,16 +186,7 @@ public class DownloadDbHelper {
         }
 
         try {
-          JFrame frame = SwingUtils.findParentFrame(parent);
-          final JDialog dlg = new JDialog(frame, "Downloading database", true);
-          JProgressBar bar = new JProgressBar(0, 100);
-          bar.setIndeterminate(true);
-          Dimension d = new Dimension(300, 75);
-          bar.setMinimumSize(d);
-          bar.setSize(d);
-          dlg.add(bar, BorderLayout.CENTER);
-          dlg.setSize(d);
-          dlg.setLocationRelativeTo(parent);
+          final JDialog dlg = createProgressDialog(parent, DOWNLOAD_TITLE, DOWNLOAD_STATUS);
 
           Thread updateThread = new Thread(() -> {
             try {
@@ -329,16 +356,7 @@ public class DownloadDbHelper {
     }
 
     try {
-      JFrame frame = SwingUtils.findParentFrame(parent);
-      final JDialog dlg = new JDialog(frame, "Updating database", true);
-      JProgressBar bar = new JProgressBar(0, 100);
-      bar.setIndeterminate(true);
-      Dimension d = new Dimension(300, 75);
-      bar.setMinimumSize(d);
-      bar.setSize(d);
-      dlg.add(bar, BorderLayout.CENTER);
-      dlg.setSize(d);
-      dlg.setLocationRelativeTo(parent);
+      final JDialog dlg = createProgressDialog(parent, UPDATE_TITLE, UPDATE_STATUS);
 
       Thread updateThread = new Thread(() -> {
         try {

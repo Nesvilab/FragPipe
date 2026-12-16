@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "name": "OpenJDK runtime (Microsoft Build of OpenJDK)",
+      "group": "runtime",
+      "platforms": [
+        "windows"
+      ],
+      "path": "jre/",
+      "version": "17.0.21.1+2",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+      "source": "https://github.com/microsoft/openjdk-jdk17u/tree/jdk-17.0.21.1+2"
+    },
+    {
+      "name": "Microsoft Visual C++ runtime (in jre/bin/)",
+      "group": "runtime",
+      "platforms": [
+        "windows"
+      ],
+      "path": "jre/bin/ (msvcp140.dll, vcruntime140.dll, vcruntime140_1.dll, ucrtbase.dll, api-ms-win-*.dll)",
+      "version": "14.44.35208.0 (VC runtime); 10.0.22621.5040 (UCRT)",
+      "license": "LicenseRef-Microsoft-VC-Redist"
+    },
+    {
+      "name": "Windows launcher (launch4j)",
+      "group": "runtime",
+      "platforms": [
+        "windows"
+      ],
+      "path": "bin/fragpipe.exe",
+      "version": "3.50",
+      "license": "X11-swapped AND MIT AND SMLNJ AND GPL-3.0-or-later WITH GCC-exception-3.1",
+      "source": "https://launch4j.sourceforge.net/",
+      "licenses": "launch4j"
+    },
+    {
+      "name": "Start script (Gradle)",
+      "group": "runtime",
+      "platforms": [
+        "windows"
+      ],
+      "path": "bin/fragpipe.bat",
+      "license": "Apache-2.0",
+      "source": "https://github.com/gradle/gradle"
+    },
+    {
+      "name": "Start script (Gradle)",
+      "group": "runtime",
+      "platforms": [
+        "linux"
+      ],
+      "path": "bin/fragpipe",
+      "license": "Apache-2.0",
+      "source": "https://github.com/gradle/gradle"
+    },
+    {
+      "name": "GENCODE human protein sequences",
+      "group": "data",
+      "path": "databases/2024-08-05-decoys-Gencode_v42.basicPCnr.602contams_JPTiRT.2043smorfs.nuORFv1.FragPipe.2.fasta.fas",
+      "version": "release 42",
+      "license": "NOASSERTION",
+      "source": "https://www.gencodegenes.org/"
+    },
+    {
+      "name": "nuORFdb human non-canonical ORF sequences",
+      "group": "data",
+      "path": "databases/2024-08-05-decoys-Gencode_v42.basicPCnr.602contams_JPTiRT.2043smorfs.nuORFv1.FragPipe.2.fasta.fas",
+      "version": "v1",
+      "license": "NOASSERTION"
+    },
+    {
+      "name": "smORF sequences (smORF_v4)",
+      "group": "data",
+      "path": "databases/2024-08-05-decoys-Gencode_v42.basicPCnr.602contams_JPTiRT.2043smorfs.nuORFv1.FragPipe.2.fasta.fas",
+      "license": "NOASSERTION"
+    },
+    {
+      "name": "UniProtKB contaminant protein sequences",
+      "group": "data",
+      "path": "databases/2024-08-05-decoys-Gencode_v42.basicPCnr.602contams_JPTiRT.2043smorfs.nuORFv1.FragPipe.2.fasta.fas",
+      "license": "CC-BY-4.0",
+      "source": "https://www.uniprot.org/"
+    },
+    {
+      "name": "Trypsin artifacts and calibration peptides",
+      "group": "data",
+      "path": "databases/2024-08-05-decoys-Gencode_v42.basicPCnr.602contams_JPTiRT.2043smorfs.nuORFv1.FragPipe.2.fasta.fas",
+      "license": "NOASSERTION"
+    },
+    {
+      "name": "iRT peptide sequences",
+      "group": "data",
+      "path": "databases/irtfusion.fasta, databases/Pierce_iRT.fasta, and entries of the database above",
+      "license": "NOASSERTION"
+    },
+    {
+      "name": "Unimod",
+      "group": "data",
+      "path": "resources/unimod/ (unimod.obo, UniModData.tsv, unimod_20191002_RNAadducts.txt)",
+      "license": "LicenseRef-Design-Science-License",
+      "source": "https://www.unimod.org/"
+    },
+    {
+      "name": "Skyline's UniMod table",
+      "group": "data",
+      "path": "resources/unimod/UniModData.tsv",
+      "license": "Apache-2.0 AND LicenseRef-Design-Science-License",
+      "source": "https://github.com/ProteoWizard/pwiz/blob/379c4cb26a6429ced7bb5682a6130a1c52ced3ed/pwiz_tools/Skyline/Model/DocSettings/UniModData.cs"
+    },
+    {
+      "name": "Glycan databases from Byonic",
+      "group": "data",
+      "path": "resources/glycan-databases/Nglyc309_Byonic.glyc, resources/glycan-databases/Oglyc78_Byonic.glyc",
+      "license": "NOASSERTION"
+    },
+    {
+      "name": "Glycan database from pGlyco",
+      "group": "data",
+      "path": "resources/glycan-databases/Mouse_N-glycans-1670-pGlyco.glyc",
+      "license": "NOASSERTION"
+    },
+    {
+      "name": "Glycan databases from MetaMorpheus",
+      "group": "data",
+      "path": "resources/glycan-databases/Mouse_N-glycans-182.glyc, resources/glycan-databases/Human_O-glycans-12.glyc, resources/glycan-databases/Human_O-glycans-32.glyc",
+      "license": "MIT",
+      "source": "https://github.com/smith-chem-wisc/MetaMorpheus"
+    },
+    {
+      "name": "Other glycan databases",
+      "group": "data",
+      "path": "resources/glycan-databases/Human_N-glycans_large-708.glyc, resources/glycan-databases/Human_N-glycans_medium-253.glyc, resources/glycan-databases/Human_N-glycans-Reference-144.glyc",
+      "license": "NOASSERTION"
+    }
+  ]
+}

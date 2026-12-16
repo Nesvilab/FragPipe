@@ -1,0 +1,81 @@
+/*
+ * This file is part of FragPipe.
+ *
+ * FragPipe is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * FragPipe is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with FragPipe. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+// Build logic for FragPipe-GUI/build.gradle: fetchTools, pruneToolsCache, checkToolUpdates, checkToolCommits, and the
+// packages' components.json, license files, FRAGPIPE-COMPONENTS-AND-LICENSES.md and Linux exec modes.
+// Gradle builds this before the main build. Its tests run before its jar is made, so every build
+// that uses fetchTools has passed them; run them alone with `gradlew :buildSrc:test`.
+
+plugins {
+    id 'java'
+}
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xlint:unchecked' << '-Xlint:deprecation'
+}
+
+dependencies {
+    implementation gradleApi()
+    implementation 'com.google.code.gson:gson:2.13.1'
+    // checkToolUpdates orders versions as the GUI does (DefaultArtifactVersion); keep it at the GUI's version.
+    implementation 'org.apache.maven:maven-artifact:3.9.14'
+
+    testImplementation 'junit:junit:4.13.2'
+}
+
+tasks.named('jar') {
+    dependsOn 'test'
+}
+
+test {
+    // LicensesTest and MasterLicenseTest read the repository's license files: lib/licenses/, FragPipe-GUI/licenses/,
+    // bin/licenses/, license-texts/, components.json, bundled.json, LICENSE and COPYING. As inputs, a change to any of
+    // them reruns the tests, which would otherwise stay up to date until a fresh checkout ran them. So does a licenses/
+    // at the root, which PinnedFoldersTest fails, such as one a merge of a branch older than these folders brings back;
+    // it is usually absent.
+    def repository = file('../..')
+    inputs.dir(new File(repository, 'lib/licenses')).withPathSensitivity(PathSensitivity.RELATIVE)
+            .withPropertyName('repositoryLibraryLicenses')
+    inputs.dir(file('../licenses')).withPathSensitivity(PathSensitivity.RELATIVE)
+            .withPropertyName('repositoryLicenses')
+    inputs.dir(new File(repository, 'bin/licenses')).withPathSensitivity(PathSensitivity.RELATIVE)
+            .withPropertyName('repositoryBinLicenses')
+    inputs.files(new File(repository, 'licenses')).withPathSensitivity(PathSensitivity.RELATIVE)
+            .withPropertyName('rootLicenses')
+    inputs.dir(new File(repository, 'license-texts')).withPathSensitivity(PathSensitivity.RELATIVE)
+            .withPropertyName('repositoryLicenseTexts')
+    inputs.files(new File(repository, 'components.json'), new File(repository, 'bundled.json'),
+            new File(repository, 'LICENSE'), new File(repository, 'COPYING'))
+            .withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName('repositoryManifestAndLicense')
+    testLogging {
+        events 'skipped', 'failed'
+        exceptionFormat 'full'
+        showExceptions true
+        showCauses true
+        showStackTraces true
+    }
+}

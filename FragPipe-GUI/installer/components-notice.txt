@@ -1,0 +1,8 @@
+FragPipe is an integrated computational platform for mass spectrometry-based proteomics data analysis. It includes
+the FragPipe graphical user interface, proprietary analysis engines and supporting components, open-source software,
+and workflow files.
+
+The components and their applicable licenses are listed in FRAGPIPE-COMPONENTS-AND-LICENSES.md. License texts and
+notices are provided in the license-texts folder.
+
+**The following pages include an academic-use reminder and additional third-party license terms.**

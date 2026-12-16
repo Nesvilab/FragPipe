@@ -56,13 +56,30 @@ public class CmdUmpireSe extends CmdBase {
     return NAME;
   }
 
+  /**
+   * Whether DIA-Umpire converts the input: a file typed DIA, GPF-DIA or DIA-Lib that is not a timsTOF
+   * .d. diaTracer converts a .d instead, so a workflow with DIA-Umpire on takes diaPASEF data too.
+   */
+  public static boolean isConverted(InputLcmsFile f) {
+    final String dataType = f.getDataType();
+    if (dataType.contentEquals("DDA") || dataType.contentEquals("DIA-Quant") || dataType.contentEquals("DDA+")) {
+      return false;
+    }
+    return !f.getPath().getFileName().toString().toLowerCase().endsWith(".d");
+  }
+
+  /** The inputs DIA-Umpire converts. DIA-Umpire runs only when there is at least one. */
+  public static List<InputLcmsFile> converted(List<InputLcmsFile> inputs) {
+    return inputs.stream().filter(CmdUmpireSe::isConverted).collect(Collectors.toList());
+  }
+
   public List<InputLcmsFile> outputs(List<InputLcmsFile> inputs, boolean generateQ1, boolean generateQ2, boolean generateQ3) {
     if (!isRun)
       return new ArrayList<>(inputs);
 
     List<InputLcmsFile> out = new ArrayList<>();
     for (InputLcmsFile f: inputs) {
-      if (f.getDataType().contentEquals("DDA") || f.getDataType().contentEquals("DIA-Quant") || f.getDataType().contentEquals("DDA+")) {
+      if (!isConverted(f)) {
         out.add(f);
       } else {
         final String inputFn = f.getPath().getFileName().toString();
@@ -70,7 +87,7 @@ public class CmdUmpireSe extends CmdBase {
         List<String> mgfs = getGeneratedMgfFnsForMzxml(inputFn, generateQ1, generateQ2, generateQ3);
         List<String> lcmsFns = getGeneratedLcmsFns(mgfs);
         for (String lcmsFn : lcmsFns) {
-          out.add(new InputLcmsFile(outPath.resolve(lcmsFn), f.getGroup(), f.getReplicate(), "DDA"));
+          out.add(new InputLcmsFile(outPath.resolve(lcmsFn), f.getExperiment(), f.getReplicate(), "DDA"));
         }
       }
     }
@@ -88,7 +105,7 @@ public class CmdUmpireSe extends CmdBase {
     initPreConfig();
 
     List<Path> paths = FragpipeLocations
-        .checkToolsMissing(Stream.of(UmpireParams.JAR_UMPIRESE_NAME));
+        .checkMissing(Stream.of(UmpireParams.JAR_UMPIRESE_NAME));
     if (paths == null || paths.isEmpty()) {
       return false;
     }
@@ -115,10 +132,13 @@ public class CmdUmpireSe extends CmdBase {
     // run umpire for each file
     final String javaDParmsStringLibsThermoDir = extLibsThermo == null ? null :
             createJavaDParamString("libs.thermo.dir", extLibsThermo.toString());
-    final List<Path> classpathJars = FragpipeLocations.checkToolsMissing(Seq.of(UmpireParams.JAR_UMPIRESE_NAME).concat(JAR_DEPS));
+    final List<Path> classpathJars = FragpipeLocations.checkMissing(Seq.of(UmpireParams.JAR_UMPIRESE_NAME).concat(JAR_DEPS));
+    if (classpathJars == null) {
+      return false;
+    }
 
     for (InputLcmsFile f : lcmsFiles) {
-      if (f.getDataType().contentEquals("DDA") || f.getDataType().contentEquals("DIA-Quant") || f.getDataType().contentEquals("DDA+")) {
+      if (!isConverted(f)) {
         continue;
       }
 
@@ -128,7 +148,7 @@ public class CmdUmpireSe extends CmdBase {
       // Umpire-SE
       //java -Dbatmass.io.libs.thermo.dir=ext/thermo/ -cp batmass-io-1.23.0.jar:DIA_Umpire_SE.jar dia_umpire_se.DIA_Umpire_SE  (.raw|.mzML|.mzXML) DIA-U_params
       List<String> cmd = new ArrayList<>();
-      cmd.add(Fragpipe.getBinJava());
+      cmd.addAll(Fragpipe.getJavaCmd());
       cmd.add("-Xmx" + ramGb + "G");
       if (javaDParmsStringLibsThermoDir != null)
         cmd.add(javaDParmsStringLibsThermoDir);

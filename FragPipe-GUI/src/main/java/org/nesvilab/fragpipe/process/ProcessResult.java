@@ -103,7 +103,7 @@ public class ProcessResult implements AutoCloseable {
     }
     final Path pathLogOut = pb.directory().toPath().resolve(fn);
     if (!Files.exists(pathLogOut.toAbsolutePath().getParent())) {
-      Files.createDirectories(pathLogOut);
+      Files.createDirectories(pathLogOut.toAbsolutePath().getParent());
     }
     return new BufferedOutputStream(Files
         .newOutputStream(pathLogOut, StandardOpenOption.CREATE,

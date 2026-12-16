@@ -20,8 +20,9 @@ package org.nesvilab.utils.swing;
 import java.awt.Component;
 import java.awt.Container;
 import java.util.ArrayDeque;
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.Map;
+import java.util.WeakHashMap;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import org.nesvilab.utils.StringUtils;
@@ -32,7 +33,16 @@ import org.slf4j.LoggerFactory;
 public class JPanelWithEnablement extends JPanel {
   private static final Logger log = LoggerFactory.getLogger(JPanelWithEnablement.class);
 
-  protected Map<Component, Boolean> enablementMapping = new HashMap<>();
+  /**
+   * Every condition any panel has recorded, keyed by the component it holds down. Shared between
+   * panels rather than kept per panel: a sweep started by an enclosing panel walks into components
+   * an inner panel greyed out on a condition of its own - MSBooster's model archive, DIA-NN's plex
+   * fields, Skyline's custom path - and a per-panel map has never heard of them, so the sweep hands
+   * them back enabled and the condition is silently lost. Weak keys so a discarded component is not
+   * pinned here; synchronized because notes off the bus reach panels on their own threads.
+   */
+  protected static final Map<Component, Boolean> enablementMapping =
+      Collections.synchronizedMap(new WeakHashMap<>());
 
   public void updateEnabledStatus(Component top, boolean enabled) {
     if (top == null)

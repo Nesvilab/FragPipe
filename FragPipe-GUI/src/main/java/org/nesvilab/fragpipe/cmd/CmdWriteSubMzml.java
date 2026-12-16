@@ -22,6 +22,7 @@ import org.nesvilab.fragpipe.FragpipeLocations;
 import org.nesvilab.fragpipe.Version;
 import org.nesvilab.fragpipe.api.InputLcmsFile;
 import org.nesvilab.fragpipe.api.LcmsFileGroup;
+import org.nesvilab.fragpipe.tabs.ToolsFolder;
 import org.nesvilab.fragpipe.util.WriteSubMzml;
 import org.nesvilab.utils.OsUtils;
 import org.nesvilab.utils.StringUtils;
@@ -79,7 +80,21 @@ public class CmdWriteSubMzml extends CmdBase {
       return false;
     }
 
-    final List<Path> classpathJars = FragpipeLocations.checkToolsMissing(Seq.of(JAR_DEPS));
+    // WriteSubMzml reads mzML, mzXML and Thermo .raw only; any other input would fail only when its turn comes
+    final List<String> unreadable = lcmsFileGroups.values().stream()
+        .flatMap(g -> g.lcmsFiles.stream())
+        .map(InputLcmsFile::getPath)
+        .filter(p -> !WriteSubMzml.canRead(p))
+        .map(p -> p.getFileName().toString())
+        .collect(Collectors.toList());
+    if (!unreadable.isEmpty()) {
+      SwingUtils.showErrorDialog(comp, "<html><b>Write sub mzML</b> takes mzML, mzXML and Thermo .raw files only, not:<br>"
+          + String.join("<br>", unreadable)
+          + "<br>Please disable <b>Write sub mzML</b> in the <b>Run</b> tab.</html>", "Error");
+      return false;
+    }
+
+    final List<Path> classpathJars = FragpipeLocations.checkMissing(Seq.of(JAR_DEPS));
     if (classpathJars == null) {
       return false;
     }
@@ -99,19 +114,15 @@ public class CmdWriteSubMzml extends CmdBase {
     for (Map.Entry<String, LcmsFileGroup> e : lcmsFileGroups.entrySet()) {
       for (InputLcmsFile inputLcmsFile : e.getValue().lcmsFiles) {
         List<String> cmd = new ArrayList<>();
-        cmd.add(Fragpipe.getBinJava());
+        cmd.addAll(Fragpipe.getJavaCmd());
         cmd.add("-Xmx" + ramGb + "G");
-        if (extLibsBruker == null) {
-          if (inputLcmsFile.getPath().toString().toLowerCase().endsWith(".d")) {
-            SwingUtils.showErrorDialog(comp, "Could not find the Bruker library for " + inputLcmsFile.getPath().toAbsolutePath() + ". Please make sure that there are ext folder along with the MSFragger jar file.", "Error");
-            return false;
-          }
-        } else {
+        if (extLibsBruker != null) {
           cmd.add(createJavaDParamString("libs.bruker.dir", extLibsBruker.toAbsolutePath().normalize().toString()));
         }
         if (extLibsThermo == null) {
           if (inputLcmsFile.getPath().toString().toLowerCase().endsWith(".raw")) {
-            SwingUtils.showErrorDialog(comp, "Could not find the Thermo library for " + inputLcmsFile.getPath().toAbsolutePath() + ". Please make sure that there are ext folder along with the MSFragger jar file.", "Error");
+            SwingUtils.showErrorDialog(comp, ToolsFolder.withReinstallAdvice("Could not find the Thermo reader in MSFragger's ext/thermo folder, "
+                + "which Write sub mzML needs for " + inputLcmsFile.getPath().toAbsolutePath() + "."), "Error");
             return false;
           }
         } else {

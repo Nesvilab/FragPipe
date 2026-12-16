@@ -5,6 +5,7 @@
 # Project exclude paths
 /.gradle/
 /build/
+/buildSrc/build/
 /out/
 /out/production/classes/
 
@@ -18,3 +19,7 @@ rest-client.private.env.json
 http-client.private.env.json
 .DS_Store
 bin/
+
+# claude
+/.claude/*
+claude.*

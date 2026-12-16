@@ -45,14 +45,15 @@ public class CmdCheckCentroid extends CmdBase {
   public boolean configure(Path jarFragpipe, int ramGb, int nThreads, List<InputLcmsFile> lcmsFiles) {
     initPreConfig();
 
-    final List<Path> classpathJars = FragpipeLocations.checkToolsMissing(Seq.of(jarFragpipe.toAbsolutePath().normalize().toString()).concat(JAR_DEPS));
-    if (classpathJars == null) {
+    final List<Path> deps = FragpipeLocations.checkMissing(Seq.of(JAR_DEPS));
+    if (deps == null) {
       return false;
     }
+    final List<Path> classpathJars = Seq.of(jarFragpipe.toAbsolutePath().normalize()).concat(deps).toList();
 
     for (InputLcmsFile lcms : lcmsFiles) {
       List<String> cmd = new ArrayList<>();
-      cmd.add(Fragpipe.getBinJava());
+      cmd.addAll(Fragpipe.getJavaCmd());
       cmd.add("-Xmx" + ramGb + "G");
       cmd.add("-cp");
       cmd.add(constructClasspathString(classpathJars));

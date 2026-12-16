@@ -20,9 +20,11 @@ package org.nesvilab.fragpipe.tabs;
 import static org.nesvilab.fragpipe.Fragpipe.philosopherBinPath;
 import static org.nesvilab.fragpipe.Version.PROGRAM_TITLE;
 
-import java.awt.Dimension;
 import java.awt.event.ActionEvent;
+import java.awt.event.ItemEvent;
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -36,8 +38,6 @@ import javax.swing.JEditorPane;
 import javax.swing.JFileChooser;
 import javax.swing.JPanel;
 import javax.swing.filechooser.FileNameExtensionFilter;
-import net.miginfocom.layout.LC;
-import net.miginfocom.swing.MigLayout;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 import org.nesvilab.fragpipe.Fragpipe;
@@ -45,6 +45,7 @@ import org.nesvilab.fragpipe.FragpipeLocations;
 import org.nesvilab.fragpipe.api.Bus;
 import org.nesvilab.fragpipe.api.DownloadDbHelper;
 import org.nesvilab.fragpipe.api.Notifications;
+import org.nesvilab.fragpipe.cmd.CmdFragMeta;
 import org.nesvilab.fragpipe.exceptions.ValidationException;
 import org.nesvilab.fragpipe.messages.MessageDbNewPath;
 import org.nesvilab.fragpipe.messages.MessageDecoyTag;
@@ -57,13 +58,19 @@ import org.nesvilab.utils.FastaUtils.FastaDecoyPrefixSearchResult;
 import org.nesvilab.utils.PathUtils;
 import org.nesvilab.utils.StringUtils;
 import org.nesvilab.utils.SwingUtils;
+import org.nesvilab.utils.swing.Card;
 import org.nesvilab.utils.swing.ContentChangedFocusAdapter;
+import org.nesvilab.utils.swing.FieldWidth;
 import org.nesvilab.utils.swing.FileChooserUtils;
 import org.nesvilab.utils.swing.FileChooserUtils.FcMode;
 import org.nesvilab.utils.swing.FormEntry;
+import org.nesvilab.utils.swing.FormGroup;
+import org.nesvilab.utils.swing.FormLayouts;
 import org.nesvilab.utils.swing.JPanelWithEnablement;
 import org.nesvilab.utils.swing.MigUtils;
+import org.nesvilab.utils.swing.Note;
 import org.nesvilab.utils.swing.UiCheck;
+import org.nesvilab.utils.swing.UiCombo;
 import org.nesvilab.utils.swing.UiSpinnerDouble;
 import org.nesvilab.utils.swing.UiSpinnerInt;
 import org.nesvilab.utils.swing.UiText;
@@ -79,20 +86,34 @@ public class TabDatabase extends JPanelWithEnablement {
   public static final long databaseSizeLimit = 1 << 30L;
   private static final String TIP_DB_DOWNLOAD = "tip.db.download";
   public static final Pattern disallowedFastaPattern = Pattern.compile("[^A-Za-z0-9_:\\\\/.+-]");
-  private static final String META_PREFIX = "metaproteomics.";
+  private static final String FRAGMETA_PREFIX = "fragmeta.";
+  private static final String URL_CONTAMINANTS = "https://www.thegpm.org/crap/";
+  private static final String URL_FORMAT_RULES =
+      "https://github.com/Nesvilab/philosopher/wiki/How-to-Prepare-a-Protein-Database#header-formatting";
+  /**
+   * Where an MGnify catalogue's genomes-all_metadata.tsv is, in both FragMeta tooltips. A tooltip is HTML
+   * that {@link SwingUtils#makeHtml} does not escape, so the placeholders' angle brackets are entities.
+   */
+  private static final String TIP_MGNIFY_METADATA = "For each available environment, it is at\n"
+      + "https://ftp.ebi.ac.uk/pub/databases/metagenomics/mgnify_genomes/&lt;environment&gt;/&lt;version&gt;/genomes-all_metadata.tsv,\n"
+      + "e.g. human-gut/v2.0.2. Use the environment and version that the FASTA file comes from.";
 
   private UiText uiTextDbPath;
   private UiText uiTextDecoyTag;
   private JEditorPane epDbInfo;
+  /** The text last given to {@link #epDbInfo}, so that a refresh with the same text lays out nothing. */
+  private String dbInfoText = "";
   private JButton btnDownload;
   private JButton btnUpdate;
-  private UiCheck uiCheckRunMeta;
-  private JPanel panelMetaproteomics;
-  private UiSpinnerDouble uiSpinnerQvalue;
-  private UiSpinnerDouble uiSpinnerDeltaHyperscore;
-  private UiSpinnerInt uiSpinnerMinPeptCntPerProt;
-  private UiSpinnerInt uiSpinnerMinUniqPeptCntPerProt;
+  private UiCheck uiCheckRunFragMeta;
+  private JPanel panelFragMeta;
+  /** The FASTA card's group, whose label column the FragMeta card's first one lines up with. */
+  private FormGroup groupFasta;
+  private UiCombo uiComboDbType;
+  private UiText uiTextTaxonomyFile;
+  private JComponent[] taxonomyFileRow;
   private UiSpinnerInt uiSpinerMinUniqPeptCnt;
+  private UiSpinnerDouble uiSpinnerMinDominanceRatio;
   private UiText uiTextHostName;
   private UiSpinnerInt uiSpinnerIterations;
   private UiText uiTextCmdLineOpts;
@@ -109,28 +130,33 @@ public class TabDatabase extends JPanelWithEnablement {
   }
 
   private void init() {
-    this.setLayout(new MigLayout(new LC().fillX()));
+    this.setLayout(FormLayouts.page());
 
-    mu.add(this, createPanelDbSelection()).growX().wrap();
-    mu.add(this, createPanelInfo()).growX().wrap();
+    add(createCardDbSelection());
 
-    uiCheckRunMeta = UiUtils.createUiCheck("Run Metaproteomics database preparation (beta)", false);
-    uiCheckRunMeta.setName(META_PREFIX + "run-metaproteomics");
+    // the FragMeta card's title; it enables panelFragMeta, the card's content, which does not hold it
+    uiCheckRunFragMeta = UiUtils.createUiCheck("Metaproteomics database preparation (FragMeta, beta)", false);
+    uiCheckRunFragMeta.setToolTipText("Run FragMeta metaproteomics database preparation (beta)"); // its text until it titled the card
+    uiCheckRunFragMeta.setName(FRAGMETA_PREFIX + "run-fragmeta");
 
-    mu.add(this, uiCheckRunMeta).wrap();
-    panelMetaproteomics = createPanelMetaproteomicsDbPrep();
-    mu.add(this, panelMetaproteomics).growX().wrap();
+    final FormGroup groupFragMeta = createPanelFragMeta();
+    panelFragMeta = groupFragMeta;
+    final Card cardFragMeta = new Card(uiCheckRunFragMeta);
+    cardFragMeta.add(panelFragMeta);
+    add(cardFragMeta);
+    // one first label column down the two cards
+    FormGroup.alignLabels(groupFasta, groupFragMeta);
 
-    SwingUtils.setEnablementUpdater(this, panelMetaproteomics, uiCheckRunMeta);
+    SwingUtils.setEnablementUpdater(this, panelFragMeta, uiCheckRunFragMeta);
   }
 
   private FormEntry.Builder fe(JComponent comp, String name) {
     return Fragpipe.fe(comp, name, TAB_PREFIX);
   }
 
-  private JPanel createPanelDbSelection() {
+  private Card createCardDbSelection() {
 
-    uiTextDbPath = UiUtils.uiTextBuilder().cols(5).create();
+    uiTextDbPath = FieldWidth.set(UiUtils.uiTextBuilder().cols(5).create(), FieldWidth.FILL);
     Path defaultDbPath = FragpipeLocations.get().getOrMakeDirInRoot("databases");
     if (defaultDbPath != null) {
       uiTextDbPath.setText(defaultDbPath.toString());
@@ -159,21 +185,34 @@ public class TabDatabase extends JPanelWithEnablement {
 
     epDbInfo = SwingUtils.createClickableHtml(true, "");
 
-    JPanel p = mu.newPanel("FASTA sequence database", true);
-    mu.add(p, feDbPath.label()).split();
-    mu.add(p, feDbPath.comp).growX();
-    mu.add(p, btnBrowse);
-    mu.add(p, btnDownload);
-    mu.add(p, btnUpdate).wrap();
-
-    mu.add(p, feDecoyTag.label()).split();
-    mu.add(p, feDecoyTag.comp);
     uiTextDecoyTag.addFocusListener(new ContentChangedFocusAdapter(uiTextDecoyTag, (s, s2) -> {
       validateFasta(getFastaPath());
     }));
-    mu.add(p, btnDecoyDetect);
-    mu.add(p, epDbInfo);
-    return p;
+
+    final FormGroup g = new FormGroup(1);
+    g.row(feDbPath, btnBrowse, btnDownload, btnUpdate);
+    g.row(feDecoyTag, btnDecoyDetect, epDbInfo);
+    // the help pane that sat under the card, as two notes; their links open as the pane's did, and each icon's tooltip
+    // holds the pane's wording with the addresses
+    g.unrel().span(new Note("<b>Browse</b> for a FASTA file from an earlier " + PROGRAM_TITLE + " analysis, or "
+        + "<b>Download</b> one from UniProt; for several organisms, list their proteome IDs separated by commas, "
+        + "e.g. UP000005640,UP000464024 for human + COVID-19.",
+        "\"Browse\" to select a FASTA file from a previous " + PROGRAM_TITLE + " analysis, or \"Download\" to "
+            + "retrieve a new one from UniProt.\n"
+            + "To download a database containing two or more organisms during 'Download', list all UniProt proteome "
+            + "IDs separated by commas, e.g., UP000005640,UP000464024 to get a combined human + COVID-19 database."));
+    g.span(new Note("<b>Important:</b> sequence headers must follow certain <a href=\"" + URL_FORMAT_RULES
+        + "\">format rules</a>. <b>Add decoys</b> appends decoy sequences and/or common <a href=\""
+        + URL_CONTAMINANTS + "\">contaminant sequences</a>.",
+        "Use \"Add decoys\" to append decoy sequences and/or add common contaminant sequences ("
+            + URL_CONTAMINANTS + ").\n"
+            + "IMPORTANT: Sequence headers must follow certain format rules (" + URL_FORMAT_RULES + ").")
+        .followLinks());
+    groupFasta = g;
+
+    final Card card = new Card("FASTA sequence database");
+    card.add(g);
+    return card;
   }
 
   private void actionDbAddDecoys(ActionEvent event) {
@@ -199,16 +238,6 @@ public class TabDatabase extends JPanelWithEnablement {
       log.error("Database update command error", e);
     }
 
-  }
-
-  private JPanel createPanelInfo() {
-    JPanel p = mu.newPanel("", true);
-    JEditorPane epInfo = SwingUtils
-        .createClickableHtml(createSeqDbExplanationContent());
-    epInfo.setPreferredSize(new Dimension(400, 100));
-    mu.add(p, epInfo).growX().wrap();
-
-    return p;
   }
 
   private FastaContent readFasta(Path p) throws ValidationException {
@@ -292,7 +321,7 @@ public class TabDatabase extends JPanelWithEnablement {
     }
   }
 
-  public void validateFastaForBatch(String path) throws Exception {
+  public void validateFastaForBatch(String path, String decoyTag) throws Exception {
       if (path == null) {
         throw new Exception("Null path provided for fasta file");
       }
@@ -304,7 +333,7 @@ public class TabDatabase extends JPanelWithEnablement {
 
       if (Files.size(p) < databaseSizeLimit) {
         FastaContent fasta = FastaUtils.readFasta(p);
-        final String tag = getDecoyTag();
+        final String tag = decoyTag != null ? decoyTag : getDecoyTag();   // use decoy tag if provided, otherwise read from database tab
         try {
           int decoysCnt = (int) FastaUtils.getDecoysCnt(fasta.ordered.get(0), tag);
           int protsTotal = FastaUtils.getProtsTotal(fasta.ordered.get(0));
@@ -326,14 +355,26 @@ public class TabDatabase extends JPanelWithEnablement {
     if (m.isValid) {
       uiTextDbPath.setText(m.path.toString());
       if (m.isBigDatabase) {
-        epDbInfo.setText("The file is very big. Do not check the target and decoy counts. Please make sure that the decoy tag is correct and the percentage is 50%.");
+        setDbInfo("The file is very big. Do not check the target and decoy counts. Please make sure that the decoy tag is correct and the percentage is 50%.");
       } else {
-        epDbInfo.setText(String.format("File contains <b>%d entries (%d decoys: %.1f%%)", m.numEntries, m.decoysCnt, ((double)m.decoysCnt)/m.numEntries * 100.0));
+        setDbInfo(String.format("File contains <b>%d entries (%d decoys: %.1f%%)", m.numEntries, m.decoysCnt, ((double)m.decoysCnt)/m.numEntries * 100.0));
       }
     } else {
-      epDbInfo.setText("");
+      setDbInfo("");
     }
 
+  }
+
+  /**
+   * Shows {@code text} after the decoy tag, and lays the page out again when the text is new, as it can take another
+   * height: none, one line, or the long message of a big file wrapped.
+   */
+  private void setDbInfo(String text) {
+    epDbInfo.setText(text);
+    if (!text.equals(dbInfoText)) {
+      dbInfoText = text;
+      FormLayouts.relayout(epDbInfo);
+    }
   }
 
   private void actionDetectDecoys(ActionEvent e) {
@@ -370,132 +411,145 @@ public class TabDatabase extends JPanelWithEnablement {
     }
   }
 
-  public static String createSeqDbExplanationContent() {
-    return "\"Browse\" to select a FASTA file from a previous " + PROGRAM_TITLE + " analysis, or \"Download\" to retrieve a new one from UniProt.<br/>"
-        + "Use \"Add decoys\" to append decoy sequences and/or add common <a href=\"https://www.thegpm.org/crap/\">contaminant sequences</a>.<br><br>"
-        + "IMPORTANT: Sequence headers must follow certain <a href=\"https://github.com/Nesvilab/philosopher/wiki/How-to-Prepare-a-Protein-Database#header-formatting\">format rules</a>.<br><br>"
-        + "To download a database containing two or more organisms during 'Download', list all UniProt proteome IDs separated by commas, e.g., UP000005640,UP000464024 to get a combined human + COVID-19 database.<br>"
-        + "<br/>"
-        + "<br/>";
-  }
-
-  private JPanel createPanelMetaproteomicsDbPrep() {
-    JPanel p = mu.newPanel("Metaproteomics database preparation (beta)", true);
-
-    uiSpinnerQvalue = UiSpinnerDouble.builder(0.01, 0.0, 1.0, 0.01)
-        .setFormat("0.00")
-        .setCols(3)
-        .create();
-    FormEntry feQvalue = mu.feb(META_PREFIX + "qvalue", uiSpinnerQvalue)
-        .label("Q-value")
-        .tooltip("Q-value threshold for PSM filtering")
-        .create();
-
-    uiSpinnerDeltaHyperscore = UiSpinnerDouble.builder(0.0, 0.0, 100.0, 0.1)
-        .setFormat("0.0")
-        .setCols(3)
-        .create();
-    FormEntry feDeltaHyperscore = mu.feb(META_PREFIX + "delta-hyperscore", uiSpinnerDeltaHyperscore)
-      .label("Delta hyperscore")
-      .tooltip("Minimum deltaHyperscore threshold for PSM filtering, default 0.0")
+  private FormGroup createPanelFragMeta() {
+    uiComboDbType = UiUtils.createUiCombo(CmdFragMeta.DB_TYPES);
+    FormEntry feDbType = mu.feb(FRAGMETA_PREFIX + "db-type", uiComboDbType)
+      .label("Database type")
+      .tooltip("Where the FASTA file comes from, which sets how FragMeta reads each protein's taxonomy.\n"
+          + "UniProt: UniProt headers with OS= and OX=, read against the NCBI taxonomy shipped with FragMeta.\n"
+          + "MGnify: an MGnify genome catalogue. Select its genomes-all_metadata.tsv as the taxonomy file.\n"
+          + TIP_MGNIFY_METADATA + "\n"
+          + "Custom: any other database, such as HOMD. Select its tab-separated taxonomy table (.tsv, .txt or .xls)\n"
+          + "as the taxonomy file.")
       .create();
 
-    uiSpinnerMinPeptCntPerProt = new UiSpinnerInt(1, 0, 100, 1, 3);
-    FormEntry feMinPeptCntPerProt = mu.feb(META_PREFIX + "min-pept-cnt-per-prot", uiSpinnerMinPeptCntPerProt)
-      .label("Min peptides per protein")
-      .tooltip("Minimum peptide count per protein")
+    uiTextTaxonomyFile = FieldWidth.set(UiUtils.uiTextBuilder().cols(20).create(), FieldWidth.FILL);
+    FormEntry feTaxonomyFile = mu.feb(FRAGMETA_PREFIX + "custom-taxonomy-file", uiTextTaxonomyFile)
+      .label("Taxonomy file")
+      .tooltip("Taxonomy table for the MGnify and Custom database types: a tab-separated file named .tsv, .txt or .xls.\n"
+          + "For MGnify, the catalogue's genomes-all_metadata.tsv. " + TIP_MGNIFY_METADATA + "\n"
+          + "For Custom, a table with per-rank columns (Domain to Species) or a GTDB-style Lineage column,\n"
+          + "plus a leaf ID column that matches the FASTA headers.")
       .create();
-
-    uiSpinnerMinUniqPeptCntPerProt = new UiSpinnerInt(1, 0, 100, 1, 3);
-    FormEntry feMinUniqPeptCntPerProt = mu.feb(META_PREFIX + "min-uniq-pept-cnt-per-prot", uiSpinnerMinUniqPeptCntPerProt)
-      .label("Min unique peptides per protein")
-      .tooltip("Minimum unique peptide count for each protein")
-      .create();
+    JButton btnTaxonomyFile = feTaxonomyFile.browseButton("Browse", "Select taxonomy file",
+        () -> taxonomyFileChooser(uiTextTaxonomyFile.getNonGhostText()),
+        paths -> paths.stream().findFirst().ifPresent(path -> uiTextTaxonomyFile.setText(path.toString())));
+    taxonomyFileRow = new JComponent[]{feTaxonomyFile.label(), uiTextTaxonomyFile, btnTaxonomyFile};
+    uiComboDbType.addItemListener(e -> {
+      if (e.getStateChange() == ItemEvent.SELECTED) {
+        updateTaxonomyFileEnablement();
+      }
+    });
+    updateTaxonomyFileEnablement();
 
     uiSpinerMinUniqPeptCnt = new UiSpinnerInt(3, 0, 100, 1, 3);
-    FormEntry feMinUniqPeptCnt = mu.feb(META_PREFIX + "min-uniq-pept-cnt", uiSpinerMinUniqPeptCnt)
+    FormEntry feMinUniqPeptCnt = mu.feb(FRAGMETA_PREFIX + "min-uniq-pept-cnt", uiSpinerMinUniqPeptCnt)
       .label("Min unique peptides")
       .tooltip("Minimum unique peptide count for each organism")
       .create();
 
+    uiSpinnerMinDominanceRatio = UiSpinnerDouble.builder(0.1, 0.0, 1.0, 0.01)
+        .setFormat("0.00")
+        .setCols(3)
+        .create();
+    FormEntry feMinDominanceRatio = mu.feb(FRAGMETA_PREFIX + "min-dominance-ratio", uiSpinnerMinDominanceRatio)
+      .label("Min dominance ratio")
+      .tooltip("Minimum sibling dominance ratio, which removes \"shadow species\".\n"
+          + "A species is removed when its unique peptide count is below this fraction of the count\n"
+          + "of the strongest species in its genus. Genera, families, orders, and classes are\n"
+          + "screened the same way against their parent rank. 0 turns the filter off.")
+      .create();
+
     uiTextHostName = UiUtils.uiTextBuilder().cols(20).text("Homo sapiens").create();
-    FormEntry feHostName = mu.feb(META_PREFIX + "host-name", uiTextHostName)
+    FormEntry feHostName = mu.feb(FRAGMETA_PREFIX + "host-name", uiTextHostName)
       .label("Host name")
       .tooltip("The taxonomy name of host to exclude once specified, e.g. 'Homo sapiens' or 'Mus musculus'")
       .create();
 
     uiSpinnerIterations = new UiSpinnerInt(3, 1, 100, 1, 3);
-    FormEntry feIterations = mu.feb(META_PREFIX + "iterations", uiSpinnerIterations)
+    FormEntry feIterations = mu.feb(FRAGMETA_PREFIX + "iterations", uiSpinnerIterations)
       .label("Iterations")
       .tooltip("Number of iterations for organism pruning")
       .create();
 
-    uiTextCmdLineOpts = UiUtils.uiTextBuilder().cols(20).text("").create();
-    FormEntry feCmdLineOpts = mu.feb(META_PREFIX + "cmd-line-opts", uiTextCmdLineOpts)
+    uiTextCmdLineOpts = FieldWidth.set(UiUtils.uiTextBuilder().cols(20).text("").create(), FieldWidth.FILL);
+    FormEntry feCmdLineOpts = mu.feb(FRAGMETA_PREFIX + "cmd-line-opts", uiTextCmdLineOpts)
       .label("Command line options (optional)")
       .tooltip("Additional command line options")
       .create();
 
-    mu.add(p, feQvalue.label(), mu.ccR());
-    mu.add(p, feQvalue.comp);
-
-    mu.add(p, feDeltaHyperscore.label(), mu.ccR());
-    mu.add(p, feDeltaHyperscore.comp);
-
-    mu.add(p, feMinPeptCntPerProt.label(), mu.ccR());
-    mu.add(p, feMinPeptCntPerProt.comp).wrap();
-
-    mu.add(p, feMinUniqPeptCntPerProt.label(), mu.ccR());
-    mu.add(p, feMinUniqPeptCntPerProt.comp);
-
-    mu.add(p, feMinUniqPeptCnt.label(), mu.ccR());
-    mu.add(p, feMinUniqPeptCnt.comp);
-
-    mu.add(p, feHostName.label(), mu.ccR());
-    mu.add(p, feHostName.comp).wrap();
-
-    mu.add(p, feIterations.label(), mu.ccR());
-    mu.add(p, feIterations.comp);
-
-    mu.add(p, feCmdLineOpts.label(), mu.ccR());
-    mu.add(p, feCmdLineOpts.comp).growX().spanX();
-
+    // a left-aligned label column for each pair. The taxonomy file row keeps its own label, the one its enablement
+    // greys (FormEntry.label() makes a new label on each call)
+    final FormGroup p = new FormGroup(3);
+    p.row(feDbType, FormGroup.label(taxonomyFileRow[0]), uiTextTaxonomyFile, btnTaxonomyFile);
+    p.row(feMinUniqPeptCnt, feMinDominanceRatio, feIterations);
+    p.row(feHostName);
+    p.row(FormGroup.label(feCmdLineOpts, "Cmd line opts"), feCmdLineOpts.comp);
     return p;
   }
 
-  public boolean isRunMeta() {
-    return uiCheckRunMeta.isEnabled() && uiCheckRunMeta.isSelected();
+  /**
+   * The Browse button's taxonomy file chooser, one for MGnify and Custom. It shows tab-separated tables named
+   * .tsv, .txt or .xls, and opens at {@code currentPath} when that exists.
+   */
+  static JFileChooser taxonomyFileChooser(String currentPath) {
+    FileNameExtensionFilter filter = new FileNameExtensionFilter("Taxonomy table (tsv, txt, xls)", "tsv", "txt", "xls");
+    JFileChooser fc = FileChooserUtils.create("Select taxonomy file", "Select", false, FcMode.FILES_ONLY, true, filter);
+    fc.setFileFilter(filter);
+    FileChooserUtils.setPath(fc, Stream.of(currentPath));
+    return fc;
   }
 
-  public float getMetaQvalue() {
-    return (float) uiSpinnerQvalue.getActualValue();
+  /**
+   * Greys the taxonomy file row unless the database type needs one. The row goes through
+   * {@code updateEnabledStatus} so the rule composes with the card's check box, "Metaproteomics
+   * database preparation (FragMeta, beta)", that greys the whole panel: ticking that box does not
+   * ungrey the row while UniProt is selected.
+   */
+  private void updateTaxonomyFileEnablement() {
+    boolean needsFile = CmdFragMeta.needsTaxonomyFile(getFragMetaDbType());
+    for (JComponent c : taxonomyFileRow) {
+      updateEnabledStatus(c, needsFile);
+    }
   }
 
-  public float getMetaDeltaHyperscore() {
-    return (float) uiSpinnerDeltaHyperscore.getActualValue();
+  public boolean isRunFragMeta() {
+    return uiCheckRunFragMeta.isEnabled() && uiCheckRunFragMeta.isSelected();
   }
 
-  public int getMetaMinPeptCntPerProt() {
-    return uiSpinnerMinPeptCntPerProt.getActualValue();
+  /** FragMeta's {@code --dbType} code, which is the index of the selected database type. */
+  public int getFragMetaDbType() {
+    return Math.max(uiComboDbType.getSelectedIndex(), 0);
   }
 
-  public int getMetaMinUniqPeptCntPerProt() {
-    return uiSpinnerMinUniqPeptCntPerProt.getActualValue();
+  public String getFragMetaTaxonomyFile() {
+    return uiTextTaxonomyFile.getNonGhostText().trim();
   }
 
-  public int getMetaMinUniqPeptCnt() {
+  public int getFragMetaMinUniqPeptCnt() {
     return uiSpinerMinUniqPeptCnt.getActualValue();
   }
 
-  public String getMetaHostName() {
+  /**
+   * The ratio as the workflow saves it, so stepping the spinner never passes FragMeta
+   * 0.15000000000000002. The saved value is the spinner's "0.00" format, which rounds the exact
+   * binary value half-even. {@code new BigDecimal(double)} rounds that same value, so a typed 0.025
+   * is passed as the 0.03 saved for the run, where {@code BigDecimal.valueOf} would give 0.02.
+   */
+  public double getFragMetaMinDominanceRatio() {
+    return new BigDecimal(uiSpinnerMinDominanceRatio.getActualValue()).setScale(2, RoundingMode.HALF_EVEN)
+        .doubleValue();
+  }
+
+  public String getFragMetaHostName() {
     return uiTextHostName.getNonGhostText();
   }
 
-  public int getMetaIterations() {
+  public int getFragMetaIterations() {
     return uiSpinnerIterations.getActualValue();
   }
 
-  public String getMetaCmdLineOpts() {
+  public String getFragMetaCmdLineOpts() {
     return uiTextCmdLineOpts.getNonGhostText();
   }
 }

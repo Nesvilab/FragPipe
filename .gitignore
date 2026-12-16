@@ -122,3 +122,15 @@ modules.xml
 
 
 # End of https://www.gitignore.io/api/intellij+all
+
+.claude/*
+
+# Download cache of gradlew fetchTools, one file per sha256
+/.tools-cache/
+# The tools have no files in git: gradlew fetchTools puts the releases that components.json pins in tools/.
+# A buildSrc test (PinnedFoldersTest) checks that git tracks nothing there and ignores it.
+/tools/
+# The settings of the runs added to the Run tab's queue, saved as each is added
+/jobs/queue/
+# Bytecode that FragPipe-GUI/scripts/third-party-licenses.py leaves behind
+__pycache__/

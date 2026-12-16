@@ -21,11 +21,20 @@ import static org.nesvilab.fragpipe.Version.PROGRAM_TITLE;
 import static org.nesvilab.utils.OsUtils.isWindows;
 
 import org.nesvilab.fragpipe.messages.MessageUiRevalidate;
+import org.nesvilab.fragpipe.tools.modtag.ModTagButton;
+import org.nesvilab.fragpipe.tools.modtag.ModTagTool;
 import org.nesvilab.utils.SwingUtils;
+import org.nesvilab.utils.swing.Card;
+import org.nesvilab.utils.swing.FieldWidth;
 import org.nesvilab.utils.swing.FileChooserUtils;
 import org.nesvilab.utils.swing.FileChooserUtils.FcMode;
 import org.nesvilab.utils.swing.FormEntry;
+import org.nesvilab.utils.swing.FormGroup;
+import org.nesvilab.utils.swing.FormLayouts;
+import org.nesvilab.utils.swing.GroupHeader;
+import org.nesvilab.utils.swing.HeaderGrid;
 import org.nesvilab.utils.swing.JPanelBase;
+import org.nesvilab.utils.swing.Note;
 import org.nesvilab.utils.swing.UiCheck;
 import org.nesvilab.utils.swing.UiCombo;
 import org.nesvilab.utils.swing.UiRadio;
@@ -33,26 +42,22 @@ import org.nesvilab.utils.swing.UiSpinnerDouble;
 import org.nesvilab.utils.swing.UiSpinnerInt;
 import org.nesvilab.utils.swing.UiText;
 import org.nesvilab.utils.swing.UiUtils;
-import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.ItemSelectable;
-import java.awt.image.BufferedImage;
+import java.awt.event.ItemEvent;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.stream.Stream;
-import javax.imageio.ImageIO;
+import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
-import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.border.TitledBorder;
+import javax.swing.SpinnerNumberModel;
 import javax.swing.filechooser.FileNameExtensionFilter;
-import net.miginfocom.layout.LC;
-import net.miginfocom.swing.MigLayout;
 import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
@@ -62,21 +67,32 @@ public class SkylinePanel extends JPanelBase {
 
   private static final String PREFIX = "skyline.";
 
+  // Skyline mass analyzer display names (subset of Skyline's TransitionFullScan.MASS_ANALYZERS)
+  static final String ANALYZER_CENTROIDED = "Centroided";
+  static final String ANALYZER_QIT = "QIT";
+  static final String[] MASS_ANALYZERS = {ANALYZER_CENTROIDED, ANALYZER_QIT};
+
   private JCheckBox checkRun;
   private JPanel pContent;
-  private JPanel pTop;
   private JPanel panelBasic;
   private UiRadio uiRadioSkyline;
   private UiRadio uiRadioSkylineDaily;
   private UiRadio uiRadioSkylineCustom;
   private UiText uiTextSkylineCustom;
   private UiCombo uiComboModsMode;
-  private UiSpinnerInt uiSpinnerPrecursorTolerance;
-  private UiSpinnerInt uiSpinnerFragmentTolerance;
+  private UiCombo uiComboPrecursorMassAnalyzer;
+  private UiCombo uiComboProductMassAnalyzer;
+  private UiSpinnerDouble uiSpinnerPrecursorTolerance;
+  private UiSpinnerDouble uiSpinnerFragmentTolerance;
+  private JLabel labelPrecursorTolerance;
+  private JLabel labelFragmentTolerance;
+  private JLabel labelPrecursorTolUnit;
+  private JLabel labelFragmentTolUnit;
   private UiSpinnerDouble uiSpinnerRtTolerance;
   private UiSpinnerInt uiSpinnerLibraryProductIons;
   private UiCheck uiCheckGenerateSkylineQuantReport;
   private UiCheck uiCheckSkipSkylineDocumentGeneration;
+  private UiCheck uiCheckRunFragReporter;
   private JPanel panelSkylineQuant;
   private UiText uiTextModTag;
   private UiSpinnerDouble uiSpinnerSiteProb;
@@ -104,44 +120,22 @@ public class SkylinePanel extends JPanelBase {
     return PREFIX;
   }
 
-  private JPanel createPanelTop() {
-    // setting the insets allows the top panel to be shifted left of the options panel
-    JPanel p = new JPanel(new MigLayout(new LC().insetsAll("0px")));
-    mu.borderEmpty(p);
-
-    checkRun = new UiCheck("Run Skyline", null, false);
+  /** The Run check box, the card's title, which enables the card's two columns and not itself. */
+  private void createCheckRun() {
+    checkRun = new UiCheck("Skyline", null, false);
+    // its text until it titled the card is the tooltip's first line
+    checkRun.setToolTipText("<html>Run Skyline<br>"
+        + "Skyline builds its document from the search results (psm.tsv), not from FragDIA's or DIA-NN's results.</html>");
     checkRun.setName("run-skyline");
-
-    JLabel imageLabel = new JLabel();
-    try {
-      BufferedImage image = ImageIO.read(Objects.requireNonNull(getClass().getResource("/org/nesvilab/fragpipe/icons/icon-skyline-48.png")));
-      imageLabel = new JLabel(new ImageIcon(image));
-    } catch (Exception ex) {
-      ex.printStackTrace();
-    }
-
-    mu.add(p, checkRun).pushX();
-    mu.add(p, imageLabel).gapRight("50").wrap();
-
-    return p;
   }
 
-  private JPanel createPanelContent() {
-    JPanel p = new JPanel(new MigLayout(new LC().fillX()));
-    mu.borderEmpty(p);
-
-    panelBasic = createPanelBasic();
-
-    mu.add(p, panelBasic).growX().wrap();
-
-    return p;
-  }
-
-  private JPanel createPanelBasic() {
-    panelBasic = mu.newPanel(mu.lcFillX());
-    mu.border(panelBasic, 1);
-    mu.border(panelBasic, "Basic settings");
-
+  /**
+   * The basic settings, one label column: the Skyline to run (the installed Skyline or Skyline Daily, or a custom
+   * executable, whose path follows its radio button); the precursor and product mass analyzers, rows under the header
+   * Mass analyzer, each with its resolution or mass accuracy, whose label and unit follow the analyzer; RT tolerance;
+   * library product ions; the special modifications mode.
+   */
+  private FormGroup createPanelBasic() {
     ButtonGroup radioGroup = new ButtonGroup();
 
     uiRadioSkyline = new UiRadio("Skyline", null, true);
@@ -156,7 +150,7 @@ public class SkylinePanel extends JPanelBase {
     radioGroup.add(uiRadioSkylineCustom);
     FormEntry feRadioSkylineCustom = new FormEntry("skyline-custom", "Not shown", uiRadioSkylineCustom);
 
-    uiTextSkylineCustom = UiUtils.uiTextBuilder().create();
+    uiTextSkylineCustom = FieldWidth.set(UiUtils.uiTextBuilder().create(), FieldWidth.FILL); // a path
     FormEntry feSkylineCustom = new FormEntry("skyline-custom-path", "Skyline custom path (optional)", uiTextSkylineCustom, "");
     JButton jButtonSkylineCustom = feSkylineCustom.browseButton("Browse", "Select library file", () -> {
       final FileNameExtensionFilter fileNameExtensionFilter = new FileNameExtensionFilter("Skyline", "exe");
@@ -180,38 +174,72 @@ public class SkylinePanel extends JPanelBase {
         + "If O-glyco, uses O-Pair glycan database instead of mass offsets list.<br>"
         + "If N-glyco, uses Glycan Composition Assignment glycan database instead of mass offsets list.");
 
-    uiSpinnerPrecursorTolerance = new UiSpinnerInt(10, 1, 1000, 1);
-    FormEntry fePrecursorTolerance = new FormEntry("skyline-precursor-tolerance", "Precursor tolerance (ppm)", uiSpinnerPrecursorTolerance, "Precursor tolerance in ppm");
+    String analyzerTooltip = "Mass analyzer used for the full-scan filter.<br>"
+        + "Centroided: mass accuracy in ppm (1-1000).<br>"
+        + "QIT: resolution in m/z (0.1-2.0).";
+    String resolutionTooltip = "Resolution / mass accuracy for the selected mass analyzer.<br>"
+        + "Centroided uses ppm, QIT uses m/z.";
 
-    uiSpinnerFragmentTolerance = new UiSpinnerInt(10, 1, 1000, 1);
-    FormEntry feFragmentTolerance = new FormEntry("skyline-fragment-tolerance", "Fragment tolerance (ppm)", uiSpinnerFragmentTolerance, "Fragment tolerance in ppm");
+    uiComboPrecursorMassAnalyzer = UiUtils.createUiCombo(MASS_ANALYZERS);
+    uiComboPrecursorMassAnalyzer.setSelectedItem(ANALYZER_CENTROIDED);
+    FormEntry fePrecursorMassAnalyzer = new FormEntry("skyline-precursor-mass-analyzer", "Precursor mass analyzer", uiComboPrecursorMassAnalyzer, analyzerTooltip);
 
-    uiSpinnerRtTolerance = UiUtils.spinnerDouble(2.0, 0.1, 60.0, 0.1).setCols(5).setFormat("#.##").create();
+    uiSpinnerPrecursorTolerance = UiUtils.spinnerDouble(10, 0.1, 1000, 1).setCols(8).setFormat("#.####").create();
+    FormEntry fePrecursorTolerance = new FormEntry("skyline-precursor-tolerance", "Resolution", uiSpinnerPrecursorTolerance, resolutionTooltip);
+    labelPrecursorTolerance = fePrecursorTolerance.label();
+    labelPrecursorTolUnit = new JLabel("ppm");
+
+    uiComboProductMassAnalyzer = UiUtils.createUiCombo(MASS_ANALYZERS);
+    uiComboProductMassAnalyzer.setSelectedItem(ANALYZER_CENTROIDED);
+    FormEntry feProductMassAnalyzer = new FormEntry("skyline-product-mass-analyzer", "Product mass analyzer", uiComboProductMassAnalyzer, analyzerTooltip);
+
+    uiSpinnerFragmentTolerance = UiUtils.spinnerDouble(10, 0.1, 1000, 1).setCols(8).setFormat("#.####").create();
+    FormEntry feFragmentTolerance = new FormEntry("skyline-fragment-tolerance", "Resolution", uiSpinnerFragmentTolerance, resolutionTooltip);
+    labelFragmentTolerance = feFragmentTolerance.label();
+    labelFragmentTolUnit = new JLabel("ppm");
+
+    uiComboPrecursorMassAnalyzer.addItemListener(e -> {
+      if (e.getStateChange() == ItemEvent.SELECTED) {
+        applyMassAnalyzerSelection((String) e.getItem(), uiSpinnerPrecursorTolerance, labelPrecursorTolerance, labelPrecursorTolUnit);
+      }
+    });
+    uiComboProductMassAnalyzer.addItemListener(e -> {
+      if (e.getStateChange() == ItemEvent.SELECTED) {
+        applyMassAnalyzerSelection((String) e.getItem(), uiSpinnerFragmentTolerance, labelFragmentTolerance, labelFragmentTolUnit);
+      }
+    });
+
+    uiSpinnerRtTolerance = UiUtils.spinnerDouble(2.0, 0.1, 600.0, 0.1).setCols(5).setFormat("#.##").create();
     FormEntry feRtTolerance = new FormEntry("skyline-rt-tolerance", "RT tolerance (min)", uiSpinnerRtTolerance, "Retention time tolerance in minutes");
 
     uiSpinnerLibraryProductIons = new UiSpinnerInt(12, 1, 100, 1);
     FormEntry feLibraryProductIons = new FormEntry("skyline-library-product-ions", "Library product ions", uiSpinnerLibraryProductIons, "Number of library product ions");
 
-    mu.add(panelBasic, feRadioSkyline.comp);
-    mu.add(panelBasic, feRadioSkylineDaily.comp);
-    mu.add(panelBasic, feRadioSkylineCustom.comp).split(3);
-    mu.add(panelBasic, feSkylineCustom.comp).growX().pushX();
-    mu.add(panelBasic, jButtonSkylineCustom).wrap();
+    // The mass analyzers: the rows Precursor and Product under the header Mass analyzer, which replace the labels
+    // "Precursor mass analyzer" and "Product mass analyzer" (each row label's tooltip keeps its old label); each combo
+    // box and spinner names its row in its tooltip. The resolution's label ("Mass accuracy" or "Resolution") and unit
+    // follow the row's own analyzer, so they stay in the row, a second label/control pair, rather than under a header.
+    uiComboPrecursorMassAnalyzer.setToolTipText(SwingUtils.makeHtml("Precursor: " + analyzerTooltip));
+    uiComboProductMassAnalyzer.setToolTipText(SwingUtils.makeHtml("Product: " + analyzerTooltip));
+    uiSpinnerPrecursorTolerance.setToolTipText(SwingUtils.makeHtml("Precursor: " + resolutionTooltip));
+    uiSpinnerFragmentTolerance.setToolTipText(SwingUtils.makeHtml("Product: " + resolutionTooltip));
 
-    mu.add(panelBasic, fePrecursorTolerance.label(), mu.ccL()).split(2);
-    mu.add(panelBasic, fePrecursorTolerance.comp);
+    final FormGroup g = new FormGroup("Basic settings", 2);
+    g.row(feRadioSkyline.comp, feRadioSkylineDaily.comp, feRadioSkylineCustom.comp, feSkylineCustom.comp,
+        jButtonSkylineCustom);
+    g.row("", HeaderGrid.secondary("Mass analyzer"));
+    g.row(FormGroup.label(fePrecursorMassAnalyzer, "Precursor"), fePrecursorMassAnalyzer.comp,
+        FormGroup.label(labelPrecursorTolerance), fePrecursorTolerance.comp, labelPrecursorTolUnit);
+    g.row(FormGroup.label(feProductMassAnalyzer, "Product"), feProductMassAnalyzer.comp,
+        FormGroup.label(labelFragmentTolerance), feFragmentTolerance.comp, labelFragmentTolUnit);
+    g.row(feRtTolerance);
+    g.row(feLibraryProductIons);
+    g.row(feComboModsMode);
+    panelBasic = g;
 
-    mu.add(panelBasic, feFragmentTolerance.label(), mu.ccL()).split(2);
-    mu.add(panelBasic, feFragmentTolerance.comp);
-
-    mu.add(panelBasic, feRtTolerance.label(), mu.ccL()).split(2);
-    mu.add(panelBasic, feRtTolerance.comp).wrap();
-
-    mu.add(panelBasic, feLibraryProductIons.label(), mu.ccL()).split(2);
-    mu.add(panelBasic, feLibraryProductIons.comp);
-
-    mu.add(panelBasic, feComboModsMode.label(), mu.ccL()).split(2);
-    mu.add(panelBasic, feComboModsMode.comp).wrap();
+    // initialize labels and spinner ranges to match the default selection
+    applyMassAnalyzerSelection(ANALYZER_CENTROIDED, uiSpinnerPrecursorTolerance, labelPrecursorTolerance, labelPrecursorTolUnit);
+    applyMassAnalyzerSelection(ANALYZER_CENTROIDED, uiSpinnerFragmentTolerance, labelFragmentTolerance, labelFragmentTolUnit);
 
     updateEnabledStatus(feSkylineCustom.comp, uiRadioSkylineCustom.isSelected());
     updateEnabledStatus(jButtonSkylineCustom, uiRadioSkylineCustom.isSelected());
@@ -219,20 +247,22 @@ public class SkylinePanel extends JPanelBase {
 
     adjustRadios();
 
-    return panelBasic;
+    return g;
   }
 
-  private JPanel createPanelSkylineQuant() {
-    panelSkylineQuant = mu.newPanel(mu.lcFillX());
-    mu.border(panelSkylineQuant, 1);
-    mu.border(panelSkylineQuant, "Perform Skyline quantification");
-
+  /**
+   * Skyline quantification: a group titled by "Build library, quantify, extract report", which enables the group's
+   * body, panelQuantOptions, and not the note above it. In the body: Use existing Skyline document, FDR, then a section
+   * titled by "Run FragReporter to generate additional reports", which enables its Mod tag and Min site probability.
+   */
+  private FormGroup createPanelSkylineQuant() {
     uiCheckGenerateSkylineQuantReport = UiUtils.createUiCheck("Build library, quantify, extract report", false);
     uiCheckGenerateSkylineQuantReport.setName("generate-skyline-quant-report");
 
-    JLabel noteLabel = new JLabel("<html><b>Note: Do not enable this panel if you just want to use Skyline to visualize the results.<br>With this panel enabled, Skyline will build a new library and modify the traced peak boundaries.</b></html>");
-
-    JPanel panelQuantOptions = mu.newPanel(mu.lcFillX());
+    final Note note = new Note("<b>Do not check this</b> if you just want to use Skyline to visualize the results: "
+        + "it makes Skyline build a new library and modify the traced peak boundaries.",
+        "Note: Do not enable this panel if you just want to use Skyline to visualize the results. "
+            + "With this panel enabled, Skyline will build a new library and modify the traced peak boundaries.");
 
     uiCheckSkipSkylineDocumentGeneration = UiUtils.createUiCheck("Use existing Skyline document", false);
     uiCheckSkipSkylineDocumentGeneration.setName("use-existing-skyline-document");
@@ -241,13 +271,13 @@ public class SkylinePanel extends JPanelBase {
     uiSpinnerFdr = UiUtils.spinnerDouble(1, 0, 1, 0.01).setCols(5).setFormat("#.###").create();
     FormEntry feFdr = mu.feb(uiSpinnerFdr).name("fdr").label("FDR").tooltip("False discovery rate threshold").create();
 
-    JPanel panelFragReporter = mu.newPanel(mu.lcFillX());
-    mu.border(panelFragReporter, 1);
-    mu.border(panelFragReporter, "Reports");
+    uiCheckRunFragReporter = UiUtils.createUiCheck("Run FragReporter to generate additional reports", true);
+    uiCheckRunFragReporter.setName("run-fragreporter");
+    uiCheckRunFragReporter.setToolTipText("<html>Runs FragReporter on Skyline's quant report, for DIA data only:<br/>\n"
+        + "for DDA data Skyline scores no decoys, which FragReporter needs to filter precursors.");
 
-    JLabel noteLabel2 = new JLabel("Run FragReporter to generate additional reports:");
-
-    uiTextModTag = UiUtils.uiTextBuilder().cols(40).create();
+    // a mod tag such as STY:79.9663: a short text
+    uiTextModTag = FieldWidth.set(UiUtils.uiTextBuilder().cols(40).create(), FieldWidth.SHORT);
     FormEntry feModTag = new FormEntry("mod-tag", "Mod tag", uiTextModTag, "<html>Modification tag for generating modification-specific reports <br/>\n"
         + "STY:79.9663 for phospho<br/>\n"
         + "K:114.0429 for ubiquitin");
@@ -255,43 +285,83 @@ public class SkylinePanel extends JPanelBase {
     uiSpinnerSiteProb = UiUtils.spinnerDouble(0.75, 0, 1, 0.01).setCols(5).setFormat("#.###").create();
     FormEntry feSiteProb = mu.feb(uiSpinnerSiteProb).name("min-site-prob").label("Min site probability").tooltip("Site localization confidence threshold").create();
 
-    mu.add(panelFragReporter, noteLabel2).wrap();
-    mu.add(panelFragReporter, feModTag.label(), mu.ccL()).split(2);
-    mu.add(panelFragReporter, feModTag.comp).growX();
-    mu.add(panelFragReporter, feSiteProb.label()).split(2);
-    mu.add(panelFragReporter, feSiteProb.comp, mu.ccL());
+    // the section titled by the FragReporter check box, which enables its two rows' controls, as before. The labels
+    // laid out are the ones it greys: each FormEntry.label() call makes a new label, so the labels it greyed until
+    // now were never shown
+    final JLabel lblModTag = feModTag.label();
+    final JLabel lblSiteProb = feSiteProb.label();
+    // the mod tag editor's button right after the field it fills, greyed out with it
+    final JButton btnChooseMods = ModTagButton.forField(ModTagTool.FRAGREPORTER_SKYLINE, uiTextModTag);
+    final FormGroup fragReporter = new FormGroup(uiCheckRunFragReporter, 1);
+    fragReporter.row(FormGroup.label(lblModTag), feModTag.comp, btnChooseMods);
+    fragReporter.row(FormGroup.label(lblSiteProb), feSiteProb.comp);
 
-    mu.add(panelQuantOptions, uiCheckSkipSkylineDocumentGeneration).wrap();
-    mu.add(panelQuantOptions, feFdr.label()).split(2);
-    mu.add(panelQuantOptions, feFdr.comp, mu.ccL()).wrap();
-    mu.add(panelQuantOptions, panelFragReporter).growX().spanX().wrap();
+    updateEnabledStatus(lblModTag, uiCheckRunFragReporter.isSelected());
+    updateEnabledStatus(feModTag.comp, uiCheckRunFragReporter.isSelected());
+    updateEnabledStatus(btnChooseMods, uiCheckRunFragReporter.isSelected());
+    updateEnabledStatus(lblSiteProb, uiCheckRunFragReporter.isSelected());
+    updateEnabledStatus(feSiteProb.comp, uiCheckRunFragReporter.isSelected());
 
-    updateEnabledStatus(panelQuantOptions, SwingUtils.isEnabledAndChecked(uiCheckGenerateSkylineQuantReport));
-
-    uiCheckGenerateSkylineQuantReport.addItemListener(e -> {
-      updateEnabledStatus(panelQuantOptions, SwingUtils.isEnabledAndChecked(uiCheckGenerateSkylineQuantReport));
+    // FragReporter and Build library enable what they title when checked, whether or not they are enabled themselves:
+    // a load checks them before the Run check box's sweep, a later event, enables them, and while one is greyed out
+    // the sweep greys out what it titles anyway, as it does whatever is in a greyed-out parent
+    uiCheckRunFragReporter.addItemListener(e -> {
+      boolean selected = uiCheckRunFragReporter.isSelected();
+      updateEnabledStatus(lblModTag, selected);
+      updateEnabledStatus(feModTag.comp, selected);
+      updateEnabledStatus(btnChooseMods, selected);
+      updateEnabledStatus(lblSiteProb, selected);
+      updateEnabledStatus(feSiteProb.comp, selected);
     });
 
-    mu.add(panelSkylineQuant, uiCheckGenerateSkylineQuantReport).wrap();
-    mu.add(panelSkylineQuant, noteLabel).wrap();
-    mu.add(panelSkylineQuant, panelQuantOptions).growX().spanX().wrap();
+    final FormGroup panelQuantOptions = new FormGroup(1);
+    panelQuantOptions.row(uiCheckSkipSkylineDocumentGeneration);
+    panelQuantOptions.row(feFdr);
+    panelQuantOptions.para().span(fragReporter);
+    FormGroup.alignLabels(panelQuantOptions, fragReporter);
+
+    updateEnabledStatus(panelQuantOptions, uiCheckGenerateSkylineQuantReport.isSelected()); // as FragReporter's above
+
+    uiCheckGenerateSkylineQuantReport.addItemListener(e -> {
+      updateEnabledStatus(panelQuantOptions, uiCheckGenerateSkylineQuantReport.isSelected());
+    });
+
+    // the check box titles the group, which the Run check box enables; the note under the title stays outside what
+    // the check box enables, as it did
+    final FormGroup g = new FormGroup(uiCheckGenerateSkylineQuantReport, 1);
+    g.span(note);
+    g.span(panelQuantOptions);
+    panelSkylineQuant = g;
 
     updateEnabledStatus(panelSkylineQuant, true);
-    return panelSkylineQuant;
+    return g;
   }
 
   @Override
   protected void init() {
-    this.setLayout(new BorderLayout());
-    this.setBorder(new TitledBorder("Skyline"));
+    createCheckRun();
+    final FormGroup basic = createPanelBasic();
+    pContent = FormLayouts.stack(basic);
+    final FormGroup quant = createPanelSkylineQuant();
+    lineUpTitles(basic.header(), quant.header());
 
-    pTop = createPanelTop();
-    pContent = createPanelContent();
-    panelSkylineQuant = createPanelSkylineQuant();
+    // one card titled by the Run check box, which enables both columns: the basic settings at the left, Skyline
+    // quantification at the right
+    final Card card = new Card(checkRun);
+    card.add(FormLayouts.columns(pContent, panelSkylineQuant));
+    FormLayouts.fill(this, card);
+  }
 
-    this.add(pTop, BorderLayout.NORTH);
-    this.add(pContent, BorderLayout.CENTER);
-    this.add(panelSkylineQuant, BorderLayout.SOUTH);
+  /**
+   * Lines up two section titles side by side: {@code labelTitled}, a label, is made as tall as {@code buttonTitled},
+   * whose title is a check box, with its text centred as the check box's is, so that the two titles and their rules
+   * sit at one height. A check box title is a little taller than a label (2 px at 100%).
+   */
+  private static void lineUpTitles(GroupHeader labelTitled, GroupHeader buttonTitled) {
+    final int extra = buttonTitled.getPreferredSize().height - labelTitled.getPreferredSize().height;
+    if (extra > 0) {
+      labelTitled.title().setBorder(BorderFactory.createEmptyBorder(extra / 2, 0, extra - extra / 2, 0));
+    }
   }
 
   @Override
@@ -363,16 +433,66 @@ public class SkylinePanel extends JPanelBase {
     return uiComboModsMode.getSelectedIndex();
   }
 
-  public int getPrecursorTolerance() {
+  public double getPrecursorTolerance() {
     return uiSpinnerPrecursorTolerance.getActualValue();
   }
 
-  public int getFragmentTolerance() {
+  public double getFragmentTolerance() {
     return uiSpinnerFragmentTolerance.getActualValue();
+  }
+
+  public String getPrecursorMassAnalyzer() {
+    return (String) uiComboPrecursorMassAnalyzer.getSelectedItem();
+  }
+
+  public String getProductMassAnalyzer() {
+    return (String) uiComboProductMassAnalyzer.getSelectedItem();
   }
 
   public double getRtTolerance() {
     return uiSpinnerRtTolerance.getActualValue();
+  }
+
+  /**
+   * Adapt the spinner range/default value, label text, and unit suffix to match the selected
+   * Skyline mass analyzer. Resolution units per Skyline's TransitionFullScan:
+   *   Centroided -> ppm (1-1000, default 10)
+   *   QIT        -> m/z (0.1-2.0, default 0.7)
+   */
+  static void applyMassAnalyzerSelection(String analyzer, UiSpinnerDouble resSpinner, JLabel resLabel, JLabel unitLabel) {
+    SpinnerNumberModel model = (SpinnerNumberModel) resSpinner.getModel();
+    double current = ((Number) resSpinner.getValue()).doubleValue();
+    if (ANALYZER_QIT.equals(analyzer)) {
+      setLabelText(resLabel, "Resolution");
+      setLabelText(unitLabel, "m/z");
+      model.setMinimum(0.1);
+      model.setMaximum(2.0);
+      model.setStepSize(0.1);
+      if (current < 0.1 || current > 2.0) {
+        resSpinner.setValue(0.7);
+      }
+    } else {
+      setLabelText(resLabel, "Mass accuracy");
+      setLabelText(unitLabel, "ppm");
+      model.setMinimum(1.0);
+      model.setMaximum(1000.0);
+      model.setStepSize(1.0);
+      if (current < 1 || current > 1000) {
+        resSpinner.setValue(10.0);
+      }
+    }
+  }
+
+  /**
+   * Sets {@code label}'s text and, when it changes, lays the page out again for the label's new width: "Mass accuracy"
+   * and "Resolution" are not as wide, and their column follows the wider of the two rows ({@link FormLayouts#relayout}).
+   */
+  private static void setLabelText(JLabel label, String text) {
+    if (Objects.equals(text, label.getText())) {
+      return;
+    }
+    label.setText(text);
+    FormLayouts.relayout(label);
   }
 
   public int getLibraryProductIons() {
@@ -385,6 +505,10 @@ public class SkylinePanel extends JPanelBase {
 
   public boolean isSkipSkylineDocumentGeneration() {
     return SwingUtils.isEnabledAndChecked(uiCheckSkipSkylineDocumentGeneration);
+  }
+
+  public boolean isRunFragReporter() {
+    return SwingUtils.isEnabledAndChecked(uiCheckRunFragReporter);
   }
 
   public String getModTag() {

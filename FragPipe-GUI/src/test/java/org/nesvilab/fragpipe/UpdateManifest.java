@@ -18,9 +18,9 @@
 package org.nesvilab.fragpipe;
 
 import org.nesvilab.utils.FileListing;
-import org.nesvilab.utils.PathUtils;
+import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.jooq.lambda.Seq;
@@ -32,17 +32,19 @@ import org.slf4j.LoggerFactory;
 public class UpdateManifest {
   private static final Logger log = LoggerFactory.getLogger(UpdateManifest.class);
 
+  /** Logs the files with a version in their names in tools/ (engines/, supporting/, third-party/, lib/). */
   @Test
   public void createManifest() {
-    Path dir = Paths.get(".").toAbsolutePath().normalize();
-    Path tools = PathUtils.existing(dir.resolve("../tools").toString());
-    Assert.assertNotNull(tools);
-    Pattern re = Pattern.compile("^.{3,}(\\d+(?:\\.\\d)+).*");
-    FileListing listing = new FileListing(tools, re);
-    listing.setIncludeDirectories(false);
-    listing.setRecursive(true);
-    List<Path> files = listing.findFiles();
-    log.info("Found files:\n\t{}", Seq.seq(files).toString("\n\t"));
+    FragpipeLocations locations = FragpipeLocations.get();
+    for (Path root : Arrays.asList(locations.getDirTools())) {
+      Assert.assertTrue(root + " is not a folder", Files.isDirectory(root));
+      Pattern re = Pattern.compile("^.{3,}(\\d+(?:\\.\\d)+).*");
+      FileListing listing = new FileListing(root, re);
+      listing.setIncludeDirectories(false);
+      listing.setRecursive(true);
+      List<Path> files = listing.findFiles();
+      log.info("Found files in {}:\n\t{}", root, Seq.seq(files).toString("\n\t"));
+    }
   }
 
   

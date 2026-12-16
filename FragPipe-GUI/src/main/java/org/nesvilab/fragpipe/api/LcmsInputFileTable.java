@@ -38,12 +38,17 @@ public class LcmsInputFileTable extends SimpleETable {
           + "<br>"
           + "<b>DDA+:</b> DDA files, full isolation window (chimeric spectrum) search.<br/>"
           + "This data type is compatible with DDA closed search workflows only<br/>"
-          + "(e.g. Default, LFQ-MBR, LFQ-phospho, Nonspecific-HLA, etc).<br>"
+          + "(e.g. Basic-Search, LFQ-MBR, LFQ-phospho, Nonspecific-HLA, etc).<br>"
           + "<b>DIA-Quant:</b> DIA files used for quantification only.<br/>"
-          + "<b>DIA-Lib:</b> DIA files used for spectral library generation only<br/>"
-          + "(e.g. GPF-DIA or DIA runs from \"boosting\" samples).<br/>"
-          + "<br>"
-          + "Analysis of diaPASEF data requires ddaPASEF data for building the spectral library.<br/>"
+          + "<b>DIA-Lib:</b> DIA files used for spectral library building only<br/>"
+          + "(e.g. GPF-DIA, or runs of \"boosting\" samples). FragDIA searches them in the first pass<br/>"
+          + "of two-pass library refinement only: they help build the refined library and are not<br/>"
+          + "quantified or reported. With two-pass library refinement off, or with Multiplexed DIA,<br/>"
+          + "FragDIA does not use them.<br/>"
+          + "<br/>"
+          + "With Detect data types from file contents checked, files added here get DDA, DDA+ or DIA<br/>"
+          + "from their contents (Bruker .d, Thermo .raw, mzML, mzXML, MGF), and from the file name otherwise.<br/>"
+          + "Point at a cell to see how its type was chosen.<br/>"
   };
 
   public LcmsInputFileTable() {
@@ -52,6 +57,20 @@ public class LcmsInputFileTable extends SimpleETable {
 
   public LcmsInputFileTable(TableModel dm) {
     super(dm);
+  }
+
+  /** A Data type cell whose type FragPipe chose says how. */
+  @Override
+  public String getToolTipText(MouseEvent e) {
+    final int row = rowAtPoint(e.getPoint()), col = columnAtPoint(e.getPoint());
+    if (row >= 0 && col >= 0 && convertColumnIndexToModel(col) == UniqueLcmsFilesTableModel.COL_DATA_TYPE
+        && getModel() instanceof UniqueLcmsFilesTableModel) {
+      final String source = ((UniqueLcmsFilesTableModel) getModel()).dataGet(convertRowIndexToModel(row)).getDataTypeSource();
+      if (source != null) {
+        return source;
+      }
+    }
+    return super.getToolTipText(e);
   }
 
   @Override

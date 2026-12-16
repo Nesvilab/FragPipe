@@ -17,77 +17,98 @@
 
 package org.nesvilab.fragpipe.tools.diann;
 
-import static org.nesvilab.utils.OsUtils.isUnix;
 import static org.nesvilab.utils.OsUtils.isWindows;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.reflect.TypeToken;
 import java.awt.Desktop;
 import java.io.IOException;
 import java.net.URI;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
-import java.util.List;
+import java.nio.file.Paths;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
-import org.jooq.lambda.Seq;
-import org.nesvilab.fragpipe.FragpipeLocations;
 import org.nesvilab.fragpipe.exceptions.UnexpectedException;
 import org.nesvilab.fragpipe.exceptions.ValidationException;
-import org.nesvilab.fragpipe.util.GitHubJson;
+import org.nesvilab.fragpipe.messages.NoteConfigDiann;
 import org.nesvilab.utils.PathUtils;
 import org.nesvilab.utils.ProcessUtils;
 import org.nesvilab.utils.SwingUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * DIA-NN, which FragPipe does not include: the user downloads it and sets its executable in the Quant tab
+ * ({@link DiannPanel}), or a headless run's workflow file sets it ({@link DiannPanel#KEY_EXECUTABLE_PATH}).
+ */
 public class Diann {
 
   private static final Logger log = LoggerFactory.getLogger(Diann.class);
   private static final String DOWNLOAD_GITHUB_PAGE_URL = "https://github.com/vdemichev/DiaNN/releases/latest";
-  private static final String GITHUB_RELEASE_LATEST_API_URL = "https://api.github.com/repos/vdemichev/DiaNN/releases/latest";
   private static final Pattern reVer = Pattern.compile("DIA-NN ([\\w\\s.-]+) \\(Data-Independent Acquisition by Neural Networks\\)", Pattern.CASE_INSENSITIVE);
+  /** DIA-NN's graphical interface on Windows, which sits beside DiaNN.exe, its command-line program. */
+  private static final String GUI_EXE = "DIA-NN.exe";
 
-  private static final String[] DIANN_SO_DEPS = {"diann_so/libm.so.6", "diann_so/libstdc++.so.6"};
-  private static final String[] DIANN_SO_DEPS_libgomp = {"diann_so/libgomp.so.1.0.0"};
-  public static final String DIANN_WIN = "diann/1.8.2_beta_8/windows/DiaNN.exe";
-  public static final String DIANN_LINUX = "diann/1.8.2_beta_8/linux/diann-1.8.1.8";
-  public static final String fallBackDiannVersion = "1.8.2 Beta 8";
-  public static String LD_PRELOAD_str;
-  public static String fallbackDiannPath;
-
-  static {
-    List<Path> diannPath = null;
-    if (isWindows()) {
-      diannPath = FragpipeLocations.checkToolsMissing(Seq.of(DIANN_WIN));
-    } else if (isUnix()) {
-      diannPath = FragpipeLocations.checkToolsMissing(Seq.of(DIANN_LINUX));
-    } else {
-      SwingUtils.showErrorDialog(null, "DIA-NN only works in Windows and Linux.", "DIA-NN not supported in this OS");
-      fallbackDiannPath = null;
+  /**
+   * The DIA-NN executable {@code path}, as it is typed in the Quant tab or loaded, checked by running it with
+   * {@code --version} ({@link #validate}). A blank path is DIA-NN not set ({@link NoteConfigDiann#NoteConfigDiann()});
+   * otherwise the note holds the path with the version DIA-NN printed, or the reason it cannot be used, which is
+   * never thrown. A pair of quotes around the path, as Windows' "Copy as path" adds, is taken off: the path is given
+   * to DIA-NN's process as one argument, so it needs none. A path that names a file is made absolute against
+   * FragPipe's working folder, and the version check and the note use that absolute path: DIA-NN's run starts in the
+   * output folder, where a relative path would name another file than the one checked.
+   */
+  public static NoteConfigDiann configNote(String path) {
+    final String typed = unquote(path);
+    if (typed.isEmpty()) {
+      return new NoteConfigDiann();
     }
-
-    if (diannPath == null || diannPath.isEmpty()) {
-      SwingUtils.showErrorDialog(null, "Cannot find DIA-NN executable file.", "DIA-NN not found");
-      fallbackDiannPath = null;
+    String bin = typed;
+    try {
+      bin = checkFile(typed);
+      return new NoteConfigDiann(bin, validate(bin).version, null, true);
+    } catch (ValidationException e) {
+      return new NoteConfigDiann(bin, "N/A", e, false);
+    } catch (Exception e) {
+      log.debug("Could not run DIA-NN at {}", bin, e);
+      return new NoteConfigDiann(bin, "N/A",
+          new ValidationException("Could not run \"" + bin + " --version\": " + e.getMessage(), e), false);
     }
+  }
 
-    if (diannPath != null) {
-      if (diannPath.size() > 1) {
-        System.err.print("There are more than one DIA-NN executable file: ");
-        for (Path p : diannPath) {
-          System.err.print(p.toAbsolutePath() + "; ");
-        }
-        System.err.println();
-        fallbackDiannPath = null;
-      } else if (diannPath.size() == 1) {
-        LD_PRELOAD_str = getLDPRELOAD(diannPath);
-        fallbackDiannPath = diannPath.get(0).toAbsolutePath().normalize().toString();
-      }
+  /** {@code path} trimmed, without a pair of quotes around it; "" for null. */
+  static String unquote(String path) {
+    if (path == null) {
+      return "";
     }
+    String p = path.trim();
+    if (p.length() > 1 && p.startsWith("\"") && p.endsWith("\"")) {
+      p = p.substring(1, p.length() - 1).trim();
+    }
+    return p;
+  }
+
+  /**
+   * Throws unless {@code bin} names a file that can be DIA-NN's command-line program, and otherwise returns that file's
+   * absolute, normalized path. Checked before DIA-NN is run, so that a placeholder such as {@code <path to DiaNN.exe>}
+   * or a folder is reported rather than run, and DIA-NN's graphical interface is not opened.
+   */
+  private static String checkFile(String bin) throws ValidationException {
+    final Path p;
+    try {
+      p = Paths.get(bin);
+    } catch (InvalidPathException e) {
+      throw new ValidationException("\"" + bin + "\" is not a path to the DIA-NN executable.", e);
+    }
+    if (!Files.isRegularFile(p)) {
+      throw new ValidationException("The DIA-NN executable \"" + bin + "\" does not exist or is not a file.");
+    }
+    final Path name = p.getFileName();
+    if (name != null && GUI_EXE.equalsIgnoreCase(name.toString())) {
+      throw new ValidationException(GUI_EXE + " is DIA-NN's graphical interface. Select DiaNN.exe, its command-line "
+          + "program, in the same folder.");
+    }
+    return p.toAbsolutePath().normalize().toString();
   }
 
   public static void downloadDiannManually() {
@@ -130,71 +151,6 @@ public class Diann {
     return new Version(sbVer.toString(), false, DOWNLOAD_GITHUB_PAGE_URL);
   }
 
-  public static UpdateInfo checkUpdates(String path) {
-    try {
-      Version version = validate(path);
-      String latestVersion = fetchLatestVersion();
-      if (!latestVersion.equalsIgnoreCase("n/a")) {
-        DefaultArtifactVersion v1 = new DefaultArtifactVersion(version.version);
-        DefaultArtifactVersion v2 = new DefaultArtifactVersion(latestVersion);
-        if (v1.compareTo(v2) < 0) {
-          return new UpdateInfo(true, DOWNLOAD_GITHUB_PAGE_URL);
-        }
-      }
-    } catch (Exception ignored) {}
-
-    return new UpdateInfo(false, DOWNLOAD_GITHUB_PAGE_URL);
-  }
-
-  private static String fetchLatestVersion() {
-    try {
-      String response = org.apache.commons.io.IOUtils.toString(new URL(GITHUB_RELEASE_LATEST_API_URL), StandardCharsets.UTF_8);
-      Gson gson = new GsonBuilder().create();
-      GitHubJson gitHubJsons = gson.fromJson(response, new TypeToken<GitHubJson>() {}.getType());
-      return gitHubJsons.getTagName();
-    } catch (Exception ex) {
-      return "N/A";
-    }
-  }
-
-  private static String getLDPRELOAD(List<Path> diannPath) {
-    String LD_PRELOAD_str = null;
-    if (isUnix()) {
-      try {
-        final ProcessBuilder pb = new ProcessBuilder(diannPath.get(0).toAbsolutePath().normalize().toString());
-        if (checkExitCode(pb) != 0) {
-          final List<Path> diann_so_path = FragpipeLocations.checkToolsMissing(Seq.of(DIANN_SO_DEPS));
-          if (diann_so_path == null || diann_so_path.size() != DIANN_SO_DEPS.length) {
-            System.err.print(".so files missing");
-            return null;
-          }
-          LD_PRELOAD_str = diann_so_path.get(0).toString() + ":" + diann_so_path.get(1).toString();
-          final ProcessBuilder pb2 = new ProcessBuilder(diannPath.get(0).toAbsolutePath().normalize().toString());
-          pb2.environment().put("LD_PRELOAD", LD_PRELOAD_str);
-          if (checkExitCode(pb2) != 0) {
-            final List<Path> diann_so_path2 = FragpipeLocations.checkToolsMissing(Seq.of(DIANN_SO_DEPS_libgomp));
-            if (diann_so_path2 == null || diann_so_path2.size() != DIANN_SO_DEPS_libgomp.length) {
-              System.err.print(".so files missing");
-              return null;
-            }
-            LD_PRELOAD_str += ":" + diann_so_path2.get(0).toString();
-          }
-        }
-      } catch (Exception ex) {
-        System.err.println("Failed in checking " + diannPath.get(0).toAbsolutePath());
-        ex.printStackTrace();
-        return null;
-      }
-    }
-    return LD_PRELOAD_str;
-  }
-
-  private static int checkExitCode(final ProcessBuilder pb) throws Exception {
-    final Process proc;
-    proc = pb.start();
-    return proc.waitFor();
-  }
-
   public static class Version {
 
     public final String version;
@@ -208,14 +164,4 @@ public class Diann {
     }
   }
 
-  public static class UpdateInfo {
-
-    public final boolean isUpdateAvailable;
-    public final String downloadUrl;
-
-    public UpdateInfo(boolean isUpdateAvailable, String downloadUrl) {
-      this.isUpdateAvailable = isUpdateAvailable;
-      this.downloadUrl = downloadUrl;
-    }
-  }
 }

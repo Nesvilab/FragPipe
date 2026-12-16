@@ -17,18 +17,19 @@
 
 package org.nesvilab.fragpipe.messages;
 
-import java.nio.file.Path;
 import java.util.List;
 
 public class MissingAssetsException extends Throwable {
 
-  private final List<Path> notExisting;
+  /** Where each missing asset was looked for. Strings, not paths: a version pattern such as
+   * {@code tools/MSBooster-*.jar} is not a valid path on Windows. */
+  private final List<String> notExisting;
 
-  public MissingAssetsException(List<Path> notExisting) {
+  public MissingAssetsException(List<String> notExisting) {
     this.notExisting = notExisting;
   }
 
-  public List<Path> getNotExisting() {
+  public List<String> getNotExisting() {
     return notExisting;
   }
 }

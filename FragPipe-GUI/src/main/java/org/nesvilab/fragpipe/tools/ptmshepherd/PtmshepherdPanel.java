@@ -28,9 +28,14 @@ import org.nesvilab.utils.MapUtils;
 import org.nesvilab.utils.PropertiesUtils;
 import org.nesvilab.utils.StringUtils;
 import org.nesvilab.utils.SwingUtils;
+import org.nesvilab.utils.swing.Card;
+import org.nesvilab.utils.swing.FieldWidth;
 import org.nesvilab.utils.swing.FileChooserUtils;
 import org.nesvilab.utils.swing.FileChooserUtils.FcMode;
 import org.nesvilab.utils.swing.FormEntry;
+import org.nesvilab.utils.swing.FormGroup;
+import org.nesvilab.utils.swing.FormLayouts;
+import org.nesvilab.utils.swing.HeaderGrid;
 import org.nesvilab.utils.swing.JPanelBase;
 import org.nesvilab.utils.swing.UiCheck;
 import org.nesvilab.utils.swing.UiCombo;
@@ -43,7 +48,6 @@ import java.awt.Component;
 import java.awt.ItemSelectable;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
-import java.awt.image.BufferedImage;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -51,23 +55,17 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Objects;
 import java.util.Properties;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.imageio.ImageIO;
 import javax.swing.ButtonGroup;
-import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import net.java.balloontip.BalloonTip;
-import net.miginfocom.layout.LC;
-import net.miginfocom.swing.MigLayout;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 import org.slf4j.Logger;
@@ -93,6 +91,8 @@ public class PtmshepherdPanel extends JPanelBase {
   public static final String PROP_spectra_ppmtol = "spectra_ppmtol";
   public static final String PROP_localization_background = "localization_background";
   public static final String PROP_output_extended = "output_extended";
+  /** Rewrite psm.tsv for IonQuant: each mass shift goes into Assigned Modifications (PTM-Shepherd's prep_for_ionquant). */
+  public static final String PROP_prep_for_ionquant = "prep_for_ionquant";
   private static final String PROP_varmod_masses = "varmod_masses";
   private static final String PROP_annotation_file = "annotation_file";
   private static final String PROP_iontype_a = "iontype_a";
@@ -127,9 +127,10 @@ public class PtmshepherdPanel extends JPanelBase {
   private static final String PROP_run_diagExtract_mode = "run_diagextract_mode";
 
   private final List<BalloonTip> balloonTips = new ArrayList<>();
+  /** The run check box, which titles the card: "PTM-Shepherd", until now "Run PTM-Shepherd". */
   private JCheckBox checkRun;
   private JPanel pContent;
-  private JPanel pTop;
+  private FormGroup pTop;
   // private JPanel pIterativeLocalization;
   private JPanel pDiagnosticMining;
   private JPanel pDiagnosticExtraction;
@@ -149,10 +150,11 @@ public class PtmshepherdPanel extends JPanelBase {
   private UiText uiTextLocalizationAAs;
   private UiCheck uiCheckDiagnostic; //this is for KNOWN diagnostic ions and glyco mode
   private UiCheck uiCheckDiagnosticMining;
-  private JPanel pDiagnosticMiningContent;
-  private JPanel pDiagnosticKnownContent;
+  private FormGroup pDiagnosticMiningContent;
+  private FormGroup pDiagnosticKnownContent;
   private UiCheck uiCheckIterativeLocalization;
   private JPanel pIterativeLocalizationContent;
+  private UiCheck uiCheckPrepForIonquant;
 
   private static String itos(int i) {
     return Integer.toString(i);
@@ -184,6 +186,11 @@ public class PtmshepherdPanel extends JPanelBase {
 
   @Override
   protected ItemSelectable getRunCheckbox() {
+    return checkRun;
+  }
+
+  /** The run checkbox, which the Special Reports tab reads to show this sub-tab after a load that checks it. */
+  public JCheckBox getCheckRun() {
     return checkRun;
   }
 
@@ -319,10 +326,13 @@ public class PtmshepherdPanel extends JPanelBase {
     }
   }
 
-  private JPanel createPanelTop() {
-    JPanel pTop = new JPanel(new MigLayout(new LC().fillX()));
-
-    checkRun = new UiCheck("Run PTM-Shepherd", null, false);
+  /**
+   * The card's first block, which the run check box has never enabled: the search type whose defaults to load,
+   * Extended output, and Prepare PSM tables for IonQuant. The run check box itself titles the card ({@link #init}).
+   */
+  private FormGroup createPanelTop() {
+    checkRun = new UiCheck("PTM-Shepherd", null, false);
+    checkRun.setToolTipText("Run PTM-Shepherd"); // its text until it titled the card
     checkRun.setName("run-shepherd");
     checkRun.addActionListener(e -> {
       final boolean isSelected = checkRun.isSelected();
@@ -330,7 +340,6 @@ public class PtmshepherdPanel extends JPanelBase {
       updateEnabledStatus(pContent, isSelected);
     });
 
-    JLabel labelDefaults = new JLabel("Defaults for:");
     final LinkedHashMap<String, SearchTypeProp> defaults = new LinkedHashMap<>();
     defaults.put("Open Search", SearchTypeProp.open);
     defaults.put("Offset Search", SearchTypeProp.offset);
@@ -345,61 +354,60 @@ public class PtmshepherdPanel extends JPanelBase {
             new UiCheck("Extended output", null, false),
             "<html>Write additional files with more detailed information.");
 
-    JLabel imageLabel = new JLabel();
-    try {
-      BufferedImage image = ImageIO.read(Objects.requireNonNull(getClass().getResource("/org/nesvilab/fragpipe/icons/ptm-s_logo.png")));
-      imageLabel = new JLabel(new ImageIcon(image));
-    } catch (Exception ex) {
-      ex.printStackTrace();
-    }
+    uiCheckPrepForIonquant = new UiCheck("Prepare PSM tables for IonQuant", null, false);
+    FormEntry fePrepForIonquant = new FormEntry(PROP_prep_for_ionquant, "not-shown", uiCheckPrepForIonquant,
+            "<html>Write each PSM's mass shift into Assigned Modifications in psm.tsv, at its best-localized site,\n"
+                + "so that IonQuant quantifies mass-shifted PSMs. The shift is the apex of its mass shift peak,\n"
+                + "or the PSM's own delta mass when it is in no peak.<br/>\n"
+                + "Modified Peptide, the calculated masses and Delta Mass are updated to match, and the shift is\n"
+                + "kept in a new Assigned Mass Shift column. FragPipe adds the masses written to IonQuant's\n"
+                + "modification mass list.");
 
-    mu.add(pTop, checkRun);
-    mu.add(pTop, imageLabel, mu.ccR()).gapRight("50").wrap();
-
-    mu.add(pTop, labelDefaults).split(4);
-    mu.add(pTop, uiComboDefaults);
-    mu.add(pTop, feExtendedOut.comp).wrap();
-
-    return pTop;
+    final FormGroup g = new FormGroup(1);
+    g.row("Defaults for", uiComboDefaults, feExtendedOut.comp, fePrepForIonquant.comp);
+    g.gapBefore(feExtendedOut.comp, "para");
+    g.gapBefore(fePrepForIonquant.comp, "para");
+    return g;
   }
 
-  private JPanel createPanelDiagnosticExtraction() {
-    JPanel p = mu.newPanel("Diagnostic feature extraction", mu.lcFillXNoInsetsTopBottom());
-    pDiagnosticKnownContent = mu.newPanel(null, true);
-
+  /**
+   * Diagnostic feature extraction: its check box titles the group, in place of the box's title, and enables the three
+   * lists of masses under it ({@link #pDiagnosticKnownContent}), which do not hold it.
+   */
+  private FormGroup createPanelDiagnosticExtraction() {
     // known diag ion params
     uiCheckDiagnostic = UiUtils.createUiCheck("Extract known diagnostic ions from spectra", false);
     uiCheckDiagnostic.setName(PROP_run_diagExtract_mode);
     uiCheckDiagnostic.setToolTipText("Look for the ions listed below in spectra. Note: required for glycan assignment");
 
     // labile/glyco main params
-    FormEntry feDiagnosticFragmentMasses = mu.feb(PROP_diag_ions, UiUtils.uiTextBuilder().create())
+    FormEntry feDiagnosticFragmentMasses = mu.feb(PROP_diag_ions,
+                    FieldWidth.set(UiUtils.uiTextBuilder().create(), FieldWidth.FILL))
             .label("Diagnostic fragment masses")
             .tooltip("Checked for directly in the MS2 spectrum. Assumed to have a +1 charge state. "
                     + "Space, comma, or slash separated values accepted.").create();
-    FormEntry feYIonMasses = mu.feb(PROP_cap_y_ions, UiUtils.uiTextBuilder().create())
+    FormEntry feYIonMasses = mu.feb(PROP_cap_y_ions, FieldWidth.set(UiUtils.uiTextBuilder().create(), FieldWidth.FILL))
             .label("Peptide remainder masses")
             .tooltip("Partially fragmented modification mass added to peptide mass and searched for in MS2 spectrum. "
                     + "Space, comma, or slash separated values accepted.").create();
-    FormEntry feRemainderMasses = mu.feb(PROP_remainder_masses, UiUtils.uiTextBuilder().create())
+    FormEntry feRemainderMasses = mu.feb(PROP_remainder_masses,
+                    FieldWidth.set(UiUtils.uiTextBuilder().create(), FieldWidth.FILL))
             .label("Fragment remainder masses")
             .tooltip("Partial modification masses localized to the peptide sequence. "
                     + "Space, comma, or slash separated values accepted.").create();
-    mu.add(pDiagnosticKnownContent, feYIonMasses.label(), mu.ccR());
-    mu.add(pDiagnosticKnownContent, feYIonMasses.comp).spanX().growX().pushX().wrap();
-    mu.add(pDiagnosticKnownContent, feDiagnosticFragmentMasses.label(), mu.ccR());
-    mu.add(pDiagnosticKnownContent, feDiagnosticFragmentMasses.comp).spanX().growX().pushX().wrap();
-    mu.add(pDiagnosticKnownContent, feRemainderMasses.label(), mu.ccR());
-    mu.add(pDiagnosticKnownContent, feRemainderMasses.comp).spanX().growX().pushX().wrap();
 
-    mu.add(p, uiCheckDiagnostic).spanX().wrap();
-    mu.add(p, pDiagnosticKnownContent).growX().wrap();
+    pDiagnosticKnownContent = new FormGroup(1);
+    pDiagnosticKnownContent.row(feYIonMasses);
+    pDiagnosticKnownContent.row(feDiagnosticFragmentMasses);
+    pDiagnosticKnownContent.row(feRemainderMasses);
 
-    return p;
+    final FormGroup g = new FormGroup(uiCheckDiagnostic, 1);
+    g.span(pDiagnosticKnownContent);
+    return g;
   }
 
   private JPanel createPanelIterativeLocalization() {
-    JPanel p = mu.newPanel("Iterative Localization of PSMs (experimental feature)",  mu.lcFillXNoInsetsTopBottom());
+    JPanel p = mu.newBoldPanel("Iterative Localization of PSMs (experimental feature)",  mu.lcFillXNoInsetsTopBottom());
     pIterativeLocalizationContent = mu.newPanel(null, true);
 
     // enabling checkbox
@@ -423,11 +431,14 @@ public class PtmshepherdPanel extends JPanelBase {
     return p;
   }
 
-  private JPanel createPanelDiagnosticMining() {
-    JPanel p = mu.newPanel("Diagnostic feature discovery", mu.lcFillXNoInsetsTopBottom());
-    pDiagnosticMiningContent = mu.newPanel(null, true);
-    // pDiagnosticKnownContent = mu.newPanel(null, mu.lcFillXNoInsetsTopBottom());
-
+  /**
+   * Diagnostic feature discovery: its check box titles the group, in place of the box's title, and enables what is
+   * under it ({@link #pDiagnosticMiningContent}), which does not hold it: the peptide ions a mass shift peak needs, then
+   * the thresholds as a grid in place of the three boxes that repeated their labels, a column each for diagnostic,
+   * peptide and fragment ions under a header that keeps the box's title in its tooltip, a row per label. Each field's
+   * tooltip names its column.
+   */
+  private FormGroup createPanelDiagnosticMining() {
     // label diagnostic ion mining params
     uiCheckDiagnosticMining = UiUtils.createUiCheck("Mine for diagnostic ions and fragments", false);
     uiCheckDiagnosticMining.setName(PROP_run_diagMine_mode);
@@ -437,12 +448,8 @@ public class PtmshepherdPanel extends JPanelBase {
     FormEntry feDiagMinIons = new FormEntry(PROP_diagMine_minIons, "Min. peptide ions per MS1 delta mass peak",
             new UiSpinnerInt(25, 1, 1000, 1, 5),
             "<html>Number of peptide ions required for PTM to undergo diagnostic ion mining");
-    mu.add(pDiagnosticMiningContent, feDiagMinIons.label(), mu.ccR());
-    mu.add(pDiagnosticMiningContent, feDiagMinIons.comp).spanX().pushX().wrap();
-
 
     // Diagnostic ions
-    JPanel p1 = mu.newPanel("Diagnostic ions", true);
     UiSpinnerDouble uiSpinnerDiagMinSpecPct = UiSpinnerDouble.builder(25.0, 0.0, 100.0, 0.1)
             .setFormat(new DecimalFormat("00.#")).setCols(5).create();
     FormEntry feDiagMinSpecPct = new FormEntry(PROP_diagMine_diagMinSpecPct, "Min. % of spectra with " +
@@ -457,15 +464,7 @@ public class PtmshepherdPanel extends JPanelBase {
                     "Ratio of avg. diagnostic ion intensity compared to its avg. intensity\n" +
                     "among unmodified spectra.");
 
-    mu.add(p1, feDiagMinSpecPct.label(), mu.ccR());
-    mu.add(p1, feDiagMinSpecPct.comp);
-    mu.add(p1, feDiagMinFoldChange.label(), mu.ccR());
-    mu.add(p1, feDiagMinFoldChange.comp).split(2).spanX().pushX().wrap();
-
-    mu.add(pDiagnosticMiningContent, p1).spanX().growX().wrap();
-
     // Peptide ions
-    JPanel p2 = mu.newPanel("Peptide ions", true);
     UiSpinnerDouble uiSpinnerPepMinSpecPct = UiSpinnerDouble.builder(25.0, 0.0, 100.0, 0.1)
             .setFormat(new DecimalFormat("00.#")).setCols(5).create();
     FormEntry fePepMinSpecPct = new FormEntry(PROP_diagMine_pepMinSpecPct, "Min. % of spectra with " +
@@ -480,15 +479,7 @@ public class PtmshepherdPanel extends JPanelBase {
                     "Ratio of avg. summed peptide ion intensity compared to its avg. \n" +
                     "summed intensity among unmodified spectra.");
 
-    mu.add(p2, fePepMinSpecPct.label(), mu.ccR());
-    mu.add(p2, fePepMinSpecPct.comp);
-    mu.add(p2, fePepMinFoldChange.label(), mu.ccR());
-    mu.add(p2, fePepMinFoldChange.comp).split(2).spanX().pushX().wrap();
-
-    mu.add(pDiagnosticMiningContent, p2).spanX().growX().wrap();
-
     // Fragment ions
-    JPanel p3 = mu.newPanel("Fragment ions", true);
     UiSpinnerDouble uiSpinnerFragMinSpecPct = UiSpinnerDouble.builder(15.0, 0.0, 100.0, 0.1)
             .setFormat(new DecimalFormat("00.#")).setCols(5).create();
     FormEntry feFragMinSpecPct = new FormEntry(PROP_diagMine_fragMinSpecPct, "Min. % of spectra with " +
@@ -515,27 +506,53 @@ public class PtmshepherdPanel extends JPanelBase {
                     "Portion of identified ions within the ion series that are shifted by the\n" +
                     "fragment ion mass.");
 
-    mu.add(p3, feFragMinSpecPct.label(), mu.ccR());
-    mu.add(p3, feFragMinSpecPct.comp);
-    mu.add(p3, feFragMinFoldChange.label(), mu.ccR());
-    mu.add(p3, feFragMinFoldChange.comp).split(2).spanX().pushX().wrap();
-    mu.add(p3, feFragMinIonsPerSpec.label(), mu.ccR());
-    mu.add(p3, feFragMinIonsPerSpec.comp);
-    mu.add(p3, feFragMinPropensity.label(), mu.ccR());
-    mu.add(p3, feFragMinPropensity.comp).split(2).spanX().pushX().wrap();
+    // the boxes' titles, which the headers shorten
+    final String diagnostic = "Diagnostic ions";
+    final String peptide = "Peptide ions";
+    final String fragment = "Fragment ions";
+    for (FormEntry fe : List.of(feDiagMinSpecPct, feDiagMinFoldChange)) {
+      nameColumn(fe, diagnostic);
+    }
+    for (FormEntry fe : List.of(fePepMinSpecPct, fePepMinFoldChange)) {
+      nameColumn(fe, peptide);
+    }
+    for (FormEntry fe : List.of(feFragMinSpecPct, feFragMinFoldChange, feFragMinIonsPerSpec, feFragMinPropensity)) {
+      nameColumn(fe, fragment);
+    }
+    final HeaderGrid thresholds = new HeaderGrid(new String[] {"", "Diagnostic", "Peptide", "Fragment"},
+        new Object[] {feDiagMinSpecPct.labelText, feDiagMinSpecPct.comp, fePepMinSpecPct.comp, feFragMinSpecPct.comp},
+        new Object[] {feDiagMinFoldChange.labelText, feDiagMinFoldChange.comp, fePepMinFoldChange.comp,
+            feFragMinFoldChange.comp},
+        // a row of one field keeps its label, with the label's tooltip and labelFor
+        new Object[] {feFragMinIonsPerSpec.label(), null, null, feFragMinIonsPerSpec.comp},
+        new Object[] {feFragMinPropensity.label(), null, null, feFragMinPropensity.comp});
+    thresholds.header(1).setToolTipText(diagnostic);
+    thresholds.header(2).setToolTipText(peptide);
+    thresholds.header(3).setToolTipText(fragment);
 
-    mu.add(pDiagnosticMiningContent, p3).spanX().growX().wrap();
+    pDiagnosticMiningContent = new FormGroup(1);
+    pDiagnosticMiningContent.row(FormGroup.label(feDiagMinIons, "Min. peptide ions per peak"), feDiagMinIons.comp);
+    pDiagnosticMiningContent.span(thresholds, false);
 
-    mu.add(p, uiCheckDiagnosticMining).spanX().wrap();
-    mu.add(p, pDiagnosticMiningContent).growX().wrap();
-
-    return p;
+    final FormGroup g = new FormGroup(uiCheckDiagnosticMining, 1);
+    g.span(pDiagnosticMiningContent);
+    return g;
   }
 
+  /**
+   * Gives {@code fe}'s field, a cell of a grid whose row label is {@code fe}'s label, a tooltip that names its column,
+   * {@code column}: the column and the label first, then the tooltip it had.
+   */
+  private static void nameColumn(FormEntry fe, String column) {
+    final String tip = fe.tooltip == null ? "" : fe.tooltip.replaceFirst("(?i)^<html>", "");
+    fe.comp.setToolTipText(SwingUtils.makeHtml(column + ": " + fe.labelText + (tip.isEmpty() ? "" : "\n" + tip)));
+  }
 
-  private JPanel createPanelContent() {
-    JPanel p =  mu.newPanel("PTM Profiling", mu.lcFillXNoInsetsTopBottom());
-
+  /**
+   * PTM profiling, the first group of {@link #pContent}: how mass shift peaks are picked from the histogram, and what
+   * their counts are normalized to. Two pairs to a row, as the box had.
+   */
+  private FormGroup createGroupProfiling() {
     FormEntry feHistoSmoothBins = new FormEntry(PROP_histo_smoothbins, "Smoothing factor",
         new UiSpinnerInt(2, 0, 5, 1, 5),
         "<html>Increase to make peakpicking less sensitive by distributing weight to adjacent histogram bins.\n" +
@@ -575,6 +592,25 @@ public class PtmshepherdPanel extends JPanelBase {
     btnGroupNormalizations.add(btnNormPsm);
     btnGroupNormalizations.add(btnNormScan);
 
+    UiCheck uiCheckAnnotateAssignedMods = UiUtils.createUiCheck("Include variable/fixed mods in PTM profile", false);
+    uiCheckAnnotateAssignedMods.setName(PROP_annotate_assigned_mods);
+    uiCheckAnnotateAssignedMods.setToolTipText("If selected, variable and fixed mods (from Assigned Modifications in the psm.tsv) will be included" +
+            " in the PTM profile and modification summary peak frequency counts (but not localization, similarity, etc.).");
+
+    final FormGroup g = new FormGroup("PTM profiling", 2);
+    g.row(feHistoSmoothBins, fePrecTol, fePrecUnits.comp);
+    g.row(fePromRatio, feWidth, fePeakPickingUnits.comp);
+    g.row(feMinPsms);
+    g.row("Normalize data to", btnNormPsm, btnNormScan);
+    g.row(uiCheckAnnotateAssignedMods);
+    return g;
+  }
+
+  /**
+   * Annotation, beside PTM profiling in {@link #pContent}: the tolerance, the custom mass shifts, and the source of the
+   * annotations, the custom file's radio button in the label column before its file.
+   */
+  private FormGroup createGroupAnnotation() {
     btnGroupAnnotations = new ButtonGroup();
     btnAnnUnimod = new JRadioButton("Unimod", true);
     btnAnnUnimod.setName("annotation-unimod");
@@ -590,10 +626,13 @@ public class PtmshepherdPanel extends JPanelBase {
     btnGroupAnnotations.add(btnAnnCustom);
 
     String tooltipAnnotationFile = "Custom mass shift annotation file. Will not map to Unimod if provided.";
-    uiTextAnnotationFile = UiUtils.uiTextBuilder().create();
+    uiTextAnnotationFile = FieldWidth.set(UiUtils.uiTextBuilder().create(), FieldWidth.FILL);
     FormEntry feAnnotationFile = mu.feb(PROP_annotation_file, uiTextAnnotationFile)
         .label("Custom mass shift annotation file").tooltip(tooltipAnnotationFile).create();
-    JButton btnBrosweAnnotationFile = feAnnotationFile.browseButton("Browse", tooltipAnnotationFile,
+    // The placeholder is the tooltip's second sentence, which fits the field at 1280; the field and Browse keep the
+    // whole tooltip. Not the first sentence: UiText.getNonGhostText removes the placeholder from anywhere in the text,
+    // so a path that held "Custom mass shift annotation file" would lose it from its value.
+    JButton btnBrosweAnnotationFile = feAnnotationFile.browseButton("Browse", "Will not map to Unimod if provided.",
         () -> FileChooserUtils.builder("Select custom mass shift annotation file")
             .approveButton("Select").mode(FcMode.FILES_ONLY).acceptAll(true).multi(false)
             .paths(Stream.of(Fragpipe.propsVarGet(PROP_custom_modlist_loc))).create(),
@@ -606,38 +645,7 @@ public class PtmshepherdPanel extends JPanelBase {
           }
         });
 
-    UiCheck uiCheckAnnotateAssignedMods = UiUtils.createUiCheck("Include variable/fixed mods in PTM profile", false);
-    uiCheckAnnotateAssignedMods.setName(PROP_annotate_assigned_mods);
-    uiCheckAnnotateAssignedMods.setToolTipText("If selected, variable and fixed mods (from Assigned Modifications in the psm.tsv) will be included" +
-            " in the PTM profile and modification summary peak frequency counts (but not localization, similarity, etc.).");
-
-    JPanel p1 = mu.newPanel(null, true);
-    mu.border(p1, 1);
-
-    mu.add(p1, feHistoSmoothBins.label(), mu.ccR());
-    mu.add(p1, feHistoSmoothBins.comp);
-    mu.add(p1, fePrecTol.label(), mu.ccR());
-    mu.add(p1, fePrecTol.comp).split(2);
-    mu.add(p1, fePrecUnits.comp).wrap();
-
-    mu.add(p1, fePromRatio.label(), mu.ccR());
-    mu.add(p1, fePromRatio.comp);
-    mu.add(p1, feWidth.label(), mu.ccR());
-    mu.add(p1, feWidth.comp).split(2);
-    mu.add(p1, fePeakPickingUnits.comp);
-
-    mu.add(p1, feMinPsms.label(), mu.ccR());
-    mu.add(p1, feMinPsms.comp).wrap();
-
-
-    mu.add(p1, new JLabel("Normalize data to: ")).spanX().split();
-    mu.add(p1, btnNormPsm);
-    mu.add(p1, btnNormScan);
-    mu.add(p1, uiCheckAnnotateAssignedMods).wrap();
-
-    mu.add(p, p1).spanX().growX().wrap();
-
-    uiTextVarMods = new UiTextBuilder().text("").create();
+    uiTextVarMods = FieldWidth.set(new UiTextBuilder().text("").create(), FieldWidth.FILL);
     uiTextVarMods.addFocusListener(new FocusAdapter() {
       @Override
       public void focusLost(FocusEvent e) {
@@ -665,25 +673,19 @@ public class PtmshepherdPanel extends JPanelBase {
     FormEntry feAnnotTol = mu.feb(PROP_annotation_tol, uiSpinnerAnnotTol)
             .label("Annotation tolerance (Da)").tooltip("+/- distance from peak to annotated mass").create();
 
-    JPanel p2 = mu.newPanel("Annotation", true);
+    final FormGroup g = new FormGroup("Annotation");
+    g.row(feAnnotTol);
+    g.row(feVarMods);
+    g.row("Annotation source", btnAnnUnimod, btnAnnCommon, btnAnnGlyco);
+    g.row(FormGroup.label(btnAnnCustom), feAnnotationFile.comp, btnBrosweAnnotationFile);
+    return g;
+  }
 
-    mu.add(p2, feAnnotTol.label(), mu.ccR());
-    mu.add(p2, feAnnotTol.comp).spanX().wrap();
-
-    mu.add(p2, feVarMods.label(), mu.ccR());
-    mu.add(p2, feVarMods.comp).spanX().growX().pushX().wrap();
-
-    mu.add(p2, new JLabel("Annotation source: ")).spanX().split();
-    mu.add(p2, btnAnnUnimod);
-    mu.add(p2, btnAnnCommon);
-    mu.add(p2, btnAnnGlyco).wrap();
-
-    mu.add(p2, btnAnnCustom, mu.ccR());
-    mu.add(p2, feAnnotationFile.comp).split().spanX().growX().pushX();
-    mu.add(p2, btnBrosweAnnotationFile).wrap();
-
-    mu.add(p, p2).spanX().growX().wrap();
-
+  /**
+   * Amino acid propensity analysis, under PTM profiling in {@link #pContent}: MSFragger's localization or the ion types
+   * to localize with, and the residues to localize to. The ion type check boxes have a label of their own, "Ion types".
+   */
+  private FormGroup createGroupPropensity() {
     // Label localization parameters
     FormEntry feIonA = mu.feb(PROP_iontype_a, UiUtils.createUiCheck("a", false)).create();
     FormEntry feIonX = mu.feb(PROP_iontype_x, UiUtils.createUiCheck("x", false)).create();
@@ -703,20 +705,18 @@ public class PtmshepherdPanel extends JPanelBase {
     uiCheckUseMSFraggerLoc.setToolTipText("Do not perform PTM localization, read the MSFragger delta mass localization instead. " +
             "Requires that localize_delta_mass was enabled in MSFragger");
 
-    JPanel p3 = mu.newPanel("Amino acid propensity analysis", true);
+    final FormGroup g = new FormGroup("Amino acid propensity analysis");
+    g.row(uiCheckUseMSFraggerLoc);
+    g.row("Ion types", feIonA.comp, feIonX.comp, feIonB.comp, feIonY.comp, feIonC.comp, feIonZ.comp);
+    g.row(feRestrictLoc);
+    return g;
+  }
 
-    mu.add(p3, uiCheckUseMSFraggerLoc).spanX().wrap();
-    mu.add(p3, feIonA.comp).spanX().split();
-    mu.add(p3, feIonX.comp);
-    mu.add(p3, feIonB.comp);
-    mu.add(p3, feIonY.comp);
-    mu.add(p3, feIonC.comp);
-    mu.add(p3, feIonZ.comp).spanX().split().wrap();
-    mu.add(p3, feRestrictLoc.label(), mu.ccR());
-    mu.add(p3, feRestrictLoc.comp).spanX().growX().pushX().wrap();
-
-    mu.add(p, p3).spanX().growX().wrap();
-
+  /**
+   * Spectrum preprocessing, beside amino acid propensity analysis in {@link #pContent}: the fragment tolerance and the
+   * charges at the left, the peaks kept per spectrum at the right.
+   */
+  private FormGroup createGroupSpectrum() {
     UiSpinnerDouble uiSpinnerSpectraTol = UiSpinnerDouble.builder(20.0, 1.0, 1000.0, 1)
             .setFormat(new DecimalFormat("0.#")).setCols(5).create();
     FormEntry feSpectraTol = new FormEntry(PROP_spectra_ppmtol, "Fragment mass tolerance (PPM)",
@@ -744,41 +744,45 @@ public class PtmshepherdPanel extends JPanelBase {
     FormEntry feSpectraRatio = new FormEntry(PROP_spectra_condRatio, "Min ratio",
             uiSpinnerSpectraRatio);
 
-    JPanel p4 = mu.newPanel("Spectrum preprocessing", true);
-
-    mu.add(p4, feMaxFragCharge.label(), mu.ccR());
-    mu.add(p4, feMaxFragCharge.comp);
-    mu.add(p4, feSpectraTol.label(), mu.ccR());
-    mu.add(p4, feSpectraTol.comp).wrap();
-    mu.add(p4, feMaxPrecCharge.label(), mu.ccR());
-    mu.add(p4, feMaxPrecCharge.comp);
-    mu.add(p4, feCondPeaks.label(), mu.ccR());
-    mu.add(p4, feCondPeaks.comp);
-    mu.add(p4, feSpectraRatio.label(), mu.ccR());
-    mu.add(p4, feSpectraRatio.comp).wrap();
-
-    mu.add(p, p4).spanX().growX().wrap();
-
-    return p;
+    final FormGroup g = new FormGroup("Spectrum preprocessing", 2);
+    g.row(feSpectraTol, feCondPeaks);
+    g.row(feMaxFragCharge, feSpectraRatio);
+    g.row(feMaxPrecCharge);
+    return g;
   }
 
+  /**
+   * One card, titled by the run check box: "PTM-Shepherd" (until now "Run PTM-Shepherd", which its tooltip keeps).
+   * Under the title, the defaults to load, Extended output and Prepare PSM tables for IonQuant, which the check box
+   * has never enabled; then {@link #pContent}, which it enables: PTM profiling beside Annotation, then Amino acid
+   * propensity analysis beside Spectrum preprocessing (the box "PTM Profiling" held all four); then diagnostic feature
+   * discovery beside extraction, which it enables too, each a group titled by the check box that enables its rows. None
+   * of these holds the run check box. The label columns line up down each side of the card.
+   */
   @Override
   protected void init() {
-    this.setLayout(new MigLayout(new LC().fillX()));
     pTop = createPanelTop();
 
-    // 4 Sub-panels within main PTM-S panel: PTM-Profiling, Iterative Localization, Diagnostic Ion Discovery,
-    // Diagnostic Ion Exctraction
-    pContent = createPanelContent();
+    // The sections of the PTM-S panel: PTM profiling (four groups, which the run check box enables as one block),
+    // Diagnostic Ion Discovery, Diagnostic Ion Extraction, and the Iterative Localization it does not show
+    final FormGroup profiling = createGroupProfiling();
+    final FormGroup annotation = createGroupAnnotation();
+    final FormGroup propensity = createGroupPropensity();
+    final FormGroup spectrum = createGroupSpectrum();
+    pContent = FormLayouts.stack(FormLayouts.columns(profiling, annotation), FormLayouts.columns(propensity, spectrum));
     pDiagnosticMining = createPanelDiagnosticMining();
     pDiagnosticExtraction = createPanelDiagnosticExtraction();
     // pIterativeLocalization = createPanelIterativeLocalization();
 
-    mu.add(this, pTop).spanX().growX().wrap();
-    mu.add(this, pContent).spanX().growX().wrap();
-    mu.add(this, pDiagnosticMining).spanX().growX().wrap();
-    mu.add(this, pDiagnosticExtraction).spanX().growX().wrap();
-    // mu.add(this, pIterativeLocalization).spanX().growX().wrap();
+    FormGroup.alignLabels(pTop, profiling, propensity, pDiagnosticMiningContent);
+    FormGroup.alignLabels(annotation, spectrum, pDiagnosticKnownContent);
+
+    final Card card = new Card(checkRun);
+    card.add(pTop);
+    card.add(pContent);
+    card.add(FormLayouts.columns(pDiagnosticMining, pDiagnosticExtraction));
+    // card.add(pIterativeLocalization);
+    FormLayouts.fill(this, card);
   }
 
   @Override
@@ -799,6 +803,14 @@ public class PtmshepherdPanel extends JPanelBase {
   @Override
   public boolean isRun() {
     return SwingUtils.isEnabledAndChecked(checkRun);
+  }
+
+  /**
+   * PTM-Shepherd runs and rewrites psm.tsv for IonQuant, writing the masses it puts in it to
+   * {@link org.nesvilab.fragpipe.cmd.CmdPtmshepherd#IONQUANT_MOD_MASS_LIST}.
+   */
+  public boolean isPrepForIonquant() {
+    return isRun() && uiCheckPrepForIonquant.isSelected();
   }
 
   private void clearBalloonTips() {

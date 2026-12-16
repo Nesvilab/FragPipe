@@ -22,6 +22,7 @@ import org.nesvilab.fragpipe.FragpipeLocations;
 import org.nesvilab.fragpipe.api.InputLcmsFile;
 import org.nesvilab.fragpipe.api.LcmsFileGroup;
 import org.nesvilab.fragpipe.tabs.TabWorkflow;
+import org.nesvilab.fragpipe.tabs.ToolsFolder;
 import org.nesvilab.fragpipe.tools.glyco.GlycoMassLoader;
 import org.nesvilab.fragpipe.tools.mbg.MBGParams;
 
@@ -47,7 +48,7 @@ import static org.nesvilab.fragpipe.cmd.CmdPairScans.checkCompatibleFormats;
 public class CmdMBGMatch  extends CmdBase {
     private static final Logger log = LoggerFactory.getLogger(CmdMBGMatch.class);
     public static String NAME = "MBG";
-    private static final String JAR_MBG_NAME = "MBG-0.3.6.jar";
+    public static final String JAR_MBG_NAME = "tools/supporting/mbg/MBG-*.jar";
     public static final String JAR_MBG_MAIN_CLASS = "com.mbg.MBG";
     public static final String[] JAR_DEPS = {ToolingUtils.BATMASS_IO_JAR};
     private static final List<String> SUPPORTED_FORMATS = Arrays.asList("mzML", "mzXML");
@@ -78,7 +79,7 @@ public class CmdMBGMatch  extends CmdBase {
                              boolean isRunTmt) {
         initPreConfig();
 
-        final List<Path> classpathJars = FragpipeLocations.checkToolsMissing(Seq.of(JAR_MBG_NAME).concat(JAR_DEPS));
+        final List<Path> classpathJars = FragpipeLocations.checkMissing(Seq.of(JAR_MBG_NAME).concat(JAR_DEPS));
         if (classpathJars == null) {
             return false;
         }
@@ -101,9 +102,9 @@ public class CmdMBGMatch  extends CmdBase {
         } else {
             if (lcmsFiles.stream().anyMatch(f -> f.getPath().getFileName().toString().toLowerCase().endsWith(".d"))) {
                 if (Fragpipe.headless) {
-                    log.error("When processing .d files, MBG requires native Bruker libraries. Native libraries come with MSFragger zip download, contained in ext sub-directory.");
+                    log.error("When processing .d files, MBG requires native Bruker libraries, which come with MSFragger in its ext/bruker folder. " + ToolsFolder.reinstallAdvice());
                 } else {
-                    SwingUtils.showErrorDialog(component, "When processing .d files, MBG requires native Bruker libraries. Native libraries come with MSFragger zip download, contained in ext sub-directory.", NAME + " error");
+                    SwingUtils.showErrorDialog(component, "When processing .d files, MBG requires native Bruker libraries, which come with MSFragger in its ext/bruker folder. " + ToolsFolder.reinstallAdvice(), NAME + " error");
                 }
                 return false;
             }
@@ -113,9 +114,9 @@ public class CmdMBGMatch  extends CmdBase {
         } else {
             if (lcmsFiles.stream().anyMatch(f -> f.getPath().getFileName().toString().toLowerCase().endsWith(".raw"))) {
                 if (Fragpipe.headless) {
-                    log.error("When processing .RAW files, MBG requires native Thermo libraries. Native libraries come with MSFragger zip download, contained in ext sub-directory.");
+                    log.error("When processing .RAW files, MBG requires native Thermo libraries, which come with MSFragger in its ext/thermo folder. " + ToolsFolder.reinstallAdvice());
                 } else {
-                    SwingUtils.showErrorDialog(component, "When processing .RAW files, MBG requires native Thermo libraries. Native libraries come with MSFragger zip download, contained in ext sub-directory.", NAME + " error");
+                    SwingUtils.showErrorDialog(component, "When processing .RAW files, MBG requires native Thermo libraries, which come with MSFragger in its ext/thermo folder. " + ToolsFolder.reinstallAdvice(), NAME + " error");
                 }
                 return false;
             }
@@ -124,7 +125,7 @@ public class CmdMBGMatch  extends CmdBase {
         // check that each group only has lcms files in one directory
         for (LcmsFileGroup group : sharedMapGroupsToProtxml.keySet()) {
             List<String> cmd = new ArrayList<>();
-            cmd.add(Fragpipe.getBinJava());
+            cmd.addAll(Fragpipe.getJavaCmd());
             if (!brukerLib.isEmpty()) {
                 cmd.add(brukerLib);
             }
@@ -156,7 +157,7 @@ public class CmdMBGMatch  extends CmdBase {
                 }
                 return false;
             }
-            Path fragpipeResiduesFile = FragpipeLocations.get().getDirTools().resolve("Glycan_Databases").resolve("glycan_residues.txt");
+            Path fragpipeResiduesFile = FragpipeLocations.get().getDirGlycanDatabases().resolve("glycan_residues.txt");
             if (!Files.exists(fragpipeResiduesFile)) {
                 if (Fragpipe.headless) {
                     log.error("Error: internal FragPipe glycan residues text file at {} not found! Please check your FragPipe configuration.", fragpipeResiduesFile);
@@ -165,7 +166,7 @@ public class CmdMBGMatch  extends CmdBase {
                 }
                 return false;
             }
-            Path fragpipeModsFile = FragpipeLocations.get().getDirTools().resolve("Glycan_Databases").resolve("glycan_mods.txt");
+            Path fragpipeModsFile = FragpipeLocations.get().getDirGlycanDatabases().resolve("glycan_mods.txt");
             if (!Files.exists(fragpipeModsFile)) {
                 if (Fragpipe.headless) {
                     log.error("Error: internal FragPipe glycan mods text file at {} not found! Please check your FragPipe configuration.", fragpipeModsFile);

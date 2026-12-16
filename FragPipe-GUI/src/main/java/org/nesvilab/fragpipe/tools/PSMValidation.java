@@ -21,16 +21,15 @@ import org.nesvilab.fragpipe.messages.MessageSearchType;
 import org.nesvilab.fragpipe.tools.pepproph.PepProphPanel;
 import org.nesvilab.fragpipe.tools.percolator.PercolatorPanel;
 import org.nesvilab.utils.SwingUtils;
+import org.nesvilab.utils.swing.Card;
+import org.nesvilab.utils.swing.FormGroup;
+import org.nesvilab.utils.swing.FormLayouts;
 import org.nesvilab.utils.swing.JPanelBase;
 import org.nesvilab.utils.swing.UiCheck;
-import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.ItemSelectable;
 import javax.swing.ButtonGroup;
 import javax.swing.JPanel;
-import javax.swing.JSeparator;
-import javax.swing.SwingConstants;
-import javax.swing.border.TitledBorder;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
@@ -38,6 +37,9 @@ public class PSMValidation extends JPanelBase {
 
   private UiCheck checkRun;
   private JPanel p2;
+  // set in init(), which the superclass constructor calls: no initializers, which would run after it
+  private PepProphPanel panelPepProph;
+  private PercolatorPanel panelPercolator;
 
   @Override
   protected ItemSelectable getRunCheckbox() {
@@ -67,26 +69,37 @@ public class PSMValidation extends JPanelBase {
     checkRun.setEnabled(status);
   }
 
+  /** The PeptideProphet section, whose radio button picks PeptideProphet. */
+  public PepProphPanel getPanelPepProph() {
+    return panelPepProph;
+  }
+
+  /** The Percolator section, whose radio button picks Percolator. */
+  public PercolatorPanel getPanelPercolator() {
+    return panelPercolator;
+  }
+
+  /**
+   * The PSM validation card: the run check box as its title, "PSM validation" (until now "Run PSM validation", which
+   * its tooltip keeps), with step number 2, then the PeptideProphet and Percolator sections, 16 px apart, which it
+   * enables ({@link #p2}). Each section is its tool's own panel, with its radio button as the section title; their
+   * label columns, and the columns of their check boxes, line up.
+   */
   @Override
   protected void init() {
-    this.setLayout(new BorderLayout());
-    this.setBorder(new TitledBorder("PSM validation"));
-
-    JPanel p = mu.newPanel(null, mu.lcFillXNoInsetsTopBottom());
-    checkRun = new UiCheck("Run PSM validation", null, true);
+    checkRun = new UiCheck("PSM validation", null, true);
+    checkRun.setToolTipText("Run PSM validation");
     checkRun.setName("run-psm-validation");
-    mu.add(p, checkRun).growX().wrap();
 
     ButtonGroup radioGroup = new ButtonGroup();
-    PercolatorPanel panelPercolator = new PercolatorPanel(radioGroup);
-    PepProphPanel panelPepProph = new PepProphPanel(radioGroup);
+    panelPercolator = new PercolatorPanel(radioGroup);
+    panelPepProph = new PepProphPanel(radioGroup);
+    FormGroup.alignColumns(panelPepProph.form(), panelPercolator.form());
 
-    p2 = mu.newPanel(null, mu.lcFillXNoInsetsTopBottom());
-    mu.add(p2, panelPepProph).growX().wrap();
-    mu.add(p2, new JSeparator(SwingConstants.HORIZONTAL)).growX().spanX().wrap();
-    mu.add(p2, panelPercolator).growX().wrap();
+    final Card card = new Card(checkRun, 2);
+    p2 = FormLayouts.stack(panelPepProph, panelPercolator);
+    card.add(p2);
 
-    this.add(p, BorderLayout.NORTH);
-    this.add(p2, BorderLayout.CENTER);
+    FormLayouts.fill(this, card);
   }
 }

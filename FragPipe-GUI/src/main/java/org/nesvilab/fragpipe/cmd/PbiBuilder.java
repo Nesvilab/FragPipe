@@ -27,6 +27,7 @@ public class PbiBuilder {
   private String fnStdOut;
   private String fnStdErr;
   private String parallelGroup;
+  private boolean ignoreNonZeroExit;
 
   public PbiBuilder setPb(ProcessBuilder pb) {
     this.pb = pb;
@@ -53,8 +54,13 @@ public class PbiBuilder {
     return this;
   }
 
+  public PbiBuilder setIgnoreNonZeroExit(boolean ignoreNonZeroExit) {
+    this.ignoreNonZeroExit = ignoreNonZeroExit;
+    return this;
+  }
+
   public ProcessBuilderInfo create() {
-    return new ProcessBuilderInfo(pb, name, fnStdOut, fnStdErr, parallelGroup);
+    return new ProcessBuilderInfo(pb, name, fnStdOut, fnStdErr, parallelGroup, ignoreNonZeroExit);
   }
 
   public static List<ProcessBuilderInfo> from(List<ProcessBuilder> pbs) {
@@ -73,5 +79,23 @@ public class PbiBuilder {
 
   public static ProcessBuilderInfo from (ProcessBuilder pb) {
     return new PbiBuilder().setPb(pb).create();
+  }
+
+  /**
+   * Returns a copy of {@code pbi} with name/stdout/stderr/parallel-group filled in from the owning
+   * descriptor wherever the step itself left them unset. Every field the step already carries is
+   * kept as is, including {@link ProcessBuilderInfo#ignoreNonZeroExit} - dropping that flag here is
+   * what used to turn non-fatal steps (e.g. the DIA-NN plotter) into run-aborting ones. Use this
+   * instead of hand-copying fields when flattening descriptors before a run.
+   */
+  public static ProcessBuilderInfo withDescriptorDefaults(ProcessBuilderInfo pbi, ProcessBuildersDescriptor pbd) {
+    return new PbiBuilder()
+        .setPb(pbi.pb)
+        .setName(pbi.name != null ? pbi.name : pbd.name)
+        .setFnStdOut(pbi.fnStdout != null ? pbi.fnStdout : pbd.fnStdout)
+        .setFnStdErr(pbi.fnStderr != null ? pbi.fnStderr : pbd.fnStderr)
+        .setParallelGroup(pbi.parallelGroup != null ? pbi.parallelGroup : pbd.getParallelGroup())
+        .setIgnoreNonZeroExit(pbi.ignoreNonZeroExit)
+        .create();
   }
 }

@@ -1,0 +1,8 @@
+# Settings for actionlint (https://github.com/rhysd/actionlint), which checks the workflows.
+paths:
+  .github/workflows/*.yml:
+    ignore:
+      # actionlint 1.7.12 knows the inputs of actions/create-github-app-token v2. v3 takes the App's
+      # client-id and deprecates app-id.
+      - 'missing input "app-id" which is required by action "actions/create-github-app-token@v3"'
+      - 'input "client-id" is not defined in action "actions/create-github-app-token@v3"'

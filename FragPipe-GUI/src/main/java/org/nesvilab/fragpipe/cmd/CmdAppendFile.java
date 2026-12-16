@@ -50,7 +50,7 @@ public class CmdAppendFile extends CmdBase {
         initPreConfig();
 
         List<String> cmd = new ArrayList<>();
-        cmd.add(Fragpipe.getBinJava());
+        cmd.addAll(Fragpipe.getJavaCmd());
         cmd.add("-cp");
         Path root = FragpipeLocations.get().getDirFragpipeRoot();
         String libsDir = root.resolve("lib").toAbsolutePath().normalize() + "/*";

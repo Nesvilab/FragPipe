@@ -1,0 +1,301 @@
+# Builds the Windows installer and the Linux zip and attaches them to the run, for download from
+# the run's page in the Actions tab. It makes no release and no tag.
+# - A push to develop with a commit whose message says "Bump to N.N-buildN", in any case, builds
+#   that commit. Its build.gradle must have the same version. If several pushed commits say so, the
+#   newest one whose build.gradle has that version is built.
+# - "Run workflow" in the Actions tab builds the chosen branch.
+# Only Nesvilab/FragPipe-dev builds. Other repositories that develop is pushed to, such as
+# FragPipePlus, show the run with its jobs skipped.
+# The run's summary lists the commits since the previous version bump, and the tools in
+# components.json with a newer release in FragPipe-tools (gradlew checkToolUpdates).
+name: Release packages
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  # Picks the commit to build on a small runner, so a push without a bump never starts the Windows
+  # job. The "if" skips even this job for most pushes; the step makes the exact match. GitHub lists
+  # only the newest 20 commits of a push, so a push of 20 or more is always looked at.
+  check:
+    if: >-
+      github.repository == 'Nesvilab/FragPipe-dev' && (github.event_name == 'workflow_dispatch' ||
+      contains(join(github.event.commits.*.message, ' '), 'bump to') || github.event.commits[19])
+    runs-on: ubuntu-latest
+    outputs:
+      commit: ${{ steps.pick.outputs.commit }}
+      version: ${{ steps.pick.outputs.version }}
+    steps:
+      - name: Pick commit and version
+        id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version_at() {
+            gh api "repos/$GH_REPO/contents/FragPipe-GUI/build.gradle?ref=$1" \
+              -H 'Accept: application/vnd.github.raw+json' | sed -nE "s/^\s*version\s*=\s*'([^']+)'.*/\1/p"
+          }
+          commit=
+          version=
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            # Each pushed commit that says "bump to N.N-buildN", in any case, newest first, with the
+            # versions it names. The newest whose build.gradle has one of them is built.
+            candidates=$(jq -r '
+              .commits | reverse[]
+              | [.id, (.message | [match("bump to ([0-9]+\\.[0-9]+-build[0-9]+)"; "gi").captures[0].string | ascii_downcase] | unique[])]
+              | select(length > 1) | join(" ")' "$GITHUB_EVENT_PATH")
+            mismatch=
+            while read -r sha named; do
+              if [ -z "$sha" ]; then
+                continue
+              fi
+              at=$(version_at "$sha")
+              if [[ " $named " == *" $at "* ]]; then
+                commit=$sha
+                version=$at
+                break
+              fi
+              if [ -z "$mismatch" ]; then
+                mismatch="Commit ${sha::9} says \"Bump to $named\", but its FragPipe-GUI/build.gradle has version ${at:-(none)}"
+              fi
+            done <<< "$candidates"
+            if [ -n "$mismatch" ] && [ -z "$commit" ]; then
+              echo "::error::$mismatch"
+              exit 1
+            fi
+            if [ -z "$commit" ]; then
+              if [ "$(jq '.commits | length' "$GITHUB_EVENT_PATH")" -ge 20 ]; then
+                echo "::warning::GitHub lists only the newest 20 commits of a push. If an older one says \"Bump to N.N-buildN\", push an empty commit with that message."
+              fi
+              echo "No pushed commit says \"Bump to N.N-buildN\", so there is nothing to build."
+              exit 0
+            fi
+          else
+            commit=$GITHUB_SHA
+            version=$(version_at "$commit")
+            if [ -z "$version" ]; then
+              echo "::error::No version found in FragPipe-GUI/build.gradle at ${commit::9}"
+              exit 1
+            fi
+          fi
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  package:
+    needs: check
+    if: needs.check.outputs.commit != ''
+    runs-on: windows-2025
+    timeout-minutes: 120
+    # A newer build of a version, such as one pushed again with a fix, cancels an older one that is
+    # still running.
+    concurrency:
+      group: package-${{ needs.check.outputs.version }}
+      cancel-in-progress: true
+    env:
+      COMMIT: ${{ needs.check.outputs.commit }}
+      VERSION: ${{ needs.check.outputs.version }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # Windows runners turn LF into CRLF on checkout. Keep the committed bytes so both packages
+      # ship the files as they are in the repository.
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+
+      # All commits, for the commit list in the run's summary. Only the checked-out files are
+      # downloaded; the files of earlier commits come to about 5 GB.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.check.outputs.commit }}
+          lfs: false
+          fetch-depth: 0
+          filter: blob:none
+
+      # The packages need the one Git LFS object, the FASTA in databases/ (about 145 MB). Cache it so a run downloads it only
+      # when it changed.
+      - name: List LFS objects
+        run: git lfs ls-files --long | cut -d ' ' -f 1 | sort > .lfs-ids
+      - name: Restore LFS objects
+        id: lfs-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-ids') }}
+          restore-keys: lfs-
+      - name: Pull LFS objects
+        run: git lfs pull
+      - name: Save LFS objects
+        if: steps.lfs-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-ids') }}
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+
+      # makeReleaseInstaller runs ISCC from this fixed path.
+      - name: Check Inno Setup
+        run: |
+          iscc='/c/Program Files (x86)/Inno Setup 6/ISCC.exe'
+          if [ ! -f "$iscc" ]; then
+            choco install innosetup --no-progress -y
+          fi
+          if [ ! -f "$iscc" ]; then
+            echo "::error::ISCC.exe is not in C:\\Program Files (x86)\\Inno Setup 6, where build.gradle runs it. Found: $(where iscc 2>&1)"
+            exit 1
+          fi
+
+      # fetchTools, which makeReleaseBoth runs, downloads the tools that components.json pins from
+      # the FragPipe-tools releases (cached in .tools-cache) with a token of the packager GitHub App.
+      # The token is made right before the build, as it lasts an hour.
+      - name: Set up fetchTools
+        id: tools
+        uses: ./.github/actions/tools-setup
+        with:
+          client-id: ${{ secrets.PACKAGER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PACKAGER_APP_PRIVATE_KEY }}
+
+      # Lists the tools in components.json with a newer release in FragPipe-tools, for the run's
+      # summary. It only reports: the build goes on whatever it finds, and when it fails or, waiting
+      # on GitHub, runs out of time. It runs before the build, while the token is new.
+      - name: Check tool updates
+        working-directory: FragPipe-GUI
+        shell: pwsh
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          GITHUB_TOKEN: ${{ steps.tools.outputs.token }}
+        run: |
+          ./gradlew.bat checkToolUpdates
+          if ($LASTEXITCODE -eq 0) { Copy-Item build/tool-updates.md "$env:RUNNER_TEMP/tool-updates.md" }
+
+      - name: Build packages
+        working-directory: FragPipe-GUI
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ steps.tools.outputs.token }}
+        run: ./gradlew.bat makeReleaseBoth
+
+      - name: Save tools cache
+        uses: ./.github/actions/tools-cache-save
+        with:
+          cache-key: ${{ steps.tools.outputs.cache-key }}
+          restored: ${{ steps.tools.outputs.restored }}
+
+      - name: Find packages
+        id: packages
+        working-directory: FragPipe-GUI
+        run: |
+          shopt -s nullglob
+          installers=(build/installer/*-"$VERSION"-installer.exe)
+          zips=(build/github-release/*-"$VERSION"-linux.zip)
+          if [ ${#installers[@]} -ne 1 ] || [ ${#zips[@]} -ne 1 ]; then
+            echo "::error::Expected one installer and one Linux zip for $VERSION, found: ${installers[*]} ${zips[*]}"
+            exit 1
+          fi
+          name=$(basename "${zips[0]}")
+          {
+            echo "app=${name%-"$VERSION"-linux.zip}"
+            echo "installer=${installers[0]}"
+            echo "zip=${zips[0]}"
+          } >> "$GITHUB_OUTPUT"
+
+      # Each package as it is, under its own name, on the run's page.
+      - name: Upload installer
+        uses: actions/upload-artifact@v7
+        with:
+          path: FragPipe-GUI/${{ steps.packages.outputs.installer }}
+          archive: false
+          retention-days: 1
+          if-no-files-found: error
+      - name: Upload Linux zip
+        uses: actions/upload-artifact@v7
+        with:
+          path: FragPipe-GUI/${{ steps.packages.outputs.zip }}
+          archive: false
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Write summary
+        env:
+          APP: ${{ steps.packages.outputs.app }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          # The closest earlier commit that bumps to another version, such as "Bump to 24.1-build59"
+          # or "Bump to 24.0", but not "bump to 5.0.04". It is looked up from before the push, so an
+          # earlier bump in the same push, which was not built, does not cut the list short, and a
+          # bump to this same version, made again to rebuild it, is passed over.
+          from="$COMMIT~"
+          if [ "$GITHUB_EVENT_NAME" = push ] && git merge-base --is-ancestor "$BEFORE" "$COMMIT" 2>/dev/null; then
+            from=$BEFORE
+          fi
+          end='([^0-9.]|\.[^0-9]|\.?$)'
+          this="bump to ${VERSION//./\\.}$end"
+          prev=
+          while read -r sha; do
+            message=$(git log -1 --format=%B "$sha")
+            if ! [[ ${message,,} =~ $this ]]; then
+              prev=$sha
+              break
+            fi
+          done < <(git rev-list -i -E --grep="bump to [0-9]+\.[0-9]+$end" "$from" 2>/dev/null)
+          if [ -n "$prev" ]; then
+            range="$prev..$COMMIT"
+            since=" since the previous version bump, [${prev::9}]($url/commit/$prev)"
+          else
+            range=$COMMIT
+            since=
+          fi
+          total=$(git rev-list --count --no-merges "$range")
+          # GitHub drops text that looks like an HTML tag, such as <path>, and reads "\." as "." and
+          # "*.pep.xml ... *.mod" as italics, so "<", "\" and a "*" before a non-space are escaped
+          # outside code spans. The list stops at about 120,000 characters, oldest commits last.
+          list=
+          shown=0
+          while IFS= read -r -d '' entry; do
+            entry=${entry%"${entry##*[![:space:]]}"}
+            if [ $((${#list} + ${#entry})) -gt 120000 ]; then
+              break
+            fi
+            list+=$entry$'\n'
+            shown=$((shown + 1))
+          done < <(git log -z --no-merges --format="- [%h]($url/commit/%H) %s%n%n%w(0,2,2)%b" "$range" |
+            perl -pe 's{(`[^`\n]*`)|([\\<]|\*(?=\S))}{$1 // "\\$2"}ge')
+          {
+            echo "## $APP $VERSION ([${COMMIT::7}]($url/commit/$COMMIT))"
+            echo
+            echo "The installer and the Linux zip are under Artifacts on this page for 1 day."
+            echo
+            if [ "$total" -eq 0 ]; then
+              echo "No commits$since."
+            else
+              echo "Commits$since, newest first:"
+              echo
+              printf '%s' "$list"
+              if [ "$shown" -lt "$total" ]; then
+                echo
+                echo "The $((total - shown)) older commits do not fit here."
+              fi
+            fi
+            echo
+            if [ -f "$RUNNER_TEMP/tool-updates.md" ]; then
+              cat "$RUNNER_TEMP/tool-updates.md"
+            else
+              echo "### Tool updates"
+              echo
+              echo "The check for newer tool releases in FragPipe-tools failed; its step's log says why."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

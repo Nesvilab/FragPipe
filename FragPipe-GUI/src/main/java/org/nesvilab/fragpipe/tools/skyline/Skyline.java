@@ -30,12 +30,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -60,10 +60,13 @@ import org.nesvilab.utils.StringUtils;
 public class Skyline {
 
   private static final String DOWNLOAD_URL = "https://skyline.ms/project/home/software/Skyline/begin.view";
+  /** The bundled Skyline runners, by their paths in the installation. */
+  public static final String SKYLINE_RUNNER = "tools/third-party/skyline/SkylineRunner.exe";
+  public static final String SKYLINE_DAILY_RUNNER = "tools/third-party/skyline/SkylineDailyRunner.exe";
+  private static final long OUTPUT_DRAIN_TIMEOUT_MS = 10_000;
   private static final Pattern versionWithSpacesPattern = Pattern.compile(" ([\\d.]+) ?");
   private static final Pattern versionNoSpacesPattern = Pattern.compile("([\\d.]+)");
 
-  public static DefaultArtifactVersion skylineVersionT = new DefaultArtifactVersion("23.1.1.0");
   private static DefaultArtifactVersion skylineVersion = null;
   private static String skylineRunnerPath = null;
   private static DefaultArtifactVersion skylineDailyVersion = null;
@@ -96,14 +99,87 @@ public class Skyline {
   public static void main(String[] args) {
     Locale.setDefault(Locale.US);
     try {
-      runSkyline(args[0], Paths.get(args[1]), args[2], Integer.parseInt(args[3]), Integer.parseInt(args[4]), Integer.parseInt(args[5]), Double.parseDouble(args[6]), Integer.parseInt(args[7]), Boolean.parseBoolean(args[8]));
+      runSkyline(
+          args[0],
+          Paths.get(args[1]),
+          args[2],
+          Integer.parseInt(args[3]),
+          args[4],
+          Double.parseDouble(args[5]),
+          args[6],
+          Double.parseDouble(args[7]),
+          Double.parseDouble(args[8]),
+          Integer.parseInt(args[9]),
+          Boolean.parseBoolean(args[10]));
+    } catch (NoSearchResultsException e) {
+      System.err.println(e.getMessage());
+      System.exit(1);
     } catch (Exception e) {
       e.printStackTrace();
       System.exit(1);
     }
   }
 
-  private static void runSkyline(String skylinePath, Path wd, String skylineVersion, int modsMode, int precursorTolerance, int fragmentTolerance, double rtTolerance, int libraryProductIons, boolean runSkylineQuant) throws Exception {
+  /**
+   * The search results Skyline builds its document from are missing or hold no PSM. An expected stop, so the step
+   * prints its message alone, without a stack trace.
+   */
+  static class NoSearchResultsException extends Exception {
+
+    NoSearchResultsException(String message) {
+      super(message);
+    }
+  }
+
+  /**
+   * The psm.tsv files under the output folder, in path order: those Philosopher's report writes in this run, or an
+   * earlier run left. Skyline builds its document from them alone. None when the folder does not exist.
+   */
+  static Set<Path> psmTsvFiles(Path wd) throws IOException {
+    if (!Files.isDirectory(wd)) {
+      return new TreeSet<>();
+    }
+    try (Stream<Path> paths = Files.walk(wd)) {
+      return paths.filter(Skyline::isPsmTsv).collect(Collectors.toCollection(TreeSet::new));
+    }
+  }
+
+  /** Whether a psm.tsv sits under the output folder, as {@link #psmTsvFiles} finds them, stopping at the first. */
+  public static boolean hasPsmTsv(Path wd) throws IOException {
+    if (!Files.isDirectory(wd)) {
+      return false;
+    }
+    try (Stream<Path> paths = Files.walk(wd)) {
+      return paths.anyMatch(Skyline::isPsmTsv);
+    }
+  }
+
+  private static boolean isPsmTsv(Path p) {
+    return p.getFileName().toString().equals("psm.tsv");
+  }
+
+  /** Why the Skyline step stops when the output folder holds no psm.tsv. */
+  static String noPsmTsvMessage(Path wd) {
+    return "Skyline found no psm.tsv under " + wd.toAbsolutePath() + ". It builds its document from the search "
+        + "results only, not from FragDIA's or DIA-NN's.";
+  }
+
+  /**
+   * Why the Skyline step stops when its psm.tsv files hold no PSM it takes.
+   *
+   * @param files how many psm.tsv files it read
+   * @param deNovoRows the rows FragNovo's merge appended, which it left out
+   */
+  static String noPsmsMessage(Path wd, int files, int deNovoRows) {
+    return "The psm.tsv files under " + wd.toAbsolutePath() + " hold no PSMs (" + files + (files == 1 ? " file" : " files")
+        + (deNovoRows > 0 ? "; " + deNovoRows + " de novo " + (deNovoRows == 1 ? "row" : "rows") + " left out" : "")
+        + ").";
+  }
+
+  private static void runSkyline(String skylinePath, Path wd, String skylineVersion, int modsMode,
+      String precursorMassAnalyzer, double precursorTolerance,
+      String productMassAnalyzer, double fragmentTolerance,
+      double rtTolerance, int libraryProductIons, boolean runSkylineQuant) throws Exception {
     if (skylinePath == null || skylinePath.isEmpty()) {
       throw new RuntimeException("Cannot find the Skyline executable file.");
     } else {
@@ -111,60 +187,28 @@ public class Skyline {
       PropsFile pf = new PropsFile(workflowPath, "for Skyline");
       pf.load();
 
-      Set<String> lcmsFiles = new TreeSet<>();
-      Set<String> ddaAndDIAfiles = new TreeSet<>();
+      Map<String, String> manifestFiles = readManifest(wd.resolve("fragpipe-files.fp-manifest"));
 
       String dataType = "DDA";
-      String line;
-      BufferedReader reader = Files.newBufferedReader(wd.resolve("fragpipe-files.fp-manifest"));
-      while ((line = reader.readLine()) != null) {
-        line = line.trim();
-        if (line.isEmpty()) {
-          continue;
-        }
-        String[] parts = line.split("\t");
-        if (parts[3].contains("DIA")) {
+      for (String fileDataType : manifestFiles.values()) {
+        if (fileDataType.contains("DIA")) {
           dataType = "DIA";
         }
       }
-      reader.close();
 
-      reader = Files.newBufferedReader(wd.resolve("fragpipe-files.fp-manifest"));
-      while ((line = reader.readLine()) != null) {
-        line = line.trim();
-        if (line.isEmpty()) {
-          continue;
-        }
-        String[] parts = line.split("\t");
-        if (dataType.contentEquals("DIA")) {
-          if (parts[3].contains("DIA")) {
-            lcmsFiles.add(parts[0]);
-          }
-          ddaAndDIAfiles.add(parts[0]);
-        } else {
-          lcmsFiles.add(parts[0]);
+      // the files Skyline imports: the DIA files of a DIA run, every file of a DDA run
+      Set<String> lcmsFiles = new TreeSet<>();
+      for (Map.Entry<String, String> e : manifestFiles.entrySet()) {
+        if (!dataType.contentEquals("DIA") || e.getValue().contains("DIA")) {
+          lcmsFiles.add(e.getKey());
         }
       }
-      reader.close();
 
-      List<Path> speclibFiles;
-      try (Stream<Path> paths = Files.walk(wd.resolve("dia-quant-output"))) {
-        speclibFiles = paths.filter(p -> p.getFileName().toString().endsWith(".skyline.speclib")).collect(Collectors.toList());
-      } catch (IOException ex) {
-        // dia-quant-output directory does not always exist (e.g., for DDA data). Avoid crashing if it doesn't.
-        speclibFiles = Collections.emptyList();
+      Set<Path> psmTsvFiles = psmTsvFiles(wd);
+      // with no psm.tsv, psm.ssl would hold only its header, and BlibBuild would stop with "No spectra were found"
+      if (psmTsvFiles.isEmpty()) {
+        throw new NoSearchResultsException(noPsmTsvMessage(wd));
       }
-
-      try (Stream<Path> paths = Files.walk(wd.resolve("dia-quant-output"))) {
-        speclibFiles = paths.filter(p -> p.getFileName().toString().endsWith(".speclib")).collect(Collectors.toList());
-      } catch (IOException ex) {
-        // dia-quant-output directory does not always exist (e.g., for DDA data). Avoid crashing if it doesn't.
-        speclibFiles = Collections.emptyList();
-      }
-
-      boolean useSpeclib = !speclibFiles.isEmpty();
-
-      Set<Path> psmTsvFiles = Files.walk(wd).filter(p -> p.getFileName().toString().startsWith("psm.tsv") && p.getFileName().toString().endsWith("psm.tsv")).collect(Collectors.toCollection(TreeSet::new));
 
       Path skylineFilesDir = wd.resolve("skyline_files");
       Files.createDirectories(skylineFilesDir);
@@ -176,17 +220,14 @@ public class Skyline {
       WritePeptideList pepWriter = new WritePeptideList();
       Map<Float, Set<String>> addedMods = pepWriter.writePeptideList(psmTsvFiles, peptideListPath);
 
-      WriteSSL sslWriter = null;
       Path sslPath = skylineFilesDir.resolve("psm.ssl").toAbsolutePath();
-      if (!useSpeclib) {
-        boolean isPercolator = Boolean.parseBoolean(pf.getProperty("percolator.run-percolator"));
-        sslWriter = new WriteSSL();
-        if (dataType.contentEquals("DIA")) {
-          // psm.tsv refers to DDA files, need to provide as well
-          sslWriter.writeSSL(psmTsvFiles, sslPath, isPercolator, ddaAndDIAfiles, dataType.equalsIgnoreCase("dia"));
-        } else {
-          sslWriter.writeSSL(psmTsvFiles, sslPath, isPercolator, lcmsFiles, dataType.equalsIgnoreCase("dia"));
-        }
+      boolean isPercolator = Boolean.parseBoolean(pf.getProperty("percolator.run-percolator"));
+      boolean isDiaUmpire = Boolean.parseBoolean(pf.getProperty("diaumpire.run-diaumpire"));
+      WriteSSL sslWriter = new WriteSSL();
+      // psm.tsv refers to the DDA files of a DIA run too, so WriteSSL takes every file with its data type
+      sslWriter.writeSSL(psmTsvFiles, sslPath, isPercolator, manifestFiles, isDiaUmpire);
+      if (sslWriter.psms == 0) {
+        throw new NoSearchResultsException(noPsmsMessage(wd, psmTsvFiles.size(), sslWriter.deNovoRows));
       }
 
         String mbgGlycans = null;
@@ -197,7 +238,12 @@ public class Skyline {
         }
 
       Path skylineTemplateXmlPath = wd.resolve("skyline_template.xml");
-      WriteSkylineTemplate writeSkylineTemplate = new WriteSkylineTemplate(skylineTemplateXmlPath, pf, modsMode, matchUnimod, !useSpeclib, addedMods, sslWriter != null && sslWriter.hasCv, mbgGlycans);
+      // Resolve the precursor full-scan settings up front so the same values can be written into both
+      // the Skyline settings template (below) and the command-line arguments. QIT supports only a
+      // single MS1 isotope peak; every other analyzer uses 3.
+      String precursorAnalyzerArg = toAnalyzerArg(precursorMassAnalyzer);
+      int precursorIsotopeCount = "QIT".equalsIgnoreCase(precursorMassAnalyzer) ? 1 : 3;
+      WriteSkylineTemplate writeSkylineTemplate = new WriteSkylineTemplate(skylineTemplateXmlPath, pf, modsMode, matchUnimod, addedMods, sslWriter.hasCv, mbgGlycans, precursorAnalyzerArg, precursorIsotopeCount, precursorTolerance);
 
       Path pp = wd.resolve("filelist_skyline.txt");
 
@@ -224,13 +270,7 @@ public class Skyline {
 
       // always import pep list (it replaces fasta import, not search result import)
       writer.write("--import-pep-list=" + peptideListPath.toAbsolutePath() + " ");
-      if (!useSpeclib) {
-        writer.write("--import-search-file=" + sslPath.toAbsolutePath() + " ");
-      } else {
-        // DIA-NN
-        writer.write("--import-search-cutoff-score=0.01 ");
-        writer.write("--import-search-file=" + speclibFiles.get(0).toAbsolutePath() + " ");
-      }
+      writer.write("--import-search-file=" + sslPath.toAbsolutePath() + " ");
       writer.write("--import-search-include-ambiguous ");
 
       if (v.compareTo(new DefaultArtifactVersion("23.1.1.335")) >= 0) {
@@ -250,21 +290,27 @@ public class Skyline {
       writer.write("--tran-product-start-ion=\"ion 3\" ");
       writer.write("--tran-product-end-ion=\"last ion\" ");
       writer.write("--tran-product-clear-special-ions ");
-      writer.write("--library-match-tolerance=" + fragmentTolerance + "ppm ");
+      // Skyline's --library-match-tolerance accepts either ppm or mz units; pick the one
+      // that matches the product analyzer so the user's resolution value is honored.
+      String libraryMatchUnit = "QIT".equalsIgnoreCase(productMassAnalyzer) ? "mz" : "ppm";
+      writer.write("--library-match-tolerance=" + fragmentTolerance + libraryMatchUnit + " ");
       writer.write("--library-product-ions=" + libraryProductIons + " ");
       writer.write("--library-min-product-ions=1 ");
       writer.write("--library-pick-product-ions=filter ");
-      writer.write("--full-scan-precursor-analyzer=centroided ");
+      writer.write("--full-scan-precursor-analyzer=" + precursorAnalyzerArg + " ");
       writer.write("--full-scan-precursor-isotopes=Count ");
-      writer.write("--full-scan-precursor-threshold=3 ");
-      writer.write("--full-scan-product-analyzer=centroided ");
+      writer.write("--full-scan-precursor-threshold=" + precursorIsotopeCount + " ");
+      writer.write("--full-scan-product-analyzer=" + toAnalyzerArg(productMassAnalyzer) + " ");
+      // --full-scan-precursor-res / --full-scan-product-res carries the resolution value for every analyzer
+      // (ppm for centroided, m/z for QIT, resolving power for orbitrap/FT). The *-res-mz variants are only
+      // meaningful for orbitrap/FT-ICR (m/z at which resolving power is measured) and Skyline rejects them
+      // without the matching *-res argument.
       writer.write("--full-scan-precursor-res=" + precursorTolerance + " ");
       writer.write("--full-scan-product-res=" + fragmentTolerance + " ");
       writer.write("--full-scan-rt-filter=ms2_ids ");
       writer.write("--full-scan-rt-filter-tolerance=" + rtTolerance + " ");
       writer.write("--instrument-min-mz=50 ");
       writer.write("--instrument-max-mz=2000 ");
-      writer.write("--full-scan-precursor-isotopes=Count ");
 
       if (dataType.contentEquals("DIA")) {
         writer.write("--full-scan-isolation-scheme=\"Results only\" ");
@@ -272,7 +318,7 @@ public class Skyline {
 
       writer.write("--import-search-exclude-library-sources ");
 
-      if (runSkylineQuant) {
+      if (runSkylineQuant && dataType.contentEquals("DIA")) {
         writer.write("--decoys-add=reverse ");
       }
 
@@ -283,9 +329,11 @@ public class Skyline {
       if (runSkylineQuant) {
         writer.write("\n");
         writer.write("--in=" + skylineFilesDir.resolve("fragpipe.sky").toAbsolutePath() + " ");
-        writer.write("--reintegrate-model-name=\"mProphet\" ");
-        writer.write("--reintegrate-create-model ");
-        writer.write("--reintegrate-overwrite-peaks ");
+        if (dataType.contentEquals("DIA")) {
+          writer.write("--reintegrate-model-name=\"mProphet\" ");
+          writer.write("--reintegrate-create-model ");
+          writer.write("--reintegrate-overwrite-peaks ");
+        }
         writer.write("--save");
       }
 
@@ -305,16 +353,19 @@ public class Skyline {
         System.out.println(new String(Files.readAllBytes(pp)));
 
         ProcessBuilder pb = new ProcessBuilder(cmd);
+        // one stream, read as it comes: stderr read only at the end could fill its pipe and stall Skyline
+        pb.redirectErrorStream(true);
         ProcessBuilderInfo pbi = new PbiBuilder().setPb(pb).setName(pb.toString()).setFnStdOut(null).setFnStdErr(null).setParallelGroup(null).create();
         ProcessResult pr = new ProcessResult(pbi);
         skylineProcess = pr.start();
 
-        redirectOutputToConsole(skylineProcess.getInputStream());
+        final Thread outputReader = redirectOutputToConsole(skylineProcess.getInputStream());
 
         int exitValue = skylineProcess.waitFor();
+        // the last lines Skyline wrote (on a failure, usually the error) are printed before this JVM exits
+        outputReader.join(OUTPUT_DRAIN_TIMEOUT_MS);
         if (exitValue != 0) {
-          String errStr = pr.appendErr(pr.pollStdErr());
-          System.err.println("Process " + pb + " returned non zero value. Message:\n" + (errStr == null ? "" : errStr.trim()));
+          System.err.println("Process " + pb + " returned non zero value: " + exitValue);
           System.exit(exitValue);
         } else {
           Files.deleteIfExists(wd.resolve("mod.skyd"));
@@ -334,8 +385,40 @@ public class Skyline {
     }
   }
 
-  private static void redirectOutputToConsole(InputStream inputStream) {
-    new Thread(() -> {
+  /**
+   * The input files a manifest lists, each with its data type (DDA, DIA, GPF-DIA, DIA-Quant, DIA-Lib or DDA+). A file
+   * listed more than once keeps the first of its data types with DIA in it, or its last one if none has, so the run is
+   * DIA when any line is.
+   */
+  static Map<String, String> readManifest(Path manifest) throws IOException {
+    Map<String, String> files = new TreeMap<>();
+    try (BufferedReader reader = Files.newBufferedReader(manifest)) {
+      String line;
+      while ((line = reader.readLine()) != null) {
+        line = line.trim();
+        if (line.isEmpty()) {
+          continue;
+        }
+        String[] parts = line.split("\t");
+        files.merge(parts[0], parts[3], (kept, other) -> kept.contains("DIA") ? kept : other);
+      }
+    }
+    return files;
+  }
+
+  /**
+   * Map the UI display name ("Centroided" / "QIT") to the value Skyline's command line accepts
+   * (FullScanMassAnalyzerType enum names: centroided, qit).
+   */
+  private static String toAnalyzerArg(String displayName) {
+    if ("QIT".equalsIgnoreCase(displayName)) {
+      return "qit";
+    }
+    return "centroided";
+  }
+
+  private static Thread redirectOutputToConsole(InputStream inputStream) {
+    final Thread t = new Thread(() -> {
       try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
         String line;
         while ((line = reader.readLine()) != null) {
@@ -344,7 +427,9 @@ public class Skyline {
       } catch (IOException e) {
         System.err.println(ExceptionUtils.getStackTrace(e));
       }
-    }).start();
+    });
+    t.start();
+    return t;
   }
 
   public static String getSkylineRunnerPath() {
@@ -352,7 +437,7 @@ public class Skyline {
       return skylineRunnerPath;
     }
     try {
-      sub("Skyline/SkylineRunner.exe");
+      sub(SKYLINE_RUNNER);
     } catch (Exception e) {
       e.printStackTrace();
     }
@@ -364,7 +449,7 @@ public class Skyline {
       return skylineDailyRunnerPath;
     }
     try {
-      sub("Skyline/SkylineDailyRunner.exe");
+      sub(SKYLINE_DAILY_RUNNER);
     } catch (Exception e) {
       e.printStackTrace();
     }
@@ -376,7 +461,7 @@ public class Skyline {
       return skylineVersion;
     }
     try {
-      sub("Skyline/SkylineRunner.exe");
+      sub(SKYLINE_RUNNER);
     } catch (Exception e) {
       e.printStackTrace();
     }
@@ -388,7 +473,7 @@ public class Skyline {
       return skylineDailyVersion;
     }
     try {
-      sub("Skyline/SkylineDailyRunner.exe");
+      sub(SKYLINE_DAILY_RUNNER);
     } catch (Exception e) {
       e.printStackTrace();
     }
@@ -438,14 +523,14 @@ public class Skyline {
   }
 
   private static void sub(String s) throws Exception {
-    List<Path> classpathJars = FragpipeLocations.checkToolsMissing(Seq.of(s));
+    List<Path> classpathJars = FragpipeLocations.checkMissing(Seq.of(s));
     if (classpathJars != null && !classpathJars.isEmpty()) {
       Version version = validate(classpathJars.get(0).toAbsolutePath().normalize().toString());
       if (version != null) {
-        if (s.contentEquals("Skyline/SkylineRunner.exe")) {
+        if (s.contentEquals(SKYLINE_RUNNER)) {
           skylineVersion = new DefaultArtifactVersion(version.strippedVersion);
           skylineRunnerPath = classpathJars.get(0).toAbsolutePath().normalize().toString();
-        } else if (s.contentEquals("Skyline/SkylineDailyRunner.exe")) {
+        } else if (s.contentEquals(SKYLINE_DAILY_RUNNER)) {
           skylineDailyVersion = new DefaultArtifactVersion(version.strippedVersion);
           skylineDailyRunnerPath = classpathJars.get(0).toAbsolutePath().normalize().toString();
         } else {
@@ -455,10 +540,11 @@ public class Skyline {
     }
   }
 
+  /** The version of the Skyline runner at {@code s}, a path the user typed (relative ones are in tools/). */
   public static String sub2(String s) throws Exception {
-    List<Path> classpathJars = FragpipeLocations.checkToolsMissing(Seq.of(s));
-    if (classpathJars != null && !classpathJars.isEmpty()) {
-      Version version = validate(classpathJars.get(0).toAbsolutePath().normalize().toString());
+    Path runner = FragpipeLocations.checkMissing(FragpipeLocations.get().getDirTools().resolve(s));
+    if (runner != null) {
+      Version version = validate(runner.toAbsolutePath().normalize().toString());
       if (version != null) {
         return version.strippedVersion;
       }

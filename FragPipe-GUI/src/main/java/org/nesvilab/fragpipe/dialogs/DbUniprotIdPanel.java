@@ -20,9 +20,6 @@ package org.nesvilab.fragpipe.dialogs;
 import org.nesvilab.fragpipe.Fragpipe;
 import org.nesvilab.fragpipe.tabs.TabDatabase;
 import org.nesvilab.utils.StringUtils;
-import java.awt.BorderLayout;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -31,10 +28,12 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.swing.*;
-import javax.swing.border.TitledBorder;
 import org.nesvilab.fragpipe.params.ThisAppProps;
+import org.nesvilab.utils.swing.FieldWidth;
 import org.nesvilab.utils.swing.FormEntry;
-import org.nesvilab.utils.swing.MigUtils;
+import org.nesvilab.utils.swing.FormGroup;
+import org.nesvilab.utils.swing.FormLayouts;
+import org.nesvilab.utils.swing.GroupHeader;
 import org.nesvilab.utils.swing.UiText;
 
 public class DbUniprotIdPanel extends JPanel {
@@ -57,29 +56,22 @@ public class DbUniprotIdPanel extends JPanel {
     initMore();
   }
 
+  /**
+   * The message of "Download options", one surface for a small option pane: the organisms' radio buttons, the last,
+   * "Other", with the proteome IDs' field beside it; under "Options", the check boxes; under "Spike-in sequences (do
+   * not include decoys)", the FASTA file's row. "Other" and "FASTA file path" share the label column, so the two fields
+   * line up.
+   */
   private void initMore() {
-    JPanel container = new JPanel();
-//    container.setLayout(new BoxLayout(container, BoxLayout.Y_AXIS));
-    container.setLayout(new GridBagLayout());
-
     // add external spike-in sequences from an existing FASTA file
-    textSpikeInFASTA = new UiText();
+    textSpikeInFASTA = FieldWidth.set(new UiText(), FieldWidth.FILL);
 
     FormEntry feDbPath = Fragpipe.fe(textSpikeInFASTA, "spike-in-db-path").label("FASTA file path").create();
     JButton btnBrowse = feDbPath.browseButton("Browse", "optional",
             () -> TabDatabase.createFilechooserFasta(textSpikeInFASTA),
             paths -> textSpikeInFASTA.setText(paths.get(0).toString()));
 
-    final MigUtils mu = MigUtils.get();
-    JPanel panelAddSpikeIn = mu.newPanel("Spike-in sequences (do not include decoys)", true);
-    mu.add(panelAddSpikeIn, feDbPath.label()).split();
-    mu.add(panelAddSpikeIn, feDbPath.comp).growX();
-    mu.add(panelAddSpikeIn, btnBrowse);
-
     // option checkboxes
-    JPanel panelCheckboxes = new JPanel();
-    panelCheckboxes.setLayout(new BoxLayout(panelCheckboxes, BoxLayout.Y_AXIS));
-    panelCheckboxes.setBorder(new TitledBorder("Options"));
     checkIsReviewed = new JCheckBox("Reviewed sequences only", true);
     checkAddDecoys = new JCheckBox("Add decoys", true);
     checkAddContaminants = new JCheckBox("Add common contaminants", true);
@@ -87,18 +79,8 @@ public class DbUniprotIdPanel extends JPanel {
     checkAddIrt = new JCheckBox("Add iRT sequences", false);
     checkAddDecoys.setToolTipText("<html>Decoy sequences will be generated based on the downloaded database.<br/>\n" +
             "Decoys are required for FDR estimation.");
-    panelCheckboxes.add(checkIsReviewed);
-    panelCheckboxes.add(checkAddDecoys);
-    panelCheckboxes.add(checkAddContaminants);
-    panelCheckboxes.add(checkAddIsoforms);
-    panelCheckboxes.add(checkAddIrt);
-
 
     // organism selection radio buttons
-    JPanel panelRadios = new JPanel();
-    panelRadios.setLayout(new BoxLayout(panelRadios, BoxLayout.Y_AXIS));
-    panelRadios.setBorder(new TitledBorder("Select organism / Input proteome ID"));
-
     radios = new ArrayList<>();
     btnGroupUniprotIds = new ButtonGroup();
     String ids = null;
@@ -111,39 +93,33 @@ public class DbUniprotIdPanel extends JPanel {
       radios.add(new JRadioButton("Human - Uniprot ID: UP000005640"));
       radios.add(new JRadioButton("Mouse - Uniprot ID: UP000000589"));
     }
-    radioOther = new JRadioButton("Other:");
+    radioOther = new JRadioButton("Other");
     radios.add(radioOther);
     if (radios.isEmpty())
       throw new IllegalStateException("no radio buttons");
     radios.get(0).setSelected(true);
     radios.forEach(r -> btnGroupUniprotIds.add(r));
 
+    textOther = FieldWidth.set(new JTextField(), FieldWidth.FILL); // a list of proteome IDs
+    textOther.setToolTipText("<html>Uniprot ID, similar to: UP000005640<br/>See https://www.uniprot.org/proteomes");
+
+    final FormGroup g = new FormGroup("Select organism / Input proteome ID", 1);
     for (JRadioButton radio : radios) {
-      panelRadios.add(radio);
+      if (radio != radioOther) {
+        g.span(radio, false);
+      }
     }
-    textOther = new JTextField();
-    textOther.setToolTipText("<html>Uniprot ID, similar to: UP000005640<br/>See http://www.uniprot.org/proteomes");
-    panelRadios.add(textOther);
+    g.row(FormGroup.label(radioOther), textOther);
+    g.para().span(new GroupHeader("Options"));
+    for (JCheckBox check : List.of(checkIsReviewed, checkAddDecoys, checkAddContaminants, checkAddIsoforms,
+        checkAddIrt)) {
+      g.span(check, false);
+    }
+    g.para().span(new GroupHeader("Spike-in sequences (do not include decoys)"));
+    g.row(feDbPath, btnBrowse);
 
-    // pack the main panel
-    GridBagConstraints cc = new GridBagConstraints();
-    cc.gridx = 0;
-    cc.gridy = 0;
-    cc.fill = GridBagConstraints.HORIZONTAL;
-    container.add(panelRadios, cc);
-    cc.gridx = 0;
-    cc.gridy = 1;
-    cc.fill = GridBagConstraints.HORIZONTAL;
-    container.add(panelCheckboxes, cc);
-    GridBagConstraints cr = new GridBagConstraints();
-    cr.gridx = 0;
-    cr.gridy = 2;
-    cr.fill = GridBagConstraints.BOTH;
-    container.add(panelAddSpikeIn, cr);
-
-    JScrollPane scroll = new JScrollPane(container);
-    this.setLayout(new BorderLayout());
-    this.add(scroll, BorderLayout.CENTER);
+    setOpaque(false);
+    FormLayouts.fill(this, g);
   }
 
   /**

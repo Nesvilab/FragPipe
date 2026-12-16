@@ -22,8 +22,18 @@ package org.nesvilab.fragpipe.messages;
  */
 public class MessageRun {
   public final boolean isDryRun;
+  /**
+   * Whether the run resumes the run before it in its output folder: it skips the steps that run
+   * finished ({@link org.nesvilab.fragpipe.process.RunProgress}).
+   */
+  public final boolean resume;
 
   public MessageRun(boolean isDryRun) {
+    this(isDryRun, false);
+  }
+
+  public MessageRun(boolean isDryRun, boolean resume) {
     this.isDryRun = isDryRun;
+    this.resume = resume;
   }
 }

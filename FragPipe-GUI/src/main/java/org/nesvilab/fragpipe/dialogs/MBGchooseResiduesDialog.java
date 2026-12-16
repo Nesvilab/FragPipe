@@ -1,3 +1,20 @@
+/*
+ * This file is part of FragPipe.
+ *
+ * FragPipe is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * FragPipe is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with FragPipe. If not, see <https://www.gnu.org/licenses/>.
+ */
+
 package org.nesvilab.fragpipe.dialogs;
 
 import org.nesvilab.fragpipe.Fragpipe;
@@ -8,9 +25,6 @@ import org.nesvilab.fragpipe.tabs.TabMsfragger;
 import org.nesvilab.fragpipe.tools.glyco.GlycoMassLoader;
 import org.nesvilab.utils.swing.*;
 import org.nesvilab.utils.swing.renderers.TableCellDoubleRenderer;
-import net.miginfocom.layout.CC;
-import net.miginfocom.layout.LC;
-import net.miginfocom.swing.MigLayout;
 import umich.ms.glyco.GlycanMod;
 import umich.ms.glyco.GlycanResidue;
 
@@ -20,14 +34,23 @@ import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
+/**
+ * "Pick residues" of the MBG card on the Glyco tab ({@code MBGPanel}): the glycan residues and modifications, each with
+ * a check box, of which MBG matches those checked.
+ */
 public class MBGchooseResiduesDialog extends javax.swing.JDialog  {
+    /** The window's title. */
+    static final String TITLE = "Choose MBG residues";
+    /**
+     * The most rows the table shows before it scrolls, where the screen has the room; on a smaller screen it gives up
+     * rows so that the window fits the work area ({@link WorkArea#capScroll}).
+     */
+    static final int VISIBLE_ROWS = 14;
     private final Frame parent;
     private int dialogResult = JOptionPane.CLOSED_OPTION;
 
-    private MigUtils mu;
     public GlycoModsTable tableGlycoMods;
     private final GlycoMassLoader glycoLoader;
     private static final String[] TABLE_MODS_COL_NAMES = {"Enabled", "Name", "Mass"};
@@ -54,24 +77,27 @@ public class MBGchooseResiduesDialog extends javax.swing.JDialog  {
 
     private void postInit() {
         this.setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        this.setLocationRelativeTo(parent);
+        // packed first, so that it opens centred on its owner
         pack();
+        this.setLocationRelativeTo(parent);
     }
 
+    /**
+     * One surface in the page insets (GUI-LAYOUT.md, section 1, Dialogs): the table, up to {@value #VISIBLE_ROWS} rows
+     * before it scrolls, which takes the room the window gains, then OK and Cancel at the right, in the platform's
+     * order.
+     */
     private void init() {
-        JPanel p = new JPanel();
-        JScrollPane scroll = new JScrollPane(p, ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED, ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-        this.setContentPane(scroll);
-        mu = MigUtils.get();
-
-        JPanel glycoModsPanel = createPanelChooseResidues();
+        JScrollPane scroll = createScrollChooseResidues();
 
         JButton buttonOK = new JButton("OK");
         JButton buttonCancel = new JButton("Cancel");
+        JPanel p = Dialogs.resizable(Dialogs.content(scroll, Dialogs.okCancel(buttonOK, buttonCancel)));
+        this.setContentPane(p);
 
         setModal(true);
         setModalityType(Dialog.ModalityType.APPLICATION_MODAL);
-        setTitle("Choose MBG residues:");
+        setTitle(TITLE);
         setIconImages(ToolingUtils.loadIcon());
         getRootPane().setDefaultButton(buttonOK);
 
@@ -87,14 +113,6 @@ public class MBGchooseResiduesDialog extends javax.swing.JDialog  {
         // call onCancel() on ESCAPE
         p.registerKeyboardAction(e -> onCancel(), KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
                 JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
-
-        MigLayout layout = new MigLayout(new LC().fillX());//.debug());
-        p.setLayout(layout);
-
-        p.add(new JScrollPane(glycoModsPanel), new CC().grow().spanX().wrap());
-
-        p.add(buttonOK, new CC().tag("ok").split());
-        p.add(buttonCancel, new CC().tag("cancel").wrap());
     }
 
     private void onOK() {
@@ -111,17 +129,15 @@ public class MBGchooseResiduesDialog extends javax.swing.JDialog  {
         return dialogResult;
     }
 
-    private JPanel createPanelChooseResidues() {
-        JPanel p = mu.newPanel("Choose Glycan residues/mods for MBG matching", true);
-
+    /** The table in its scroll pane, capped to the work area: each column as wide as its widest cell. */
+    private JScrollPane createScrollChooseResidues() {
         tableGlycoMods = createTableMBGresidues();
-        SwingUtilities.invokeLater(() -> {
-            TabMsfragger.setJTableColSize(tableGlycoMods, 0, 20, 150, 50);
-        });
-        JScrollPane varModsScroll = new JScrollPane(tableGlycoMods, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-        p.add(varModsScroll, new CC().minHeight("200px").maxHeight("250px").spanX().wrap());
-
-        return p;
+        // the Enabled column's least and most width, then every column as wide as its widest cell: set at once, not on a
+        // later event, which would take the width of the other columns from them
+        TabMsfragger.setJTableColSize(tableGlycoMods, 0, 20, 150, 50);
+        Dialogs.visibleRows(tableGlycoMods, Math.min(tableGlycoMods.getRowCount(), VISIBLE_ROWS));
+        return WorkArea.capScroll(new JScrollPane(tableGlycoMods, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED));
     }
 
     private GlycoModsTable createTableMBGresidues() {
@@ -169,8 +185,11 @@ public class MBGchooseResiduesDialog extends javax.swing.JDialog  {
         // initialize previously entered residue(s) if present
         ArrayList<String> initialResList = new ArrayList<>();
         if (!initialResidues.isEmpty()) {
-            String[] residues = initialResidues.split("[\\s,;/]+");
-            initialResList.addAll(Arrays.asList(residues));
+            // the field holds "Name(1)", as getMBGresidues writes it and the built-in workflows store it; bare names
+            // match too
+            for (String residue : initialResidues.split("[\\s,;/]+")) {
+                initialResList.add(residue.endsWith("(1)") ? residue.substring(0, residue.length() - 3) : residue);
+            }
         }
 
         for (GlycanResidue residue: glycoLoader.glycanResidueDefinitions) {

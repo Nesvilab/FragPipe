@@ -20,6 +20,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.io.IOException;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Consumer;
 import javax.swing.JTextPane;
 import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
@@ -56,7 +57,20 @@ public class TextConsole extends JTextPane implements Appendable {
 
     private final Object lock = new Object();
     private ReentrantLock reentrantLock = new ReentrantLock(true);
-    
+
+    private volatile Consumer<String> tap;   // optional: receives each transformed string appended
+
+    /**
+     * Console lines longer than this many characters are broken into pieces of at most this length
+     * before being inserted into the document (see {@link #wrapLongLines(String, int)}). Swing lays
+     * out a single very long line in O(len^2), so one unbroken multi-hundred-KB line - as produced
+     * by echoing the fragpipe.config of a large glycan database, where values such as
+     * {@code msfragger.mass_offsets_detailed} / {@code glycoshepherd.glycodatabase} land on one line
+     * hundreds of KB long - can freeze the UI (or a headless/batch run) for many minutes. Normal
+     * console lines are far shorter than this, so they pass through untouched.
+     */
+    public static final int MAX_LINE_LENGTH = 10_000;
+
     protected String remaining = "";
     private boolean forceWordWrapInsteadOfScroll;
     
@@ -157,6 +171,11 @@ public class TextConsole extends JTextPane implements Appendable {
         return this;
     }
     
+    /** Set (or clear, with null) a sink that receives every string appended to the document. */
+    public void setTap(Consumer<String> tap) {
+        this.tap = tap;
+    }
+
     public void append(Color c, String s) {
         synchronized (lock) {
             if (c == null) {
@@ -175,9 +194,73 @@ public class TextConsole extends JTextPane implements Appendable {
              “But while the document is in memory, the "\n" character is used to define a newline, regardless of how the newline is defined when the document is on disk.”
              JTextPane doesn't print "\r", so replace it with "\n"
              */
-            replaceSelection(s.replace("\r\n", "\n")
-                .replace("\r", "\u200B\n")); // there is no selection, so inserts at caret
+            String transformed = s.replace("\r\n", "\n")
+                .replace("\r", "\u200B\n");
+            // Guard against the JTextPane single-long-line layout pathology (O(len^2)): break only
+            // lines longer than MAX_LINE_LENGTH; all shorter lines (essentially all output) are
+            // returned unchanged. The tap (streaming log) gets the same wrapped text, so the on-disk
+            // log and console.getText() stay consistent.
+            transformed = wrapLongLines(transformed, MAX_LINE_LENGTH);
+            replaceSelection(transformed); // there is no selection, so inserts at caret
+            Consumer<String> t = tap;
+            if (t != null) {
+                t.accept(transformed);
+            }
         }
+    }
+
+    /**
+     * Break any line in {@code s} that is longer than {@code maxLen} characters into consecutive
+     * pieces of at most {@code maxLen} characters by inserting {@code '\n'} characters. Lines already
+     * at or below {@code maxLen} - essentially all normal console output - are left exactly as they
+     * are; only over-long lines are altered, so this is a no-op for the common case.
+     *
+     * <p>O(n) with no regex/backtracking. When nothing needs wrapping (the overwhelmingly common
+     * case) the original string is returned as-is with no allocation: a single length check handles
+     * short chunks, and one linear scan handles large-but-already-short-lined chunks. Existing
+     * {@code '\n'} delimiters and every other character (including the U+200B carriage-return
+     * progress marker) are preserved; only extra {@code '\n'}s are inserted.
+     */
+    public static String wrapLongLines(String s, int maxLen) {
+        if (s == null) {
+            return s;
+        }
+        final int n = s.length();
+        if (n <= maxLen) {
+            return s;   // whole chunk fits within one line's budget; no contained line can exceed it
+        }
+        // First pass: is there actually a line longer than maxLen? If not, return unchanged (no copy).
+        boolean needsWrap = false;
+        int lineLen = 0;
+        for (int i = 0; i < n; i++) {
+            if (s.charAt(i) == '\n') {
+                lineLen = 0;
+            } else if (++lineLen > maxLen) {
+                needsWrap = true;
+                break;
+            }
+        }
+        if (!needsWrap) {
+            return s;
+        }
+        // Second pass: rebuild, inserting a '\n' whenever the current line reaches maxLen chars.
+        final StringBuilder sb = new StringBuilder(n + n / maxLen + 16);
+        lineLen = 0;
+        for (int i = 0; i < n; i++) {
+            final char c = s.charAt(i);
+            if (c == '\n') {
+                sb.append(c);
+                lineLen = 0;
+            } else {
+                if (lineLen == maxLen) {
+                    sb.append('\n');
+                    lineLen = 0;
+                }
+                sb.append(c);
+                lineLen++;
+            }
+        }
+        return sb.toString();
     }
     
     public void appendANSI(String s) { // convert ANSI color codes first

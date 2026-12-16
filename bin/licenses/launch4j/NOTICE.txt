@@ -1,0 +1,10 @@
+fragpipe.exe is the Windows launcher of launch4j 3.50 (head_src/head.c and head_src/guihead/guihead.c), linked with
+mingwrt 4.0.3, w32api and libgcc of GCC 4.8.1.
+
+- launch4j: X11-swapped (license-texts/X11-swapped.txt).
+  Copyright (c) 2004, 2019 Grzegorz Kowal, Ian Roberts (jdk preference patch), Sylvain Mina (single instance patch)
+  Copyright (c) 2004, 2015 Grzegorz Kowal, Sylvain Mina (single instance patch)
+- mingwrt 4.0.3: mingwrt.LICENSE.txt.
+- gdtoa and pformat in mingwrt: gdtoa.LICENSE.txt.
+- w32api: its license puts no condition on programs compiled with it.
+- libgcc of GCC 4.8.1: GPL-3.0-or-later WITH GCC-exception-3.1 (license-texts/).

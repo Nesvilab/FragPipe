@@ -224,9 +224,9 @@ public class DiannToMsstats {
           int[] startEnd = getPeptideStartEnd(row[strippedSequenceColumn].trim(), peptideStartEntryMap);
 
           if (startEnd == null) {
-            bufferedReader.close();
-            bufferedWriter.close();
-            throw new RuntimeException("Could not find the peptide in the PSM file: " + row[strippedSequenceColumn].trim());
+            // Only this precursor is skipped: the report is read on, and the output written on.
+            System.out.println("Could not find the peptide in the PSM file: " + row[strippedSequenceColumn].trim() + ". Skip this peptide.");
+            continue;
           }
 
           for (int i = 0; i < fragmentInfoSplit.length; ++i) {

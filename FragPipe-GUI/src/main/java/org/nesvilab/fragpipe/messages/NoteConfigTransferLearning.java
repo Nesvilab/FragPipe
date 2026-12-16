@@ -17,19 +17,26 @@
 
 package org.nesvilab.fragpipe.messages;
 
+/**
+ * Sticky state of the Predicted Library step, posted by
+ * {@link org.nesvilab.fragpipe.tools.transferlearning.PredSpecLibPanel} whenever its run checkbox
+ * or peptide source changes. The DIA-NN panel follows it to pre-select MBR and "Redo protein
+ * inference", since the predicted library is what DIA-NN is fed whenever that step is on, and to
+ * withdraw "Generate MSstats input", offered only for DIA-NN before 2.0, while it is on. The
+ * FragDIA panel does not follow it: its two-pass library refinement stays as the workflow or the
+ * user set it, and FragDIA always runs protein inference.
+ */
 public class NoteConfigTransferLearning {
 
-  public final boolean isRun;
   public final boolean isRunPrediction;
   public final int peptidesToPredict;
 
-  public NoteConfigTransferLearning(boolean isRun, boolean isRunPrediction, int peptidesToPredict) {
-    this.isRun = isRun;
+  public NoteConfigTransferLearning(boolean isRunPrediction, int peptidesToPredict) {
     this.isRunPrediction = isRunPrediction;
     this.peptidesToPredict = peptidesToPredict;
   }
 
   public boolean isRunPrediction() {
-    return isRun && isRunPrediction;
+    return isRunPrediction;
   }
 }

@@ -18,10 +18,12 @@
 package org.nesvilab.fragpipe.dialogs;
 
 import java.util.Locale;
-import org.nesvilab.utils.swing.MigUtils;
+import org.nesvilab.utils.swing.Dialogs;
+import org.nesvilab.utils.swing.FormGroup;
+import org.nesvilab.utils.swing.UiCheck;
 import org.nesvilab.utils.swing.UiCombo;
 import org.nesvilab.utils.swing.UiUtils;
-import java.awt.BorderLayout;
+import org.nesvilab.utils.swing.WorkArea;
 import java.awt.Dimension;
 import java.awt.Frame;
 import java.awt.event.KeyEvent;
@@ -32,6 +34,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -39,10 +42,6 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.KeyStroke;
-import javax.swing.ScrollPaneConstants;
-import net.miginfocom.layout.CC;
-import net.miginfocom.layout.LC;
-import net.miginfocom.swing.MigLayout;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.nesvilab.fragpipe.cmd.ToolingUtils;
@@ -53,11 +52,22 @@ import org.nesvilab.fragpipe.tools.tmtintegrator.QuantLabel;
 import org.nesvilab.fragpipe.tools.tmtintegrator.QuantLabelAnnotation;
 import org.nesvilab.fragpipe.tools.tmtintegrator.TmtAnnotationTable.ExpNameToAnnotationFile;
 
+/**
+ * The annotation of one TMT-Integrator experiment: a sample name for each labeling reagent. One surface in the page
+ * insets (GUI-LAYOUT.md, section 1, Dialogs): the row that loads annotation stubs, then the table, which shows
+ * {@value #VISIBLE_ROWS} rows and takes the room the window gains, then Save and Cancel at the right. It is resizable,
+ * no smaller than it packs to, and on a screen too small for the rows the table gives up rows so that the window fits
+ * ({@link WorkArea#capScroll}).
+ */
 public class QuantLabelAnnotationDialog extends javax.swing.JDialog {
   private static final Logger log = LoggerFactory.getLogger(QuantLabelAnnotationDialog.class);
+  /** The rows the table shows where the screen has the room: all the reagents of TMT-18. */
+  static final int VISIBLE_ROWS = 18;
   private final ExpNameToAnnotationFile expNameToFilePathRow;
   private String initLabelName;
   private List<QuantLabelAnnotation> initAnnotations;
+
+  private static final String[] HYPERPLEX_LABELS = {"light", "medium", "heavy"};
 
   private JPanel p;
   private JButton buttonOK;
@@ -65,6 +75,9 @@ public class QuantLabelAnnotationDialog extends javax.swing.JDialog {
   private JButton buttonLoad;
   private SimpleETable table;
   private UiCombo comboLabelName;
+  private UiCheck checkLight;
+  private UiCheck checkMedium;
+  private UiCheck checkHeavy;
   private SimpleTableModel<QuantLabelAnnotation> model;
   private Frame parent;
   private int dialogResult = JOptionPane.CLOSED_OPTION;
@@ -80,6 +93,13 @@ public class QuantLabelAnnotationDialog extends javax.swing.JDialog {
     postInit();
   }
 
+  /** The dialog's title for the experiment {@code expName}, which is empty for files with no Experiment. */
+  static String title(String expName) {
+    return expName == null || expName.isBlank()
+        ? "Annotate labeling experiment (no Experiment name)"
+        : "Annotate labeling experiment '" + expName + "'";
+  }
+
   public SimpleTableModel<QuantLabelAnnotation> getModel() {
     return model;
   }
@@ -91,27 +111,23 @@ public class QuantLabelAnnotationDialog extends javax.swing.JDialog {
 
   private void postInit() {
     this.setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-    this.setLocationRelativeTo(parent);
     pack();
+    // placed once packed, at its size: centred on its owner, rather than its top left corner at the owner's centre
+    this.setLocationRelativeTo(parent);
   }
 
   private void init() {
-    Dimension dim = new Dimension(800, 600);
-    this.setPreferredSize(dim);
-    this.setLayout(new BorderLayout());
-
-    p = new JPanel();
-    JScrollPane scroll = new JScrollPane(p,
-        ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED, ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-    this.setContentPane(scroll);
-
     buttonOK = new JButton("Save");
     buttonCancel = new JButton("Cancel");
     createTable();
     model.dataClear();
     model.dataAddAll(initAnnotations);
 
-    JLabel labelLoad = new JLabel("Load annotation stubs for:");
+    JLabel labelLoad = new JLabel("Load annotation stubs for");
+    checkLight = new UiCheck("Light", null, false);
+    checkMedium = new UiCheck("Medium", null, false);
+    checkHeavy = new UiCheck("Heavy", null, false);
+
     buttonLoad = new JButton("Load into table");
     buttonLoad.addActionListener(e -> {
       String labelName = (String) comboLabelName.getSelectedItem();
@@ -120,11 +136,25 @@ public class QuantLabelAnnotationDialog extends javax.swing.JDialog {
       if (!label.isPresent()) {
         throw new IllegalStateException("Label from dropdown menu not present: " + labelName);
       }
+
+      List<String> activeLabels = new ArrayList<>();
+      if (checkLight.isSelected()) activeLabels.add("light");
+      if (checkMedium.isSelected()) activeLabels.add("medium");
+      if (checkHeavy.isSelected()) activeLabels.add("heavy");
+
       model.dataClear();
-      for (String s : label.get().getReagentNames()) {
-        QuantLabelAnnotation annotation = new QuantLabelAnnotation(s,
-            String.format("%s_%s", expNameToFilePathRow.expName, s));
-        model.dataAdd(annotation);
+      if (activeLabels.isEmpty()) {
+        for (String s : label.get().getReagentNames()) {
+          model.dataAdd(new QuantLabelAnnotation(s,
+              String.format("%s_%s", expNameToFilePathRow.expName, s)));
+        }
+      } else {
+        for (String prefix : activeLabels) {
+          for (String s : label.get().getReagentNames()) {
+            model.dataAdd(new QuantLabelAnnotation(prefix + "_" + s,
+                String.format("%s_%s_%s", prefix, expNameToFilePathRow.expName, s)));
+          }
+        }
       }
     });
     comboLabelName = UiUtils.createUiCombo(QuantLabel.LABELS.stream().map(QuantLabel::getName)
@@ -133,25 +163,19 @@ public class QuantLabelAnnotationDialog extends javax.swing.JDialog {
         .filter(ql -> ql.getName().equalsIgnoreCase(initLabelName)).findFirst();
     label.ifPresent(quantLabel -> comboLabelName.setSelectedItem(quantLabel.getName()));
 
-    MigLayout layout = new MigLayout(new LC().fillX());//.debug());
-    p.setLayout(layout);
+    // the rows at the columns' widths; the table takes the room the window gains
+    table.setPreferredScrollableViewportSize(new Dimension(table.getPreferredSize().width,
+        VISIBLE_ROWS * table.getRowHeight()));
+    final FormGroup form = new FormGroup(1);
+    form.row(FormGroup.label(labelLoad), comboLabelName, checkLight, checkMedium, checkHeavy, buttonLoad);
+    form.unrel().spanToBottom(WorkArea.capScroll(new JScrollPane(table)));
 
-    p.add(labelLoad, MigUtils.get().ccL().split());
-    p.add(comboLabelName, MigUtils.get().ccL());
-    p.add(buttonLoad, MigUtils.get().ccL().wrap());
-
-    p.add(new JScrollPane(table), new CC().grow().spanX().wrap());
-
-    p.add(buttonOK, new CC().tag("ok").split());
-    p.add(buttonCancel, new CC().tag("cancel").wrap());
-
-
-
-
-    setContentPane(scroll);
+    // Save and Cancel in the order the platform's dialogs put them, as their tags "ok" and "cancel" did
+    p = Dialogs.resizable(Dialogs.content(form, Dialogs.okCancel(buttonOK, buttonCancel)));
+    setContentPane(p);
     setModal(true);
     setModalityType(ModalityType.APPLICATION_MODAL);
-    setTitle("Annotate labeling experiment: '" + expNameToFilePathRow.expName + "'");
+    setTitle(title(expNameToFilePathRow.expName));
     setIconImages(ToolingUtils.loadIcon());
     getRootPane().setDefaultButton(buttonOK);
 
@@ -222,6 +246,8 @@ public class QuantLabelAnnotationDialog extends javax.swing.JDialog {
     }
     table = new SimpleETable(model);
     table.setFullyEditable(true);
+    // no outline of its own inside the scroll pane's: a box in a box
+    table.setBorder(BorderFactory.createEmptyBorder());
   }
 
   public static void main(String[] args) {

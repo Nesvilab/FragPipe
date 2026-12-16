@@ -23,7 +23,11 @@ import org.nesvilab.fragpipe.messages.MessageSearchType;
 import org.nesvilab.fragpipe.tabs.TabMsfragger;
 import org.nesvilab.fragpipe.tools.PSMValidation;
 import org.nesvilab.utils.SwingUtils;
+import org.nesvilab.utils.swing.FieldWidth;
 import org.nesvilab.utils.swing.FormEntry;
+import org.nesvilab.utils.swing.FormGroup;
+import org.nesvilab.utils.swing.FormLayouts;
+import org.nesvilab.utils.swing.GroupHeader;
 import org.nesvilab.utils.swing.JPanelBase;
 import org.nesvilab.utils.swing.MigUtils;
 import org.nesvilab.utils.swing.UiCheck;
@@ -35,7 +39,6 @@ import java.awt.Component;
 import java.awt.ItemSelectable;
 import javax.swing.ButtonGroup;
 import javax.swing.JComponent;
-import javax.swing.JPanel;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 import org.slf4j.Logger;
@@ -49,9 +52,10 @@ public class PercolatorPanel extends JPanelBase {
     private UiSpinnerDouble spinMinProb;
     private UiText uiTextCmdOpts;
     private UiCheck uiCheckCombinePepxml;
-    private JPanel pTop;
-    private JPanel pContent;
+    private FormGroup pContent;
     public static final String PREFIX = "percolator.";
+    /** The starting value of Min probability. */
+    public static final double DEFAULT_MIN_PROB = 0.5;
 
     public PercolatorPanel(ButtonGroup buttonGroup) {
         buttonGroup.add(checkRun);
@@ -76,6 +80,16 @@ public class PercolatorPanel extends JPanelBase {
 
     public double getMinProb() {
         return Double.parseDouble(spinMinProb.asString());
+    }
+
+    /** Sets Min probability, the least probability of a PSM that FragPipe keeps from Percolator's results. */
+    public void setMinProb(double minProb) {
+        spinMinProb.setValue(minProb);
+    }
+
+    /** Calls {@code onChange} on every change of Min probability. */
+    public void addMinProbListener(Runnable onChange) {
+        spinMinProb.addChangeListener(e -> onChange.run());
     }
 
     public boolean isCombinePepxml() {
@@ -137,12 +151,13 @@ public class PercolatorPanel extends JPanelBase {
         checkKeepTsvFiles = new UiCheck("Keep intermediate files", null, false);
         checkKeepTsvFiles.setName("keep-tsv-files");
 
-        spinMinProb = UiUtils.spinnerDouble(0.50, 0, 1, 0.01).setCols(4).setFormat("#.##").create();
+        spinMinProb = UiUtils.spinnerDouble(DEFAULT_MIN_PROB, 0, 1, 0.01).setCols(4).setFormat("#.##").create();
         FormEntry feMinProb = mu.feb(spinMinProb).name("min-prob").label("Min probability").tooltip("Minimum probability threshold").create();
 
-        uiTextCmdOpts = UiUtils.uiTextBuilder().cols(20).text(defaultCmdOpts()).create();
+        uiTextCmdOpts = FieldWidth.set(UiUtils.uiTextBuilder().cols(20).text(defaultCmdOpts()).create(),
+                FieldWidth.FILL);
         FormEntry feCmdOpts = fe(uiTextCmdOpts, "cmd-opts")
-                .label("Cmd line opts:")
+                .label("Cmd line opts")
                 .tooltip("These options will be passed on to Percolator.\n"
                         + "This set will be merged with some additional options\n"
                         + "added as a requirement by other stages in the pipeline.\n"
@@ -153,21 +168,18 @@ public class PercolatorPanel extends JPanelBase {
         uiCheckCombinePepxml.setName("combine-pepxml");
 
 
-        mu.layout(this).fillX();
-        mu.borderEmpty(this);
+        // the radio button as the section's title, then its rows 6 px below, all in pContent, which it enables; the
+        // check box in a column of its own, in line with PeptideProphet's (PSMValidation aligns the two sections)
+        pContent = new FormGroup(2);
+        pContent.indent(feMinProb, FormGroup.NEXT, checkKeepTsvFiles);
+        pContent.indent(feCmdOpts);
 
-        pTop = mu.newPanel(null, mu.lcFillXNoInsetsTopBottom());
-        mu.add(pTop, checkRun).split();
-        mu.add(pTop, checkKeepTsvFiles);
-        mu.add(pTop, feMinProb.label(), mu.ccR()).gapLeft("80px");
-        mu.add(pTop, feMinProb.comp).pushX().wrap();
+        FormLayouts.fill(this, new GroupHeader(checkRun), pContent);
+    }
 
-        pContent = mu.newPanel(null, mu.lcFillXNoInsetsTopBottom());
-        mu.add(pContent, feCmdOpts.label()).alignX("right");
-        mu.add(pContent, feCmdOpts.comp).growX().pushX().wrap();
-
-        mu.add(this, pTop).growX().wrap();
-        mu.add(this, pContent).growX().wrap();
+    /** The section's rows, which "Run Percolator" enables. */
+    public FormGroup form() {
+        return pContent;
     }
 
     private void loadDefaults(SearchTypeProp type) {

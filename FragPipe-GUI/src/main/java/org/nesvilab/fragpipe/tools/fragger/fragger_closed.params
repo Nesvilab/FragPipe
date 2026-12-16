@@ -16,9 +16,8 @@ decoy_prefix = rev_
 deisotope = 1
 deneutralloss = 1
 isotope_error = 0/1/2
-mass_offsets = 0
 mass_offsets_detailed =
-use_detailed_offsets = 0
+extended_amino_acids =
 precursor_mass_mode = selected
 
 remove_precursor_peak = 1
@@ -26,7 +25,6 @@ remove_precursor_range = -1.5,1.5
 intensity_transform = 0
 activation_types =
 analyzer_types = all
-group_variable = 0
 require_precursor = 0
 reuse_dia_fragment_peaks = 0
 
@@ -40,12 +38,7 @@ delta_mass_exclude_ranges = (-1.5,3.5)
 fragment_ion_series=b,y
 ion_series_definitions=
 
-labile_search_mode = off
-restrict_deltamass_to = all
 diagnostic_intensity_filter = 0.0
-Y_type_masses =
-diagnostic_fragments =
-remainder_fragment_masses =
 labile_fragment_ion_series =
 
 search_enzyme_name_1 = stricttrypsin
@@ -93,10 +86,10 @@ report_alternative_proteins=1
 
 precursor_charge = 1 4
 override_charge = 0
+precursor_mz_range = 300.0 1800.0
 
 digest_min_length = 7
 digest_max_length = 50 
-digest_mass_range = 500.0 5000.0
 max_fragment_charge = 2
 
 track_zero_topN = 0
@@ -110,6 +103,7 @@ min_fragments_modelling = 2
 min_matched_fragments = 4
 min_sequence_matches = 2
 minimum_ratio = 0.01
+minimum_absolute_intensity = 0.0
 clear_mz_range = 0.0 0.0
 
 add_Cterm_peptide = 0.0

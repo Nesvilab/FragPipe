@@ -19,6 +19,7 @@ package org.nesvilab.utils.swing;
 
 import java.io.File;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collections;
@@ -140,6 +141,32 @@ public class FileChooserUtils {
     if (f != null && f.isFile()) {
       fc.setSelectedFile(f);
     }
+  }
+
+  /**
+   * The user's home folder, Java's {@code user.home}: where Browse of a blank model or spectral library box starts,
+   * to load one or to save one. Null when Java names none or it is no path here.
+   */
+  public static Path userHome() {
+    final String home = System.getProperty("user.home");
+    if (home == null || home.isBlank()) {
+      return null;
+    }
+    try {
+      return Paths.get(home);
+    } catch (InvalidPathException e) {
+      return null;
+    }
+  }
+
+  /**
+   * Opens {@code fc} at the file or folder {@code current} names when it exists, else in {@code fallbackDir} when
+   * it is a folder, else where Java opens it. Nothing is made. The custom model and spectral library boxes give
+   * {@link #userHome()} as {@code fallbackDir}.
+   */
+  public static void setPath(JFileChooser fc, String current, Path fallbackDir) {
+    final String fallback = fallbackDir != null && Files.isDirectory(fallbackDir) ? fallbackDir.toString() : null;
+    setPath(fc, Stream.of(current, fallback));
   }
 
   /**

@@ -19,11 +19,9 @@ package org.nesvilab.fragpipe.api;
 
 import java.awt.Color;
 import java.awt.Component;
-import java.awt.Dimension;
 import java.util.HashMap;
 import java.util.Map;
 import javax.swing.JComponent;
-import javax.swing.JScrollPane;
 import net.java.balloontip.BalloonTip;
 import net.java.balloontip.styles.BalloonTipStyle;
 import net.java.balloontip.styles.RoundedBalloonStyle;
@@ -36,6 +34,7 @@ import org.nesvilab.fragpipe.messages.MessageBalloon;
 import org.nesvilab.fragpipe.messages.MessageShowException;
 import org.nesvilab.fragpipe.messages.NoteConfigTips;
 import org.nesvilab.utils.SwingUtils;
+import org.nesvilab.utils.swing.Dialogs;
 import org.nesvilab.utils.swing.HtmlStyledJEditorPane;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,6 +42,8 @@ import org.slf4j.LoggerFactory;
 public class Notifications {
 
   private static final Logger log = LoggerFactory.getLogger(Notifications.class);
+  /** The most lines of an exception's message its error dialog shows before the message scrolls. */
+  static final int EXCEPTION_MESSAGE_LINES = 6;
   //  private static final BalloonTips INSTANCE;
   public static final Color BG_COLOR = Color.WHITE;
   public static final BalloonTipStyle STYLE = new RoundedBalloonStyle(5, 5, BG_COLOR, Color.BLACK);
@@ -153,10 +154,16 @@ public class Notifications {
       log.debug("Got ValidationException, showing as balloon for topic {}", topic);
       Bus.post(new MessageBalloon(topic, comp, SwingUtils.makeHtml(e.getMessage()), true));
     } else {
-      JScrollPane content = SwingUtils
-          .createClickableHtmlInScroll(true, e.getMessage(), new Dimension(400, 50));
-      SwingUtils.showErrorDialogWithStacktrace(e, comp, content, showStacktrace);
+      SwingUtils.showErrorDialogWithStacktrace(e, comp, createExceptionMessage(e), showStacktrace);
     }
+  }
+
+  /**
+   * The message of the error dialog for {@code e}: its message as clickable HTML, wrapped at a message's width, in a
+   * scroll pane {@value #EXCEPTION_MESSAGE_LINES} lines tall where it is longer.
+   */
+  static JComponent createExceptionMessage(Throwable e) {
+    return Dialogs.htmlMessage(SwingUtils.createClickableHtml(true, e.getMessage()), EXCEPTION_MESSAGE_LINES);
   }
 
   @Subscribe(threadMode = ThreadMode.MAIN_ORDERED)

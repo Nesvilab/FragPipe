@@ -25,16 +25,19 @@ import org.nesvilab.fragpipe.api.UpdatePackage;
 import org.nesvilab.fragpipe.messages.MessageDlProgress;
 import org.nesvilab.fragpipe.messages.MessageUpdatePackagesDownload;
 import org.nesvilab.fragpipe.messages.MessageUpdateWorkflows;
-import org.nesvilab.utils.Holder;
+import org.nesvilab.fragpipe.tools.FileDownload;
+import org.nesvilab.fragpipe.tools.UpdateServer;
 import org.nesvilab.utils.PathUtils;
 import org.nesvilab.utils.StringUtils;
-import org.nesvilab.utils.SwingUtils;
 import org.nesvilab.utils.VersionComparator;
 import org.nesvilab.utils.ZipUtils;
-import org.nesvilab.utils.swing.MigUtils;
+import org.nesvilab.utils.swing.Dialogs;
+import org.nesvilab.utils.swing.FormGroup;
 import org.nesvilab.utils.swing.UiCheck;
 import org.nesvilab.utils.swing.UiUtils;
+import org.nesvilab.utils.swing.WorkArea;
 import java.awt.Component;
+import java.awt.Insets;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -44,26 +47,21 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.Properties;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.Response;
-import okhttp3.ResponseBody;
-import okio.Buffer;
-import okio.BufferedSink;
-import okio.ForwardingSource;
+import javax.swing.JScrollPane;
+import javax.swing.UIManager;
+import javax.swing.border.EmptyBorder;
+import net.miginfocom.layout.AC;
+import net.miginfocom.layout.CC;
+import net.miginfocom.layout.LC;
+import net.miginfocom.swing.MigLayout;
 import okio.Okio;
-import okio.Source;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
-import org.jetbrains.annotations.NotNull;
 import org.jooq.lambda.Seq;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -124,73 +122,37 @@ public class FragpipeUpdater {
     return dlLocation;
   }
 
+  /**
+   * @return true when the whole file was written; false when the user cancelled. Without remote
+   * services nothing is sent and it throws, naming the edition ({@link UpdateServer#require}). Once
+   * {@code dlLocation} is open, a cancelled or failed download deletes it. One that ends before that
+   * (nothing sent, an unsuccessful status, a file that cannot be opened) deletes nothing, and a file
+   * already at {@code dlLocation} stays as it was.
+   */
   public static boolean download(String link, Path dlLocation) throws IOException {
-    boolean isDlSuccess = false;
-    final String fn = Seq.of(link.split("/")).findLast().orElseThrow(
-        () -> new IllegalStateException("Could not get the last part of download URL"));
-    final OkHttpClient client = new OkHttpClient();
-    final Holder<DownloadProgress> dlProgress = new Holder<>();
-    final AtomicBoolean downloadProcessEnded = new AtomicBoolean(false);
+    return download(Network.get(link), link, dlLocation);
+  }
 
-    try (Response response = client.newCall(new Request.Builder().url(link).build()).execute()) {
+  /**
+   * {@link #download(String, Path)} given what {@link Network} answered, so the handling of an empty
+   * answer is testable in either edition.
+   */
+  static boolean download(Optional<Network.Reply> answer, String link, Path dlLocation) throws IOException {
+    try (Network.Reply response = UpdateServer.require(answer)) {
+      final String fn = Seq.of(link.split("/")).findLast().orElseThrow(
+          () -> new IllegalStateException("Could not get the last part of download URL"));
       if (!response.isSuccessful()) {
         throw new IllegalStateException("Request unsuccessful: " + link);
       }
-      try (ResponseBody body = response.body()) {
-        if (body == null) {
-          throw new IllegalStateException("Null response body during download");
-        }
-        final long totalDlSize = body.contentLength();
-        log.debug("Got response, code: {}", response.code());
-        SwingUtilities.invokeLater(() -> {
-          synchronized (downloadProcessEnded) {
-            if (downloadProcessEnded.get()) {
-              return;
-            }
-            dlProgress.obj = new DownloadProgress(link, fn);
-            Bus.registerQuietly(dlProgress.obj);
-          }
-        });
-        try (BufferedSink sink = Okio.buffer(Okio.sink(dlLocation))) {
-          final AtomicLong received = new AtomicLong(0);
-          Source fwd = new ForwardingSource(body.source()) {
-            @Override
-            public long read(@NotNull Buffer sink, long byteCount) throws IOException {
-              long read = super.read(sink, byteCount);
-              long totalRead = received.addAndGet(read);
-              Bus.post(new MessageDlProgress(totalRead, totalDlSize, fn));
-              //log.debug("read {}", FileUtils.fileSize(totalRead));
-              return read;
-            }
-          };
-          log.debug("Start writing to file: {}", dlLocation);
-
-          long read = 0;
-          while (read >= 0) {
-            read = fwd.read(sink.getBuffer(), 8192);
-            if (dlProgress.obj != null && dlProgress.obj.isCancel) {
-              log.debug("Download cancelled");
-            }
-          }
-          isDlSuccess = true;
-        } finally {
-          synchronized (downloadProcessEnded) {
-            downloadProcessEnded.set(true);
-            log.debug("Download process finished");
-          }
-        }
-      }
-    } finally {
-      synchronized (downloadProcessEnded) {
-        downloadProcessEnded.set(true);
-        if (dlProgress.obj != null) {
-          Bus.unregister(dlProgress.obj);
-          dlProgress.obj.close();
-        }
-      }
+      final long totalDlSize = response.contentLength();
+      log.debug("Got response, code: {}", response.code());
+      log.debug("Start writing to file: {}", dlLocation);
+      final boolean isDlSuccess = FileDownload.save(response.body(), Okio.sink(dlLocation), dlLocation,
+          () -> new DownloadProgress(link, fn),
+          received -> Bus.post(new MessageDlProgress(received, totalDlSize, fn)));
+      log.debug(isDlSuccess ? "Download process finished" : "Download cancelled");
+      return isDlSuccess;
     }
-    downloadProcessEnded.set(true);
-    return isDlSuccess;
   }
 
   public static List<UpdatePackage> checkNewUpdatePackages(Properties props) {
@@ -262,24 +224,52 @@ public class FragpipeUpdater {
       return;
     }
 
-    String text = PROGRAM_TITLE +" update packages available, do you want to download and install?\n" +
-        "A restart of " + PROGRAM_TITLE + " might be required for all changes to take effect.\n\nUpdates:\n - " +
-        Seq.seq(updates).map(UpdatePackage::getDescriptionOrName).toString("\n - ");
-    MigUtils mu = MigUtils.get();
-    JPanel p = mu.newPanel(mu.lcFillXNoInsetsTopBottom());
-    final UiCheck check = UiUtils.createUiCheck("Don't show these updates again", false);
+    final UpdatesForm form = createUpdatesForm(updates);
 
-    mu.add(p, new JLabel(SwingUtils.makeHtml(text))).wrap();
-    mu.add(p, check).wrap();
-
-    int confirmation = SwingUtils.showConfirmDialog(parent, p, "Updates available");
-    if (check.isSelected()) {
+    int confirmation = JOptionPane.showConfirmDialog(parent, Dialogs.asMessage(form.panel(), true),
+        "Updates available", JOptionPane.OK_CANCEL_OPTION);
+    if (form.dontShowAgain().isSelected()) {
       addIgnoredUpdates(updates);
     }
 
     if (JOptionPane.OK_OPTION == confirmation) {
       Bus.post(new MessageUpdatePackagesDownload(updates));
     }
+  }
+
+  /** The panel "Updates available" shows, and its check box that ignores these updates from then on. */
+  record UpdatesForm(JPanel panel, UiCheck dontShowAgain) {
+  }
+
+  /**
+   * The form of "Updates available", for a resizable option pane: the question, wrapped at a message's width; under
+   * "Updates", a "-" and a line for each of {@code updates} (its description, or its name; a longer one wraps in line
+   * after the "-"), in their own scroll pane, capped to the screen's work area, which takes the room the window gains;
+   * then the check box.
+   */
+  static UpdatesForm createUpdatesForm(List<UpdatePackage> updates) {
+    final UiCheck check = UiUtils.createUiCheck("Don't show these updates again", false);
+    // a "-" and the update's lines after it, both from the top of the row
+    final JPanel list = new JPanel(new MigLayout(new LC().insets("0").wrapAfter(2).gridGap("rel", "rel")));
+    for (UpdatePackage update : updates) {
+      list.add(new JLabel("-"), new CC().alignY("top"));
+      list.add(Dialogs.message(update.getDescriptionOrName().replace("\n", "<br>")), new CC().alignY("top"));
+    }
+    final Insets margin = UIManager.getInsets("TextArea.margin"); // its text placed as a text area's in its scroll pane
+    list.setBorder(new EmptyBorder(margin != null ? margin : new Insets(2, 6, 2, 6)));
+    list.setOpaque(false);
+    final FormGroup g = new FormGroup(1);
+    g.span(Dialogs.message(PROGRAM_TITLE + " update packages available, do you want to download and install?<br>"
+        + "A restart of " + PROGRAM_TITLE + " might be required for all changes to take effect."), false);
+    g.unrel().span(new JLabel("Updates"), false);
+    g.spanToBottom(WorkArea.capScroll(new JScrollPane(list)));
+    // the check box under the list, which a FormGroup cannot add after the row that takes the height left
+    final JPanel p = new JPanel(new MigLayout(new LC().insets("0").fill().wrapAfter(1).hideMode(3), new AC().grow(),
+        new AC().grow().gap("unrel")));
+    p.setOpaque(false);
+    p.add(g, new CC().grow().push());
+    p.add(check);
+    return new UpdatesForm(p, check);
   }
 
 

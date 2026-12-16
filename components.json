@@ -1,0 +1,380 @@
+{
+  "schema": 1,
+  "store": "https://github.com/Nesvilab/FragPipe-tools",
+  "components": [
+    {
+      "name": "ptmprophet-rs",
+      "category": "supporting",
+      "source": { "url": "https://github.com/Nesvilab/PTMProphet-rs", "commit": "90fcd5d49b432d7c1bb69d03a6cdcda402c072b0" },
+      "version": "0.2.3",
+      "license": "LGPL-3.0-or-later",
+      "assets": {
+        "windows": { "name": "ptmprophet-rs-0.2.3-windows.zip", "sha256": "d3aecb9b0c9513c41ed01cfa0f96152925c6ee34042e1ab0504098ffd3fcd681" },
+        "linux": { "name": "ptmprophet-rs-0.2.3-linux.zip", "sha256": "7cb30372dc8e021bc75694c7f363ba05b324716f26c485f192f7dcd25dcd6029" }
+      },
+      "exec": ["linux/ptmprophet-rs"]
+    },
+    {
+      "name": "philosopher",
+      "category": "supporting",
+      "source": { "url": "https://github.com/Nesvilab/philosopher", "commit": "13fee1165707ee47a10fe66327150089b86ee4f3" },
+      "version": "5.2.0-RC6",
+      "license": "GPL-3.0-only",
+      "assets": {
+        "windows": { "name": "philosopher-5.2.0-RC6-windows.zip", "sha256": "bd1b9bd2256749efd05013779e80af4095f89eb88553be893f3ab4d4d84916ec" },
+        "linux": { "name": "philosopher-5.2.0-RC6-linux.zip", "sha256": "71fbfa434ed32ceb1a0fca073305c05d07a460b285c3820d7bcb94a8801793d2" }
+      },
+      "exec": ["philosopher-v5.2.0-RC6"]
+    },
+    {
+      "name": "fragspeclib",
+      "category": "supporting",
+      "source": { "url": "https://github.com/Nesvilab/FragSpecLib", "commit": "9c20c61e21aff63e5b12b1008ff262ed1abe25a8", "public": false },
+      "version": "0.8.1",
+      "license": "LicenseRef-FragPipe-Supporting-Tools-Binary",
+      "assets": {
+        "windows": { "name": "fragspeclib-0.8.1-windows.zip", "sha256": "3feef05e2581fec7d489388ce19c5539eb0c31687fe3e0dfb13b5cdcc4ea50ce" },
+        "linux": { "name": "fragspeclib-0.8.1-linux.zip", "sha256": "5cb1f8dd8c4a889ba49207168ce9620eb986bfd774086e4e15416c8f6c973f0f" }
+      },
+      "exec": ["linux/fragspeclib"]
+    },
+    {
+      "name": "fragcast",
+      "category": "engines",
+      "source": { "url": "https://github.com/Nesvilab/FragCast_Rust", "commit": "da056d2543293a26d924847fc563f17907387db8", "public": false },
+      "version": "0.11.1",
+      "license": "LicenseRef-MSFragger-Suite-Academic",
+      "editions": {
+        "academic": { "assets": {
+          "any": { "name": "fragcast-0.11.1.zip", "sha256": "3884193f1649faa979be01a199f3e76ef213133b59f0400c0a2eef7bd563b2c0" },
+          "windows": { "name": "fragcast-0.11.1-windows.zip", "sha256": "69d988132a990e05b839231f7b0d5133eec0b0aa5e9fc3e9f16e6bf11ea1c66b" },
+          "linux": { "name": "fragcast-0.11.1-linux.zip", "sha256": "c5bae7fcedde5c0295270c4a555301c7b0d392c620547b88b5371bd2395ce3de" } } },
+        "commercial": { "license": "LicenseRef-FragCast-Commercial", "assets": {
+          "any": { "name": "fragcast-commercial-0.11.1.zip", "sha256": "3884193f1649faa979be01a199f3e76ef213133b59f0400c0a2eef7bd563b2c0" },
+          "windows": { "name": "fragcast-commercial-0.11.1-windows.zip", "sha256": "04878e291419df9f5001af64d50bdb79d9ac574ae99b41138d78a6f7ef2b62f7" },
+          "linux": { "name": "fragcast-commercial-0.11.1-linux.zip", "sha256": "a3672083d5617adc7067664deca8c7a81e8e675238a20949a89320e49155615e" } } }
+      },
+      "exec": ["linux/fragcast"]
+    },
+    {
+      "name": "fragnovo",
+      "category": "engines",
+      "source": { "url": "https://github.com/Nesvilab/FragNovo_Rust", "commit": "7b845c5c3895b00b7e4896e0dea2aded99e03ee9", "public": false },
+      "version": "0.10.0",
+      "license": "LicenseRef-MSFragger-Suite-Academic",
+      "editions": {
+        "academic": { "assets": {
+          "windows": { "name": "fragnovo-0.10.0-windows.zip", "sha256": "017a7200d47a8341ac62c22cb133eab12d7f7a4c13f2df0ad41698e8d63111d4" },
+          "linux": { "name": "fragnovo-0.10.0-linux.zip", "sha256": "649533609fa6456825b890849cf35946ea92c1a5386a080c387c2466a82dbbc0" } } },
+        "commercial": { "license": "LicenseRef-FragNovo-Commercial", "assets": {
+          "windows": { "name": "fragnovo-commercial-0.10.0-windows.zip", "sha256": "f06330f4efc76a70e26da4b7e239fe9483a984e91c18fa92ae6541c75e85b1ca" },
+          "linux": { "name": "fragnovo-commercial-0.10.0-linux.zip", "sha256": "2df7ac62569b4d98fde081729c41367925477bfb2ffcf7b063131c629cfd3d25" } } }
+      },
+      "exec": ["linux/fragnovo"]
+    },
+    {
+      "name": "fragnovo-client",
+      "category": "engines",
+      "dest": "tools/engines/fragnovo",
+      "source": { "url": "https://github.com/Nesvilab/FragNovo-client", "commit": "2305c3cf1a35625db75db7e0046fac402fe9d6e1", "public": false },
+      "version": "2.3.0",
+      "license": "LicenseRef-MSFragger-Suite-Academic",
+      "assets": {
+        "any": { "name": "fragnovo-client-2.3.0.zip", "sha256": "d36cfbd351e3343cf9caa960b8f18669d2e3a5bffc13a00f86ccc923166aa23e" }
+      }
+    },
+    {
+      "name": "fragnovo-models",
+      "category": "engines",
+      "dest": "tools/engines/fragnovo/models",
+      "source": { "url": "https://github.com/Nesvilab/FragNovo_Rust", "commit": "b01d6d243d814794d092ec946218831407c98343", "paths": ["data/*/**"], "public": false },
+      "version": "2026-12-04",
+      "license": "LicenseRef-MSFragger-Suite-Academic",
+      "assets": {
+        "any": { "name": "fragnovo-models-2026-12-04.zip", "sha256": "3fae8941224b49606138e03ae268cd9bce04779996b292a7e0ab6534fadc4fe1" }
+      }
+    },
+    {
+      "name": "diatracer",
+      "category": "engines",
+      "source": { "url": "https://github.com/Nesvilab/diaTracer-source", "commit": "4b71eeff5915e52e9db3dea866561bca121ccd19", "public": false },
+      "version": "3.1.5",
+      "license": "LicenseRef-MSFragger-Suite-Academic",
+      "editions": {
+        "academic": { "assets": {
+          "windows": { "name": "diatracer-3.1.5-windows.zip", "sha256": "eef581a22594864d59c1af635112d60f8c8e6a96820664b00317b3bde1b5f9d9" },
+          "linux": { "name": "diatracer-3.1.5-linux.zip", "sha256": "0dc9bd8dca30147b6ea115a8499e3f3ba20b641764217b6abb99332e01d6dd9c" } } },
+        "commercial": { "license": "LicenseRef-diaTracer-Commercial", "assets": {
+          "windows": { "name": "diatracer-commercial-3.1.5-windows.zip", "sha256": "be6bc8e87649ed9dd3d9f134cd3fa0375198ec3ac9fc22827af22229c3d666f0" },
+          "linux": { "name": "diatracer-commercial-3.1.5-linux.zip", "sha256": "3db717cd3bbfec9898083ae639667f35907a58ac4c3baae2f7e5b1b67b57ccef" } } }
+      }
+    },
+    {
+      "name": "msfragger",
+      "category": "engines",
+      "source": { "url": "https://github.com/Nesvilab/MSFragger-source", "commit": "75ce0b69a1224e9318fdfc361f2a24455d0452a4", "public": false },
+      "version": "4.5",
+      "license": "LicenseRef-MSFragger-Suite-Academic",
+      "editions": {
+        "academic": { "assets": {
+          "windows": { "name": "msfragger-4.5-windows.zip", "sha256": "26a0505040a38404dbe7554390f276a46b320d7f6eb62699602e4f905c4b1c80" },
+          "linux": { "name": "msfragger-4.5-linux.zip", "sha256": "df8175983c28b916f521935edc0410ea30c6223b6837aa23fc48ba0ba38d3a38" } } },
+        "commercial": { "license": "LicenseRef-MSFragger-Commercial", "assets": {
+          "windows": { "name": "msfragger-commercial-4.5-windows.zip", "sha256": "3c87449640535c955c880043b782e50caf49e07ca4a609f40874b6cd2f57e54f" },
+          "linux": { "name": "msfragger-commercial-4.5-linux.zip", "sha256": "f8b25a7c4061251cc738b9ccf5ff467bf534b0c331c597aa5f2cd1cc39711a83" } } }
+      },
+      "exec": ["ext/thermo/BatmassIoThermoServer"]
+    },
+    {
+      "name": "ionquant",
+      "category": "engines",
+      "source": { "url": "https://github.com/Nesvilab/IonQuant-source", "commit": "8f2534776c3ad8eb6877b49a0606f52817487319", "public": false },
+      "version": "1.17.3",
+      "license": "LicenseRef-MSFragger-Suite-Academic",
+      "editions": {
+        "academic": { "assets": {
+          "any": { "name": "ionquant-1.17.3.zip", "sha256": "af8a380c4fb313e9b50dfa63862ca65d76cf100bfec29c99adf4016c1f6760e6" } } },
+        "commercial": { "license": "LicenseRef-IonQuant-Commercial", "assets": {
+          "any": { "name": "ionquant-commercial-1.17.3.zip", "sha256": "8fa005d2bdbd4b7043970700961b6f3c9c2a6ff91ec1027ac48ce8eaa3106a91" } } }
+      }
+    },
+    {
+      "name": "fragviz",
+      "category": "supporting",
+      "source": { "url": "https://github.com/Nesvilab/FragViz", "commit": "0406422e456f585538252bfe76d6ee664db82ffd", "public": false },
+      "version": "0.6.10",
+      "license": "LicenseRef-FragPipe-Supporting-Tools-Binary",
+      "assets": {
+        "windows": { "name": "fragviz-0.6.10-windows.zip", "sha256": "bb19c55b7c5007f2d41010deebe0f8b49cfbea3d57d4e3f82c9b9058ce5526ae" },
+        "linux": { "name": "fragviz-0.6.10-linux.zip", "sha256": "b0195fd6b066bafa92ba001512a1aab955fcd6cb562305191af1c928227ac7bf" }
+      },
+      "exec": ["linux/fragviz-linux-x86_64", "linux/fragviz-gui-linux-x86_64"]
+    },
+    {
+      "name": "fragdia",
+      "category": "engines",
+      "source": { "url": "https://github.com/Nesvilab/FragDIA", "commit": "1e395d2784d38be19d3165a2699e696f9dd4a676", "branch": "KaiDev", "public": false },
+      "version": "0.13.0",
+      "license": "LicenseRef-MSFragger-Suite-Academic",
+      "editions": {
+        "academic": { "assets": {
+          "windows": { "name": "fragdia-0.13.0-windows.zip", "sha256": "475955412ae5993d1d6e99a2d6e74df54a41b7ebe195c14e481305e760a3ba25" },
+          "linux": { "name": "fragdia-0.13.0-linux.zip", "sha256": "90f488f0c15970957905017aa798f4125d98fcc705bff8f208ab9e5e2c1eac09" } } },
+        "commercial": { "license": "LicenseRef-FragDIA-Commercial", "assets": {
+          "windows": { "name": "fragdia-commercial-0.13.0-windows.zip", "sha256": "a4e66e50730990a5f8942b6e0739b9a2c496e1e27f0ccea368010da1460270c9" },
+          "linux": { "name": "fragdia-commercial-0.13.0-linux.zip", "sha256": "a899164f0ccb9ab2b3eaa7755381192c34bf25a7765c8eaee139f0e9fc55d1fe" } } }
+      },
+      "exec": ["linux/fragdia"]
+    },
+    {
+      "name": "tmt-integrator",
+      "category": "supporting",
+      "source": { "url": "https://github.com/Nesvilab/TMT-Integrator", "commit": "4ad4973206ed76ea005a32b870ea5d08a2628270" },
+      "version": "6.4.2",
+      "license": "Apache-2.0",
+      "assets": {
+        "any": { "name": "tmt-integrator-6.4.2.zip", "sha256": "ec7b727f27f36109ff8ab0ddb9910095c4e0cb69d6ce36486046944cc5e5b911" }
+      }
+    },
+    {
+      "name": "dia-umpire",
+      "category": "supporting",
+      "source": { "url": "https://github.com/Nesvilab/DIA-Umpire", "commit": "42564be2f19b42ab111b1d61fcbb5bd0434798b8" },
+      "version": "2.4.0",
+      "license": "GPL-3.0-or-later",
+      "assets": {
+        "any": { "name": "dia-umpire-2.4.0.zip", "sha256": "99fb0a4eec63b989c7ab3fb511a73a3643595f9613f6a1d38079f93b144fb722" }
+      }
+    },
+    {
+      "name": "msbooster",
+      "category": "supporting",
+      "source": { "url": "https://github.com/Nesvilab/MSBooster", "commit": "bb871d9da5d8b7c95375b13269b61679271c93e9" },
+      "version": "1.18.0",
+      "license": "Apache-2.0",
+      "assets": {
+        "any": { "name": "msbooster-1.18.0.zip", "sha256": "b64e640643a33b4f317501d9f619a12b34910757945e35ea27d0dfaffb6eaaf2" }
+      }
+    },
+    {
+      "name": "fragreporter",
+      "category": "supporting",
+      "source": { "url": "https://github.com/Nesvilab/FragReporter", "commit": "223b25ed1472dcc9e7fa4f8305441b57ecdbbf28", "public": false },
+      "version": "1.2.1",
+      "license": "LicenseRef-FragPipe-Supporting-Tools-Binary",
+      "assets": {
+        "any": { "name": "fragreporter-1.2.1.zip", "sha256": "48cc4c5413302c9f69a89c8d95d7784c1695aa5ec2b0b435e48f0745f9066ae8" }
+      }
+    },
+    {
+      "name": "fragdbsplitter",
+      "category": "supporting",
+      "source": { "url": "https://github.com/Nesvilab/FragDbSplitter", "commit": "5637b7c4a4a3273631c4b7c48af085a06fece3cd", "public": false },
+      "version": "1.0.12",
+      "license": "LicenseRef-FragPipe-Supporting-Tools-Binary",
+      "assets": {
+        "any": { "name": "fragdbsplitter-1.0.12.zip", "sha256": "b24e30bdd96fba93c2b6a8f89b72b9f8d2865140865ab565de02ea5ee2e17b25" }
+      }
+    },
+    {
+      "name": "fragmeta",
+      "category": "supporting",
+      "source": { "url": "https://github.com/Nesvilab/FragMeta", "commit": "e284a9484d3509a35d20dfd6453cd7cef673523b", "public": false },
+      "version": "1.1.4",
+      "license": "LicenseRef-FragPipe-Supporting-Tools-Binary",
+      "assets": {
+        "windows": { "name": "fragmeta-1.1.4-windows.zip", "sha256": "0a9a55be0fc86a2722e5be83c0d6b0d4e498dbedda900a975778e49e5eb00420" },
+        "linux": { "name": "fragmeta-1.1.4-linux.zip", "sha256": "02e024b3c4a8aad5d303e645f63e4fb03d3582259b0a6abb9b97bcf4ba66e786" }
+      },
+      "exec": ["linux/fragmeta"]
+    },
+    {
+      "name": "fragmeta-taxonomy",
+      "category": "supporting",
+      "dest": "tools/supporting/fragmeta",
+      "source": { "url": "https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/" },
+      "version": "2026-12",
+      "license": "LicenseRef-NCBI-Public-Domain",
+      "assets": {
+        "any": { "name": "fragmeta-taxonomy-2026-12.zip", "sha256": "7a2c3af1f164e521fca774ca27ce10cff16f90061d5c6d8378b0cb0881f240f1" }
+      }
+    },
+    {
+      "name": "fpop-reporter",
+      "category": "supporting",
+      "source": { "url": "https://github.com/Nesvilab/FPOP-Reporter", "commit": "868cbc5c9fc8e98902b03f794a582bfed6e57887", "public": false },
+      "version": "0.3.1",
+      "license": "LicenseRef-FragPipe-Supporting-Tools-Binary",
+      "assets": {
+        "any": { "name": "fpop-reporter-0.3.1.zip", "sha256": "88a5fb38867f66276f3d95d2551551f0c0dbdb13197e1d39854df953f23b719b" }
+      }
+    },
+    {
+      "name": "glyco-reporter",
+      "category": "supporting",
+      "source": { "url": "https://github.com/Nesvilab/GlycoReporter", "commit": "cc6036e574d3f7170f42203b8198620fd59c7865", "public": false },
+      "version": "0.3.2",
+      "license": "LicenseRef-FragPipe-Supporting-Tools-Binary",
+      "assets": {
+        "any": { "name": "glyco-reporter-0.3.2.zip", "sha256": "6180628434ce21b91633fe03d024dc520fcc0a3d192c8a470badfee2895aedfd" }
+      }
+    },
+    {
+      "name": "glyco-shepherd",
+      "category": "supporting",
+      "source": { "url": "https://github.com/Nesvilab/GlycoShepherd", "commit": "0768e11b71cfdce21c80e23a3bc118c2a5d95b65", "public": false },
+      "version": "0.3.3",
+      "license": "LicenseRef-FragPipe-Supporting-Tools-Binary",
+      "assets": {
+        "any": { "name": "glyco-shepherd-0.3.3.zip", "sha256": "ff4798ad08454a7a382726a721293ea5b8d5eadb8e0f9fe2f87054a3f9df5c25" }
+      }
+    },
+    {
+      "name": "ptm-shepherd",
+      "category": "supporting",
+      "source": { "url": "https://github.com/Nesvilab/PTM-Shepherd", "commit": "a35d8b34f26b6dd3a8ce3d8a59b7c9ab46edcce9", "branch": "dev" },
+      "version": "3.2.1",
+      "license": "Apache-2.0",
+      "assets": {
+        "any": { "name": "ptm-shepherd-3.2.1.zip", "sha256": "7f333d6c67dfd8c6eb74f84e435191e0e6ad85b37f38148aa7a7ed1c1a781b7a" }
+      }
+    },
+    {
+      "name": "mbg",
+      "category": "supporting",
+      "source": { "url": "https://github.com/Nesvilab/MBG", "commit": "c352c9943f5b2932e5c7def374f8ba3a8046479b" },
+      "version": "0.4.0",
+      "license": "Apache-2.0",
+      "assets": {
+        "any": { "name": "mbg-0.4.0.zip", "sha256": "86f97098bbcf443635f11eeab99368209ce0ac0eb8f328babce4a023415a38cd" }
+      }
+    },
+    {
+      "name": "batmass-io",
+      "category": "library",
+      "dest": "lib",
+      "source": { "url": "https://github.com/Nesvilab/batmass-io", "commit": "badfa00358f3559df9be6289c52246827b1deef6", "public": false },
+      "version": "1.39.2",
+      "license": "LicenseRef-FragPipe-Supporting-Tools-Binary",
+      "assets": {
+        "any": { "name": "batmass-io-1.39.2.zip", "sha256": "c81416dd826ad658f3ad33bbf892981d46e7b23cc901f52d3f46c2ad3d2ae259" }
+      }
+    },
+    {
+      "name": "opair",
+      "category": "supporting",
+      "source": { "url": "https://github.com/Nesvilab/OPair_FragPipe", "commit": "57b23886c9e7ab7378812954ec6cae8c740e96a6" },
+      "version": "1.2.1",
+      "license": "MIT",
+      "assets": {
+        "any": { "name": "opair-1.2.1.zip", "sha256": "0ea7702c639705aa952fcc5b55e7b0bd47879e40c50f2facb46bc5a078c2debe" }
+      }
+    },
+    {
+      "name": "percolator",
+      "category": "third-party",
+      "source": { "url": "https://github.com/percolator/percolator", "commit": "310f92447357d6cb5132b4ee25f7640d7cff9eda" },
+      "version": "3.7.1",
+      "license": "Apache-2.0 AND MIT AND BSD-3-Clause AND GPL-2.0-or-later",
+      "assets": {
+        "windows": { "name": "percolator-3.7.1-windows.zip", "sha256": "f1cb7dc685c313b423a578644283c8152b71855d0e56bd341ab763cadb6c3bc9" },
+        "linux": { "name": "percolator-3.7.1-linux.zip", "sha256": "c2ce48e69849d0428c4668b2b8041da9fa465e59bc5e57ca8690daedf1e1e6a8" }
+      },
+      "exec": ["linux/percolator"]
+    },
+    {
+      "name": "skyline",
+      "category": "third-party",
+      "source": { "url": "https://github.com/ProteoWizard/pwiz", "commit": "3f133fc00c37b81e2fc3ba65ec67e49028fc5e65", "branch": "Skyline/skyline_21_2" },
+      "version": "21.2.0.470",
+      "license": "Apache-2.0",
+      "notes": [
+        "fragpipe_report.skyr is FragPipe's own Skyline report template, under GPL-3.0-or-later."
+      ],
+      "assets": {
+        "any": { "name": "skyline-21.2.0.470.zip", "sha256": "ae4e4c6daf97323253cd63e7a4b75a11ba016bfda856d0833a1c7ed571b70c9c" }
+      }
+    },
+    {
+      "name": "saintexpress",
+      "category": "third-party",
+      "source": { "url": "https://sourceforge.net/projects/saint-apms/files/SAINTexpress_v3.6.1__2015-05-03.zip" },
+      "version": "3.6.1",
+      "license": "GPL-3.0-or-later",
+      "assets": {
+        "windows": { "name": "saintexpress-3.6.1-windows.zip", "sha256": "992e9b1cede452e154d8e8b748135bee2b64272e9c2ab84cf46ea92eaf1803d6" },
+        "linux": { "name": "saintexpress-3.6.1-linux.zip", "sha256": "0c2b6cf8f54c9e14ebf6a3c353610c679f51de3a1b0dd4d190f2b2f7ce7e0d37" }
+      },
+      "exec": ["SAINTexpress-int", "SAINTexpress-spc"]
+    }
+  ],
+  "listing": [
+    { "section": "engines", "name": "MSFragger", "components": ["msfragger"] },
+    { "section": "engines", "name": "IonQuant", "components": ["ionquant"] },
+    { "section": "engines", "name": "diaTracer", "components": ["diatracer"] },
+    { "section": "engines", "name": "FragCast (including Models)", "components": ["fragcast"] },
+    { "section": "engines", "name": "FragNovo (including Models and Client)", "components": ["fragnovo", "fragnovo-models", "fragnovo-client"] },
+    { "section": "engines", "name": "FragDIA", "components": ["fragdia"] },
+    { "section": "supporting-closed", "name": "FragSpecLib", "components": ["fragspeclib"] },
+    { "section": "supporting-closed", "name": "FragViz", "components": ["fragviz"] },
+    { "section": "supporting-closed", "name": "FragReporter", "components": ["fragreporter"] },
+    { "section": "supporting-closed", "name": "FragDbSplitter", "components": ["fragdbsplitter"] },
+    { "section": "supporting-closed", "name": "FragMeta", "components": ["fragmeta"] },
+    { "section": "supporting-closed", "name": "Glyco-Shepherd", "components": ["glyco-shepherd"] },
+    { "section": "supporting-closed", "name": "Batmass-IO", "components": ["batmass-io"] },
+    { "section": "supporting-closed", "name": "FPOP-Reporter", "components": ["fpop-reporter"] },
+    { "section": "supporting-closed", "name": "GlycoReporter", "components": ["glyco-reporter"] },
+    { "section": "supporting-open", "name": "PTMProphet-rs", "components": ["ptmprophet-rs"] },
+    { "section": "supporting-open", "name": "Philosopher", "components": ["philosopher"] },
+    { "section": "supporting-open", "name": "TMT-Integrator", "components": ["tmt-integrator"] },
+    { "section": "supporting-open", "name": "DIA-Umpire", "components": ["dia-umpire"] },
+    { "section": "supporting-open", "name": "MSBooster", "components": ["msbooster"] },
+    { "section": "supporting-open", "name": "PTM-Shepherd", "components": ["ptm-shepherd"] },
+    { "section": "supporting-open", "name": "MBG", "components": ["mbg"] },
+    { "section": "external", "name": "Skyline", "components": ["skyline"] },
+    { "section": "external", "name": "SAINTexpress", "components": ["saintexpress"], "url": "https://saint-apms.sourceforge.net/Main.html" },
+    { "section": "external", "name": "OPair", "components": ["opair"] },
+    { "section": "external", "name": "Percolator", "components": ["percolator"] },
+    { "section": "data", "name": "FragMeta Taxonomy", "components": ["fragmeta-taxonomy"] }
+  ]
+}

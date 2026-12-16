@@ -1,0 +1,6 @@
+2024-08-05-decoys-Gencode_v42.basicPCnr.602contams_JPTiRT.2043smorfs.nuORFv1.FragPipe.2.fasta.fas holds UniProtKB
+entries of the UniProt Consortium (https://www.uniprot.org/): those whose headers start with sp| or tr| and give a
+UniProtKB accession, but for accessions starting with B999 or J222. They are licensed under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/; license-texts/CC-BY-4.0.txt). UniProt's disclaimer: "We make no
+warranties regarding the correctness of the data, and disclaim liability for damages resulting from its use."
+Changes: header lines rewritten to end in PE=1, and a reversed decoy (rev_) added for each entry.

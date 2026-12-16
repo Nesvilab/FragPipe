@@ -1,0 +1,13 @@
+The proprietary components included with FragPipe are provided without charge under the University of Michigan
+Academic License Agreement, solely for academic research and educational purposes at eligible institutions.
+
+An Eligible Institution is a non-profit or public degree-granting university or college, or a qualifying non-profit
+research institute as defined in the Academic License Agreement. A current qualifying institutional affiliation is
+required.
+
+**Use by, for, or on behalf of a commercial or for-profit organization requires a separate license from Fragmatics
+LLC.**
+
+Academic eligibility and access questions: **info@fragpipe.info**
+
+Commercial and other non-academic licensing: **info@fragmatics.com**

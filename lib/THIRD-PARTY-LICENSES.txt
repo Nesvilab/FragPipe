@@ -1,0 +1,2981 @@
+Third-party licenses of the libraries in lib/
+
+Packages by license
+[(BSD-3-Clause OR GPL-2.0-only) AND MIT]
+  Zstandard (in com.github.luben:zstd-jni 1.5.7-3) 1.5.7
+[Apache-2.0]
+  Base64 of Apache Commons Codec (in batmass-io 1.39.2),
+  cglib:cglib (in com.google.inject:guice 4.2.3) 3.3.0, ch.qos.reload4j:reload4j 1.2.22,
+  com.chavaillaz:jaxb-stream (in batmass-io 1.39.2) 1.1.6,
+  com.fasterxml.jackson.core:jackson-annotations 2.14.3,
+  com.fasterxml.jackson.core:jackson-annotations (in org.apache.parquet:parquet-jackson 1.17.0) 2.19.2,
+  com.fasterxml.jackson.core:jackson-core (in org.apache.parquet:parquet-jackson 1.17.0) 2.19.2,
+  com.fasterxml.jackson.core:jackson-databind 2.14.3,
+  com.fasterxml.jackson.core:jackson-databind (in org.apache.parquet:parquet-jackson 1.17.0) 2.19.2,
+  com.fasterxml.jackson.jaxrs:jackson-jaxrs-base 2.14.3,
+  com.fasterxml.jackson.jaxrs:jackson-jaxrs-json-provider 2.14.3,
+  com.fasterxml.jackson.module:jackson-module-jaxb-annotations 2.14.3,
+  com.fasterxml.woodstox:woodstox-core 5.4.0, com.formdev:flatlaf 3.7,
+  com.github.stephenc.jcip:jcip-annotations (in com.nimbusds:nimbus-jose-jwt 10.4) 1.0-1,
+  com.google.code.gson:gson 2.13.1,
+  com.google.code.gson:gson (in com.nimbusds:nimbus-jose-jwt 10.4) 2.12.1,
+  com.google.errorprone:error_prone_annotations 2.38.0,
+  com.google.errorprone:error_prone_annotations (in org.apache.hadoop.thirdparty:hadoop-shaded-guava 1.5.0) 2.36.0,
+  com.google.guava:failureaccess 1.0.1, com.google.guava:failureaccess (in batmass-io 1.39.2) 1.0.3,
+  com.google.guava:failureaccess (in org.apache.curator:curator-client 5.2.0) 1.0.1,
+  com.google.guava:failureaccess (in org.apache.hadoop.thirdparty:hadoop-shaded-guava 1.5.0) 1.0.3,
+  com.google.guava:guava 32.0.1-jre, com.google.guava:guava (in batmass-io 1.39.2) 33.4.6-jre,
+  com.google.guava:guava (in org.apache.hadoop.thirdparty:hadoop-shaded-guava 1.5.0) 33.4.8-jre,
+  com.google.guava:listenablefuture (in org.apache.curator:curator-client 5.2.0) 1.0,
+  com.google.inject.extensions:guice-servlet 4.2.3, com.google.inject:guice 4.2.3,
+  com.google.j2objc:j2objc-annotations 2.8,
+  com.google.j2objc:j2objc-annotations (in org.apache.hadoop.thirdparty:hadoop-shaded-guava 1.5.0) 3.0.0,
+  com.nimbusds:nimbus-jose-jwt 10.4, com.squareup.okhttp3:okhttp 4.12.0,
+  com.squareup.okio:okio-jvm 3.12.0, com.squareup.okio:okio-jvm (in batmass-io 1.39.2) 3.10.2,
+  commons-cli:commons-cli 1.9.0, commons-io:commons-io 2.21.0,
+  commons-io:commons-io (in batmass-io 1.39.2) 2.18.0, commons-logging:commons-logging 1.3.0,
+  commons-net:commons-net 3.9.0, commons-pool:commons-pool 1.6, io.airlift:aircompressor 2.0.2,
+  io.dropwizard.metrics:metrics-core 3.2.4, io.netty:netty-all 4.1.127.Final,
+  io.netty:netty-buffer 4.1.127.Final, io.netty:netty-codec-dns 4.1.127.Final,
+  io.netty:netty-codec-haproxy 4.1.127.Final, io.netty:netty-codec-http 4.1.127.Final,
+  io.netty:netty-codec-memcache 4.1.127.Final, io.netty:netty-codec-mqtt 4.1.127.Final,
+  io.netty:netty-codec-redis 4.1.127.Final, io.netty:netty-codec-smtp 4.1.127.Final,
+  io.netty:netty-codec-socks 4.1.127.Final, io.netty:netty-codec-stomp 4.1.127.Final,
+  io.netty:netty-codec-xml 4.1.127.Final, io.netty:netty-handler 4.1.127.Final,
+  io.netty:netty-handler-proxy 4.1.127.Final, io.netty:netty-handler-ssl-ocsp 4.1.127.Final,
+  io.netty:netty-resolver 4.1.127.Final, io.netty:netty-resolver-dns 4.1.127.Final,
+  io.netty:netty-resolver-dns-classes-macos 4.1.127.Final,
+  io.netty:netty-resolver-dns-native-macos 4.1.127.Final, io.netty:netty-transport 4.1.127.Final,
+  io.netty:netty-transport-classes-epoll 4.1.127.Final,
+  io.netty:netty-transport-classes-kqueue 4.1.127.Final,
+  io.netty:netty-transport-native-epoll 4.1.127.Final,
+  io.netty:netty-transport-native-kqueue 4.1.127.Final,
+  io.netty:netty-transport-native-unix-common 4.1.127.Final,
+  io.netty:netty-transport-rxtx 4.1.127.Final, io.netty:netty-transport-sctp 4.1.127.Final,
+  io.netty:netty-transport-udt 4.1.127.Final, io.reactivex.rxjava3:rxjava 3.1.10,
+  javax.inject:javax.inject 1, MS-Numpress (in batmass-io 1.39.2),
+  net.openhft:zero-allocation-hashing (in org.apache.parquet:parquet-column 1.17.0) 0.27ea0,
+  one.util:streamex 0.8.3, org.apache.avro:avro 1.11.4, org.apache.commons:commons-collections4 4.4,
+  org.apache.commons:commons-compress 1.28.0, org.apache.commons:commons-configuration2 2.10.1,
+  org.apache.commons:commons-csv (in batmass-io 1.39.2) 1.14.0,
+  org.apache.commons:commons-lang3 3.20.0, org.apache.commons:commons-math3 3.6.1,
+  org.apache.commons:commons-pool2 (in batmass-io 1.39.2) 2.12.1,
+  org.apache.commons:commons-text 1.15.0, org.apache.curator:curator-client 5.2.0,
+  org.apache.curator:curator-framework 5.2.0, org.apache.curator:curator-recipes 5.2.0,
+  org.apache.hadoop.thirdparty:hadoop-shaded-guava 1.5.0,
+  org.apache.hadoop.thirdparty:hadoop-shaded-protobuf_3_25 1.5.0,
+  org.apache.hadoop:hadoop-annotations 3.4.3, org.apache.hadoop:hadoop-auth 3.4.3,
+  org.apache.hadoop:hadoop-common 3.4.3, org.apache.hadoop:hadoop-hdfs-client 3.4.3,
+  org.apache.hadoop:hadoop-mapreduce-client-core 3.4.3, org.apache.hadoop:hadoop-yarn-api 3.4.3,
+  org.apache.hadoop:hadoop-yarn-client 3.4.3, org.apache.httpcomponents:httpclient 4.5.13,
+  org.apache.httpcomponents:httpcore 4.4.13, org.apache.kerby:kerb-core 2.0.3,
+  org.apache.kerby:kerb-crypto 2.0.3, org.apache.kerby:kerb-util 2.0.3,
+  org.apache.kerby:kerby-asn1 2.0.3, org.apache.kerby:kerby-config 2.0.3,
+  org.apache.kerby:kerby-pkix 2.0.3, org.apache.kerby:kerby-util 2.0.3,
+  org.apache.maven:maven-artifact 3.9.14, org.apache.parquet:parquet-column 1.17.0,
+  org.apache.parquet:parquet-common 1.17.0, org.apache.parquet:parquet-encoding 1.17.0,
+  org.apache.parquet:parquet-format-structures 1.17.0, org.apache.parquet:parquet-hadoop 1.17.0,
+  org.apache.yetus:audience-annotations 0.12.0, org.apache.zookeeper:zookeeper 3.8.4,
+  org.apache.zookeeper:zookeeper-jute 3.8.4, org.codehaus.jettison:jettison 1.5.4,
+  org.codehaus.plexus:plexus-utils 3.6.0, org.greenrobot:essentials 3.1.0,
+  org.greenrobot:eventbus-java 3.3.1, org.hipparchus:hipparchus-core 1.8,
+  org.hipparchus:hipparchus-stat 1.8,
+  org.jctools:jctools-core (in io.netty:netty-common 4.1.127.Final) 4.0.5,
+  org.jetbrains.kotlin:kotlin-stdlib-jdk7 1.8.21, org.jetbrains.kotlin:kotlin-stdlib-jdk8 1.8.21,
+  org.jetbrains:annotations 13.0, org.jetbrains:annotations (in batmass-io 1.39.2) 13.0,
+  org.jheaps:jheaps 0.14, org.jooq:jool-java-8 0.9.15,
+  org.jooq:jool-java-8 (in batmass-io 1.39.2) 0.9.15,
+  org.jspecify:jspecify (in batmass-io 1.39.2) 1.0.0,
+  org.netbeans.api:org-netbeans-swing-outline RELEASE250,
+  org.netbeans.api:org-openide-util RELEASE250, org.netbeans.api:org-openide-util-lookup RELEASE250,
+  org.netbeans.api:org-openide-util-ui RELEASE250,
+  org.osgi:org.osgi.compendium (in batmass-io 1.39.2) 5.0.0, org.xerial.snappy:snappy-java 1.1.10.7,
+  org.xerial:sqlite-jdbc (in batmass-io 1.39.2) 3.45.2.1-SNAPSHOT,
+  StringUtils.join of Apache Commons Lang (in batmass-io 1.39.2)
+  io.netty:netty-codec 4.1.127.Final:
+    Copyright (c) 2010-2011 Matthew J. Francis and Contributors of the jbzip2 Project
+    Copyright (c) 2009 William Kinney
+    Copyright (c) 2003-2008 Yuta Mori All Rights Reserved.
+  io.netty:netty-codec-http2 4.1.127.Final:
+    Copyright (c) 2014 Cory Benfield
+    Copyright (c) 2012, 2014, 2015, 2016 Tatsuhiro Tsujikawa
+    Copyright (c) 2012, 2014, 2015, 2016 nghttp2 contributors
+  io.netty:netty-common 4.1.127.Final:
+    Copyright (c) 2004-2007 QOS.ch
+    All rights reserved.
+  org.apache.hadoop:hadoop-yarn-common 3.4.3:
+    Copyright (C) 2008-2016, SpryMedia Ltd.
+    Copyright (c) 2014 Ivan Bozhanov
+  org.apache.parquet:parquet-jackson 1.17.0:
+    Copyright (c) 2023 Werner Randelshofer, Switzerland.
+    Copyright 2018-2020 Raffaello Giulietti
+[Apache-2.0 (PureJavaCrc32C: Intel Corporation's notice, "the BSD license")]
+  commons-codec:commons-codec 1.19.0, commons-codec:commons-codec (in batmass-io 1.39.2) 1.18.0
+[Apache-2.0 AND BSD-3-Clause AND BSL-1.0]
+  org.jetbrains.kotlin:kotlin-stdlib 2.1.21
+[Apache-2.0 AND BSD-3-Clause-Sun AND BSD-3-Clause]
+  com.fasterxml.woodstox:woodstox-core (in batmass-io 1.39.2) 7.1.0:
+    Copyright (c) 2001-2009 Sun Microsystems, Inc. All Rights Reserved.
+    Copyright (c) 2001, Thai Open Source Software Center Ltd
+    All rights reserved.
+[Apache-2.0 AND BSL-1.0]
+  org.jetbrains.kotlin:kotlin-stdlib (in batmass-io 1.39.2) 2.1.0
+[Apache-2.0 AND CC-BY-2.5]
+  com.google.code.findbugs:jsr305 3.0.2
+[Apache-2.0 AND MIT AND BSD-2-Clause]
+  com.fasterxml.jackson.core:jackson-core 2.14.3:
+    Copyright (c) 2013, Timothy Buktu
+    All rights reserved.
+    Copyright 2018-2020 Raffaello Giulietti
+[Apache-2.0 OR EPL-1.0]
+  org.eclipse.jetty.websocket:websocket-api 9.4.57.v20241219,
+  org.eclipse.jetty.websocket:websocket-client 9.4.57.v20241219,
+  org.eclipse.jetty.websocket:websocket-common 9.4.57.v20241219,
+  org.eclipse.jetty:jetty-client 9.4.57.v20241219, org.eclipse.jetty:jetty-http 9.4.57.v20241219,
+  org.eclipse.jetty:jetty-io 9.4.57.v20241219, org.eclipse.jetty:jetty-security 9.4.57.v20241219,
+  org.eclipse.jetty:jetty-server 9.4.57.v20241219, org.eclipse.jetty:jetty-servlet 9.4.57.v20241219,
+  org.eclipse.jetty:jetty-util-ajax 9.4.57.v20241219,
+  org.eclipse.jetty:jetty-webapp 9.4.57.v20241219, org.eclipse.jetty:jetty-xml 9.4.57.v20241219
+  org.eclipse.jetty:jetty-util 9.4.57.v20241219:
+    Copyright (c) 2008-2009 Bjoern Hoehrmann <bjoern@hoehrmann.de>
+[BSD]
+  com.github.vlsi.mxgraph:jgraphx 4.2.2, com.miglayout:miglayout-core 11.4.2,
+  com.miglayout:miglayout-swing 11.4.2
+[BSD-2-Clause]
+  com.github.luben:zstd-jni 1.5.7-3, Javolution (in batmass-io 1.39.2) 6.0,
+  org.codehaus.woodstox:stax2-api 4.2.1,
+  org.codehaus.woodstox:stax2-api (in batmass-io 1.39.2) 4.2.2
+[BSD-3-Clause]
+  com.google.protobuf:protobuf-java (in batmass-io 1.39.2) 4.36.2, com.google.re2j:re2j 1.1,
+  com.jcraft:jsch 0.1.55, org.jline:jline 3.9.0,
+  org.jline:jline-builtins (in org.jline:jline 3.9.0) 3.9.0,
+  org.jline:jline-reader (in org.jline:jline 3.9.0) 3.9.0,
+  org.jline:jline-remote-ssh (in org.jline:jline 3.9.0) 3.9.0,
+  org.jline:jline-remote-telnet (in org.jline:jline 3.9.0) 3.9.0,
+  org.jline:jline-style (in org.jline:jline 3.9.0) 3.9.0,
+  org.jline:jline-terminal (in org.jline:jline 3.9.0) 3.9.0,
+  org.jline:jline-terminal-jansi (in org.jline:jline 3.9.0) 3.9.0,
+  org.jline:jline-terminal-jna (in org.jline:jline 3.9.0) 3.9.0,
+  Snappy (in org.xerial.snappy:snappy-java 1.1.10.7) 1.1.0,
+  Snappy (in org.xerial.snappy:snappy-java 1.1.10.7) 1.1.1,
+  Snappy (in org.xerial.snappy:snappy-java 1.1.10.7) 1.1.10,
+  Snappy (in org.xerial.snappy:snappy-java 1.1.10.7) 1.1.7
+  com.sun.istack:istack-commons-runtime (in batmass-io 1.39.2) 4.1.2:
+    Copyright (c) 2017 Oracle and/or its affiliates. All rights reserved.
+  dnsjava:dnsjava 3.6.1:
+    Copyright (c) 1998-2019, Brian Wellington
+    Copyright (c) 2005 VeriSign. All rights reserved.
+    Copyright (c) 2019-2023, dnsjava authors
+    All rights reserved.
+  jakarta.activation:jakarta.activation-api 1.2.2,
+  jakarta.activation:jakarta.activation-api (in batmass-io 1.39.2) 2.1.3,
+  org.eclipse.angus:angus-activation (in batmass-io 1.39.2) 2.0.2,
+  org.glassfish.jaxb:jaxb-core (in batmass-io 1.39.2) 4.0.5,
+  org.glassfish.jaxb:jaxb-runtime (in batmass-io 1.39.2) 4.0.5,
+  org.glassfish.jaxb:txw2 (in batmass-io 1.39.2) 4.0.5:
+    Copyright (c) 2018 Oracle and/or its affiliates. All rights reserved.
+  jakarta.xml.bind:jakarta.xml.bind-api 2.3.3,
+  jakarta.xml.bind:jakarta.xml.bind-api (in batmass-io 1.39.2) 4.0.2:
+    Copyright (c) 2017, 2018 Oracle and/or its affiliates. All rights reserved.
+  net.java.balloontip:balloontip 1.2.4.1:
+    Copyright (c) 2011-2013 Bernhard Pauler, Tim Molderez
+    All rights reserved.
+[BSD-3-Clause-Sun AND Apache-1.1]
+  net.java.dev.msv:xsdlib (in batmass-io 1.39.2) 2022.7:
+    Copyright (c) 2002-@@YEAR@@ Sun Microsystems, Inc. All Rights Reserved.
+[CC-BY-2.0]
+  mzIdentML schema (in batmass-io 1.39.2) 1.2.0
+[CC-BY-4.0]
+  PSI-MS controlled vocabulary (in batmass-io 1.39.2) 4.2.17
+[CDDL-1.0]
+  javax.ws.rs:jsr311-api 1.1.1
+[CDDL-1.1 OR GPL-2.0-only WITH Classpath-exception-2.0]
+  com.github.pjfanning:jersey-json 1.22.0, com.sun.jersey.contribs:jersey-guice 1.19.4,
+  com.sun.jersey:jersey-client 1.19.4, com.sun.jersey:jersey-core 1.19.4,
+  com.sun.jersey:jersey-server 1.19.4, com.sun.jersey:jersey-servlet 1.19.4,
+  com.sun.xml.bind:jaxb-impl 2.2.3-1, javax.annotation:javax.annotation-api 1.3.2,
+  javax.servlet:javax.servlet-api 3.1.0, javax.xml.bind:jaxb-api 2.2.11
+[EPL-2.0 OR BSD-3-Clause]
+  org.locationtech.jts:jts-core 1.20.0:
+    Copyright (c) 2007, Eclipse Foundation, Inc. and its licensors.
+    All rights reserved.
+    Copyright (c) 2003, Open Source Geospatial Foundation.
+[EPL-2.0 OR LGPL-2.1-only, taken under EPL-2.0]
+  ch.qos.logback:logback-classic 1.5.32,
+  ch.qos.logback:logback-classic (in batmass-io 1.39.2) 1.5.32, ch.qos.logback:logback-core 1.5.32,
+  ch.qos.logback:logback-core (in batmass-io 1.39.2) 1.5.32
+[GPL-3.0-or-later WITH GCC-exception-3.1]
+  libgcc (in com.github.luben:zstd-jni 1.5.7-3) 15.1.0,
+  libgcc (in net.java.dev.jna:jna 5.17.0, in batmass-io 1.39.2) 13.2.0,
+  libgcc (in net.java.dev.jna:jna 5.17.0, in batmass-io 1.39.2) 5.5.0,
+  libgcc (in net.java.dev.jna:jna 5.17.0, in batmass-io 1.39.2) 8.3.0,
+  libgcc (in org.xerial.snappy:snappy-java 1.1.10.7) 11.3.0,
+  libgcc (in org.xerial.snappy:snappy-java 1.1.10.7) 4.5.2,
+  libgcc (in org.xerial.snappy:snappy-java 1.1.10.7) 4.8.1,
+  libgcc (in org.xerial.snappy:snappy-java 1.1.10.7) 4.8.3,
+  libgcc (in org.xerial.snappy:snappy-java 1.1.10.7) 4.8.5,
+  libgcc (in org.xerial.snappy:snappy-java 1.1.10.7) 6.3.0,
+  libgcc (in org.xerial.snappy:snappy-java 1.1.10.7) 8.5.0,
+  libstdc++ (in org.xerial.snappy:snappy-java 1.1.10.7) 11.3.0,
+  libstdc++ (in org.xerial.snappy:snappy-java 1.1.10.7) 4.8.1,
+  libstdc++ (in org.xerial.snappy:snappy-java 1.1.10.7) 4.8.3,
+  libstdc++ (in org.xerial.snappy:snappy-java 1.1.10.7) 4.8.5,
+  libstdc++ (in org.xerial.snappy:snappy-java 1.1.10.7) 5.5.0,
+  libstdc++ (in org.xerial.snappy:snappy-java 1.1.10.7) 6.3.0,
+  libstdc++ (in org.xerial.snappy:snappy-java 1.1.10.7) 8.5.0
+[LGPL-2.1-or-later AND Apache-2.0]
+  org.jfree:jfreechart 1.5.3:
+    (C) Copyright 2000-2021, by Object Refinery Limited and Contributors.
+[LGPL-2.1-or-later OR Apache-2.0, taken under Apache-2.0]
+  net.java.dev.jna:jna (in batmass-io 1.39.2) 5.17.0
+[LGPL-2.1-or-later OR EPL-2.0, taken under EPL-2.0]
+  org.jgrapht:jgrapht-core 1.5.2
+[LicenseRef-FragPipe-Supporting-Tools-Binary]
+  batmass-io 1.39.2
+[LicenseRef-MinGW-w64-runtime]
+  MinGW-w64 runtime (in com.github.luben:zstd-jni 1.5.7-3),
+  MinGW-w64 runtime (in org.xerial.snappy:snappy-java 1.1.10.7),
+  MinGW-w64 runtime (in org.xerial:sqlite-jdbc 3.45.2.1-SNAPSHOT, in batmass-io 1.39.2):
+    Copyright (c) 2009, 2010, 2011, 2012, 2013 by the mingw-w64 project
+    Copyright (c) 2002 Todd C. Miller <Todd.Miller@courtesan.com>
+    Copyright (c) 2000 The NetBSD Foundation, Inc.
+    All rights reserved.
+    Copyright (C) 1997, 1998, 1999, 2000, 2001 by Lucent Technologies
+    All Rights Reserved
+    Copyright (C) 2005 by David M. Gay
+    All Rights Reserved
+    Copyright (C) 2004 by David M. Gay.
+    All Rights Reserved
+    Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+    Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+    Copyright (C) 1984-1998 Stephen L. Moshier
+[LicenseRef-Public-Domain]
+  aopalliance:aopalliance 1.0
+[MIT]
+  BitShuffle (in org.xerial.snappy:snappy-java 1.1.10.7) 0.3.4,
+  libffi (in net.java.dev.jna:jna 5.17.0, in batmass-io 1.39.2) 3.4.4,
+  org.checkerframework:checker-qual 3.33.0
+  com.sun.xml.bind.jaxb:isorelax (in batmass-io 1.39.2) 20090621:
+    Copyright (c) 2001-2002, SourceForge ISO-RELAX Project (ASAMI Tomoharu, Daisuke Okajima, Kohsuke Kawaguchi, and MURATA Makoto)
+  JAXB Serializer of Arno Moonen (in batmass-io 1.39.2):
+    Copyright (c) 2013, Arno Moonen <info@arnom.nl>
+  org.apfloat:apfloat 1.10.1:
+    Copyright (c) 2021 Mikko Tommila
+  org.bouncycastle:bcprov-jdk18on 1.82:
+    Copyright (c) 2000-2023 The Legion of the Bouncy Castle Inc. (https://www.bouncycastle.org)
+  org.jsoup:jsoup 1.21.1:
+    Copyright (c) 2009-2025 Jonathan Hedley <https://jsoup.org/>
+  org.slf4j:slf4j-api 2.0.17, org.slf4j:slf4j-api (in batmass-io 1.39.2) 2.0.17:
+    Copyright (c) 2004-2022 QOS.ch Sarl (Switzerland)
+    All rights reserved.
+  org.slf4j:slf4j-reload4j 1.7.36:
+    Copyright (c) 2004-2022 QOS.ch Sarl (Switzerland)
+    All rights reserved.
+    Copyright (c) 2004-2007 QOS.ch
+[MIT AND BSD-3-Clause]
+  winpthreads (in org.xerial.snappy:snappy-java 1.1.10.7)
+[MIT-0]
+  org.reactivestreams:reactive-streams 1.0.4
+[MPL-1.1 OR GPL-3.0-only OR LGPL-3.0-only]
+  com.github.albfernandez:juniversalchardet 2.5.0:
+    Copyright (C) 1998, 2001 Netscape Communications Corporation; Copyright (C) 2005 Shy Shalom and Simon Montagu;
+    (C) Copyright 2006-2007 Kohei TAKETA (Java port); (C) Copyright 2016-2017 Alberto Fernández.
+[MPL-2.0]
+  Public Suffix List (in com.google.guava:guava 32.0.1-jre),
+  Public Suffix List (in com.google.guava:guava 33.4.6-jre, in batmass-io 1.39.2),
+  Public Suffix List (in okhttp 4.12.0)
+[NOASSERTION]
+  Microsoft C runtime (static libraries, in net.java.dev.jna:jna 5.17.0) (in batmass-io 1.39.2) MSVC 14.29
+[SunPro]
+  fdlibm (in batmass-io 1.39.2) 5.3
+[Unlicense]
+  io.github.bweng20:jSVGIcon 1.6
+
+Source code of the packages under CDDL, EPL, GPL, LGPL or MPL only
+  ch.qos.logback:logback-classic 1.5.32: https://repo1.maven.org/maven2/ch/qos/logback/logback-classic/1.5.32/logback-classic-1.5.32-sources.jar
+  ch.qos.logback:logback-classic (in batmass-io 1.39.2) 1.5.32: http://logback.qos.ch
+  ch.qos.logback:logback-core 1.5.32: https://repo1.maven.org/maven2/ch/qos/logback/logback-core/1.5.32/logback-core-1.5.32-sources.jar
+  ch.qos.logback:logback-core (in batmass-io 1.39.2) 1.5.32: http://logback.qos.ch
+  com.github.albfernandez:juniversalchardet 2.5.0: https://repo1.maven.org/maven2/com/github/albfernandez/juniversalchardet/2.5.0/juniversalchardet-2.5.0-sources.jar
+  com.github.pjfanning:jersey-json 1.22.0: https://repo1.maven.org/maven2/com/github/pjfanning/jersey-json/1.22.0/jersey-json-1.22.0-sources.jar
+  com.sun.jersey.contribs:jersey-guice 1.19.4: https://repo1.maven.org/maven2/com/sun/jersey/contribs/jersey-guice/1.19.4/jersey-guice-1.19.4-sources.jar
+  com.sun.jersey:jersey-client 1.19.4: https://repo1.maven.org/maven2/com/sun/jersey/jersey-client/1.19.4/jersey-client-1.19.4-sources.jar
+  com.sun.jersey:jersey-core 1.19.4: https://repo1.maven.org/maven2/com/sun/jersey/jersey-core/1.19.4/jersey-core-1.19.4-sources.jar
+  com.sun.jersey:jersey-server 1.19.4: https://repo1.maven.org/maven2/com/sun/jersey/jersey-server/1.19.4/jersey-server-1.19.4-sources.jar
+  com.sun.jersey:jersey-servlet 1.19.4: https://repo1.maven.org/maven2/com/sun/jersey/jersey-servlet/1.19.4/jersey-servlet-1.19.4-sources.jar
+  com.sun.xml.bind:jaxb-impl 2.2.3-1: https://repo1.maven.org/maven2/com/sun/xml/bind/jaxb-impl/2.2.3-1/jaxb-impl-2.2.3-1-sources.jar
+  javax.annotation:javax.annotation-api 1.3.2: https://repo1.maven.org/maven2/javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2-sources.jar
+  javax.servlet:javax.servlet-api 3.1.0: https://repo1.maven.org/maven2/javax/servlet/javax.servlet-api/3.1.0/javax.servlet-api-3.1.0-sources.jar
+  javax.ws.rs:jsr311-api 1.1.1: https://repo1.maven.org/maven2/javax/ws/rs/jsr311-api/1.1.1/jsr311-api-1.1.1-sources.jar
+  javax.xml.bind:jaxb-api 2.2.11: https://repo1.maven.org/maven2/javax/xml/bind/jaxb-api/2.2.11/jaxb-api-2.2.11-sources.jar
+  org.jfree:jfreechart 1.5.3: https://repo1.maven.org/maven2/org/jfree/jfreechart/1.5.3/jfreechart-1.5.3-sources.jar
+  org.jgrapht:jgrapht-core 1.5.2: https://repo1.maven.org/maven2/org/jgrapht/jgrapht-core/1.5.2/jgrapht-core-1.5.2-sources.jar
+  Public Suffix List (in com.google.guava:guava 32.0.1-jre): https://github.com/google/guava/blob/v32.0.1/guava/src/com/google/thirdparty/publicsuffix/PublicSuffixPatterns.java
+  Public Suffix List (in com.google.guava:guava 33.4.6-jre, in batmass-io 1.39.2): https://github.com/google/guava/blob/v33.4.6/guava/src/com/google/thirdparty/publicsuffix/PublicSuffixPatterns.java
+  Public Suffix List (in okhttp 4.12.0): https://github.com/lysine-dev/okhttp/blob/parent-4.12.0/okhttp/src/test/resources/okhttp3/internal/publicsuffix/public_suffix_list.dat
+
+Standard license texts, in license-texts/ at the top of FragPipe: Apache-1.1, Apache-2.0, BSD-2-Clause, BSD-3-Clause, BSD-3-Clause-Sun, BSL-1.0, CC-BY-2.0, CC-BY-2.5, CC-BY-4.0, CDDL-1.0, CDDL-1.1, Classpath-exception-2.0, EPL-1.0, EPL-2.0, GCC-exception-3.1, GPL-2.0-only, GPL-3.0-only, GPL-3.0-or-later, ISC, LGPL-2.1-only, LGPL-2.1-or-later, LGPL-3.0-only, LicenseRef-FragPipe-Supporting-Tools-Binary, LicenseRef-MinGW-w64-runtime, LicenseRef-Public-Domain, MIT, MIT-0, MPL-1.1, MPL-2.0, SunPro, Unlicense
+
+License files in the jars of lib/ (<jar>!/<path in the jar>)
+  audience-annotations-0.12.0.jar!/META-INF/NOTICE: org.apache.yetus:audience-annotations 0.12.0
+  avro-1.11.4.jar!/META-INF/NOTICE: org.apache.avro:avro 1.11.4
+  batmass-io-1.39.2.jar!/META-INF/NOTICE.md: org.glassfish.jaxb:jaxb-core (in batmass-io 1.39.2) 4.0.5, org.glassfish.jaxb:jaxb-runtime (in batmass-io 1.39.2) 4.0.5, org.glassfish.jaxb:txw2 (in batmass-io 1.39.2) 4.0.5
+  batmass-io-1.39.2.jar!/META-INF/NOTICE.txt: org.apache.commons:commons-csv (in batmass-io 1.39.2) 1.14.0
+  batmass-io-1.39.2.jar!/META-INF/maven/org.xerial/sqlite-jdbc/LICENSE.zentus: org.xerial:sqlite-jdbc (in batmass-io 1.39.2) 3.45.2.1-SNAPSHOT
+  checker-qual-3.33.0.jar!/META-INF/LICENSE.txt: org.checkerframework:checker-qual 3.33.0
+  commons-cli-1.9.0.jar!/META-INF/NOTICE.txt: commons-cli:commons-cli 1.9.0
+  commons-codec-1.19.0.jar!/META-INF/NOTICE.txt: commons-codec:commons-codec 1.19.0, commons-codec:commons-codec (in batmass-io 1.39.2) 1.18.0
+  commons-collections4-4.4.jar!/META-INF/NOTICE.txt: org.apache.commons:commons-collections4 4.4
+  commons-compress-1.28.0.jar!/META-INF/NOTICE.txt: org.apache.commons:commons-compress 1.28.0
+  commons-configuration2-2.10.1.jar!/META-INF/NOTICE.txt: org.apache.commons:commons-configuration2 2.10.1
+  commons-io-2.21.0.jar!/META-INF/NOTICE.txt: commons-io:commons-io 2.21.0
+  commons-lang3-3.20.0.jar!/META-INF/NOTICE.txt: org.apache.commons:commons-lang3 3.20.0
+  commons-logging-1.3.0.jar!/META-INF/NOTICE.txt: commons-logging:commons-logging 1.3.0
+  commons-math3-3.6.1.jar!/META-INF/LICENSE.txt: org.apache.commons:commons-math3 3.6.1
+  commons-math3-3.6.1.jar!/META-INF/NOTICE.txt: org.apache.commons:commons-math3 3.6.1
+  commons-net-3.9.0.jar!/META-INF/NOTICE.txt: commons-net:commons-net 3.9.0
+  commons-pool-1.6.jar!/META-INF/NOTICE.txt: commons-pool:commons-pool 1.6
+  commons-text-1.15.0.jar!/META-INF/NOTICE.txt: org.apache.commons:commons-text 1.15.0
+  curator-client-5.2.0.jar!/META-INF/NOTICE: org.apache.curator:curator-client 5.2.0
+  curator-framework-5.2.0.jar!/META-INF/NOTICE: org.apache.curator:curator-framework 5.2.0
+  curator-recipes-5.2.0.jar!/META-INF/NOTICE: org.apache.curator:curator-recipes 5.2.0
+  guice-4.2.3.jar!/META-INF/NOTICE: com.google.inject:guice 4.2.3
+  guice-servlet-4.2.3.jar!/META-INF/NOTICE: com.google.inject.extensions:guice-servlet 4.2.3
+  hadoop-annotations-3.4.3.jar!/META-INF/LICENSE.txt: org.apache.hadoop:hadoop-annotations 3.4.3, org.apache.hadoop:hadoop-auth 3.4.3, org.apache.hadoop:hadoop-common 3.4.3, org.apache.hadoop:hadoop-hdfs-client 3.4.3, org.apache.hadoop:hadoop-mapreduce-client-core 3.4.3, org.apache.hadoop:hadoop-yarn-api 3.4.3, org.apache.hadoop:hadoop-yarn-client 3.4.3, org.apache.hadoop:hadoop-yarn-common 3.4.3
+  hadoop-annotations-3.4.3.jar!/META-INF/NOTICE.txt: org.apache.hadoop:hadoop-annotations 3.4.3, org.apache.hadoop:hadoop-auth 3.4.3, org.apache.hadoop:hadoop-common 3.4.3, org.apache.hadoop:hadoop-hdfs-client 3.4.3, org.apache.hadoop:hadoop-mapreduce-client-core 3.4.3, org.apache.hadoop:hadoop-yarn-api 3.4.3, org.apache.hadoop:hadoop-yarn-client 3.4.3, org.apache.hadoop:hadoop-yarn-common 3.4.3
+  hadoop-shaded-guava-1.5.0.jar!/META-INF/LICENSE.txt: org.apache.hadoop.thirdparty:hadoop-shaded-guava 1.5.0, org.apache.hadoop.thirdparty:hadoop-shaded-protobuf_3_25 1.5.0
+  hadoop-shaded-guava-1.5.0.jar!/META-INF/NOTICE-binary: org.apache.hadoop.thirdparty:hadoop-shaded-guava 1.5.0, org.apache.hadoop.thirdparty:hadoop-shaded-protobuf_3_25 1.5.0
+  hadoop-shaded-guava-1.5.0.jar!/META-INF/licenses-binary/LICENSE.protobuf.txt: com.google.protobuf:protobuf-java (in batmass-io 1.39.2) 4.36.2, org.apache.hadoop.thirdparty:hadoop-shaded-guava 1.5.0, org.apache.hadoop.thirdparty:hadoop-shaded-protobuf_3_25 1.5.0
+  hipparchus-core-1.8.jar!/META-INF/LICENSE.txt: org.hipparchus:hipparchus-core 1.8, org.hipparchus:hipparchus-stat 1.8
+  hipparchus-core-1.8.jar!/META-INF/NOTICE.txt: org.hipparchus:hipparchus-core 1.8, org.hipparchus:hipparchus-stat 1.8
+  httpclient-4.5.13.jar!/META-INF/NOTICE: org.apache.httpcomponents:httpclient 4.5.13
+  httpcore-4.4.13.jar!/META-INF/NOTICE: org.apache.httpcomponents:httpcore 4.4.13
+  jackson-annotations-2.14.3.jar!/META-INF/NOTICE: com.fasterxml.jackson.core:jackson-annotations 2.14.3
+  jackson-core-2.14.3.jar!/META-INF/NOTICE: com.fasterxml.jackson.core:jackson-core 2.14.3
+  jackson-core-2.14.3.jar!/META-INF/fast_float-LICENSE: com.fasterxml.jackson.core:jackson-core 2.14.3
+  jackson-databind-2.14.3.jar!/META-INF/NOTICE: com.fasterxml.jackson.core:jackson-annotations (in org.apache.parquet:parquet-jackson 1.17.0) 2.19.2, com.fasterxml.jackson.core:jackson-databind 2.14.3, com.fasterxml.jackson.core:jackson-databind (in org.apache.parquet:parquet-jackson 1.17.0) 2.19.2
+  jackson-jaxrs-base-2.14.3.jar!/META-INF/LICENSE: com.fasterxml.jackson.jaxrs:jackson-jaxrs-base 2.14.3, com.fasterxml.jackson.jaxrs:jackson-jaxrs-json-provider 2.14.3
+  jackson-jaxrs-json-provider-2.14.3.jar!/META-INF/NOTICE: com.fasterxml.jackson.jaxrs:jackson-jaxrs-json-provider 2.14.3
+  jackson-module-jaxb-annotations-2.14.3.jar!/META-INF/LICENSE: com.fasterxml.jackson.module:jackson-module-jaxb-annotations 2.14.3
+  jackson-module-jaxb-annotations-2.14.3.jar!/META-INF/NOTICE: com.fasterxml.jackson.module:jackson-module-jaxb-annotations 2.14.3
+  jakarta.activation-api-1.2.2.jar!/META-INF/NOTICE.md: jakarta.activation:jakarta.activation-api 1.2.2
+  jakarta.xml.bind-api-2.3.3.jar!/META-INF/NOTICE.md: jakarta.xml.bind:jakarta.xml.bind-api 2.3.3
+  javax.annotation-api-1.3.2.jar!/META-INF/LICENSE.txt: javax.annotation:javax.annotation-api 1.3.2, javax.servlet:javax.servlet-api 3.1.0
+  jettison-1.5.4.jar!/META-INF/LICENSE: org.codehaus.jettison:jettison 1.5.4
+  jetty-client-9.4.57.v20241219.jar!/META-INF/LICENSE: org.eclipse.jetty.websocket:websocket-api 9.4.57.v20241219, org.eclipse.jetty.websocket:websocket-client 9.4.57.v20241219, org.eclipse.jetty.websocket:websocket-common 9.4.57.v20241219, org.eclipse.jetty:jetty-client 9.4.57.v20241219, org.eclipse.jetty:jetty-http 9.4.57.v20241219, org.eclipse.jetty:jetty-io 9.4.57.v20241219, org.eclipse.jetty:jetty-security 9.4.57.v20241219, org.eclipse.jetty:jetty-server 9.4.57.v20241219, org.eclipse.jetty:jetty-servlet 9.4.57.v20241219, org.eclipse.jetty:jetty-util 9.4.57.v20241219, org.eclipse.jetty:jetty-util-ajax 9.4.57.v20241219, org.eclipse.jetty:jetty-webapp 9.4.57.v20241219, org.eclipse.jetty:jetty-xml 9.4.57.v20241219
+  jetty-client-9.4.57.v20241219.jar!/META-INF/NOTICE.txt: org.eclipse.jetty.websocket:websocket-api 9.4.57.v20241219, org.eclipse.jetty.websocket:websocket-client 9.4.57.v20241219, org.eclipse.jetty.websocket:websocket-common 9.4.57.v20241219, org.eclipse.jetty:jetty-client 9.4.57.v20241219, org.eclipse.jetty:jetty-http 9.4.57.v20241219, org.eclipse.jetty:jetty-io 9.4.57.v20241219, org.eclipse.jetty:jetty-security 9.4.57.v20241219, org.eclipse.jetty:jetty-server 9.4.57.v20241219, org.eclipse.jetty:jetty-servlet 9.4.57.v20241219, org.eclipse.jetty:jetty-util 9.4.57.v20241219, org.eclipse.jetty:jetty-util-ajax 9.4.57.v20241219, org.eclipse.jetty:jetty-webapp 9.4.57.v20241219, org.eclipse.jetty:jetty-xml 9.4.57.v20241219
+  kerb-core-2.0.3.jar!/META-INF/NOTICE: org.apache.kerby:kerb-core 2.0.3
+  kerb-crypto-2.0.3.jar!/META-INF/NOTICE: org.apache.kerby:kerb-crypto 2.0.3
+  kerb-util-2.0.3.jar!/META-INF/NOTICE: org.apache.kerby:kerb-util 2.0.3
+  kerby-asn1-2.0.3.jar!/META-INF/NOTICE: org.apache.kerby:kerby-asn1 2.0.3
+  kerby-config-2.0.3.jar!/META-INF/NOTICE: org.apache.kerby:kerby-config 2.0.3
+  kerby-pkix-2.0.3.jar!/META-INF/NOTICE: org.apache.kerby:kerby-pkix 2.0.3
+  kerby-util-2.0.3.jar!/META-INF/NOTICE: org.apache.kerby:kerby-util 2.0.3
+  maven-artifact-3.9.14.jar!/META-INF/NOTICE: org.apache.maven:maven-artifact 3.9.14
+  okhttp-4.12.0.jar!/okhttp3/internal/publicsuffix/NOTICE: com.squareup.okhttp3:okhttp 4.12.0, Public Suffix List (in okhttp 4.12.0)
+  org-netbeans-swing-outline-RELEASE250.jar!/META-INF/LICENSE: org.netbeans.api:org-netbeans-swing-outline RELEASE250, org.netbeans.api:org-openide-util RELEASE250, org.netbeans.api:org-openide-util-lookup RELEASE250, org.netbeans.api:org-openide-util-ui RELEASE250
+  org-netbeans-swing-outline-RELEASE250.jar!/META-INF/NOTICE: org.netbeans.api:org-netbeans-swing-outline RELEASE250, org.netbeans.api:org-openide-util RELEASE250, org.netbeans.api:org-openide-util-lookup RELEASE250, org.netbeans.api:org-openide-util-ui RELEASE250
+  parquet-column-1.17.0.jar!/META-INF/LICENSE: org.apache.parquet:parquet-column 1.17.0
+  parquet-encoding-1.17.0.jar!/META-INF/LICENSE: org.apache.parquet:parquet-encoding 1.17.0
+  parquet-hadoop-1.17.0.jar!/META-INF/LICENSE: org.apache.parquet:parquet-hadoop 1.17.0
+  parquet-jackson-1.17.0.jar!/META-INF/FastDoubleParser-NOTICE: com.fasterxml.jackson.core:jackson-core (in org.apache.parquet:parquet-jackson 1.17.0) 2.19.2, org.apache.parquet:parquet-jackson 1.17.0
+  parquet-jackson-1.17.0.jar!/META-INF/LICENSE: org.apache.parquet:parquet-jackson 1.17.0
+  parquet-jackson-1.17.0.jar!/META-INF/NOTICE: com.fasterxml.jackson.core:jackson-core (in org.apache.parquet:parquet-jackson 1.17.0) 2.19.2, org.apache.parquet:parquet-jackson 1.17.0
+  parquet-jackson-1.17.0.jar!/META-INF/thirdparty-LICENSE: com.fasterxml.jackson.core:jackson-core (in org.apache.parquet:parquet-jackson 1.17.0) 2.19.2, org.apache.parquet:parquet-jackson 1.17.0
+  plexus-utils-3.6.0.jar!/META-INF/NOTICE: org.codehaus.plexus:plexus-utils 3.6.0
+  plexus-utils-3.6.0.jar!/licenses/extreme.indiana.edu.license.TXT: org.codehaus.plexus:plexus-utils 3.6.0
+  plexus-utils-3.6.0.jar!/licenses/javolution.license.TXT: org.codehaus.plexus:plexus-utils 3.6.0
+  reload4j-1.2.22.jar!/META-INF/NOTICE: ch.qos.reload4j:reload4j 1.2.22
+  rxjava-3.1.10.jar!/META-INF/COPYRIGHT: io.reactivex.rxjava3:rxjava 3.1.10
+  stax2-api-4.2.1.jar!/META-INF/LICENSE: org.codehaus.woodstox:stax2-api 4.2.1, org.codehaus.woodstox:stax2-api (in batmass-io 1.39.2) 4.2.2
+  woodstox-core-5.4.0.jar!/META-INF/LICENSE: com.fasterxml.woodstox:woodstox-core 5.4.0, com.fasterxml.woodstox:woodstox-core (in batmass-io 1.39.2) 7.1.0
+
+Other license texts
+
+====================================================================================================
+[1]
+  Base64 of Apache Commons Codec (in batmass-io 1.39.2)
+----------------------------------------------------------------------------------------------------
+Apache Commons Codec
+Copyright 2002-2013 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+src/test/org/apache/commons/codec/language/DoubleMetaphoneTest.java
+contains test data from http://aspell.net/test/orig/batch0.tab.
+Copyright (C) 2002 Kevin Atkinson (kevina@gnu.org)
+
+====================================================================================================
+[2]
+  batmass-io 1.39.2
+----------------------------------------------------------------------------------------------------
+batmass-io
+Copyright (C) 2015-2026 The Regents of the University of Michigan
+All rights reserved.
+
+====================================================================================================
+[3]
+  batmass-io 1.39.2
+----------------------------------------------------------------------------------------------------
+batmass-io 1.39.1: third-party notices
+
+The Java files of batmass-io that carry the Apache License 2.0 header, much of them from MSFTBX
+(https://github.com/chhh/MSFTBX) and MSNumpress, are under Apache-2.0 (license-texts/Apache-2.0.txt).
+
+umich/ms/util/jaxb/JAXBCollection.java and JaxbUtils.java are based on Serializer.java of
+https://gist.github.com/itavero/5858958. Copyright (c) 2013, Arno Moonen <info@arnom.nl>. MIT (license-texts/MIT.txt).
+
+====================================================================================================
+[4]
+  BitShuffle (in org.xerial.snappy:snappy-java 1.1.10.7) 0.3.4
+----------------------------------------------------------------------------------------------------
+Bitshuffle - Filter for improving compression of typed binary data.
+
+Copyright (c) 2014 Kiyoshi Masui (kiyo@physics.ubc.ca)
+
+[license-texts/MIT.txt]
+
+====================================================================================================
+[5]
+  cglib:cglib (in com.google.inject:guice 4.2.3) 3.3.0
+----------------------------------------------------------------------------------------------------
+This product includes software developed by
+The Apache Software Foundation (http://www.apache.org/).
+
+====================================================================================================
+[6]
+  ch.qos.logback:logback-classic 1.5.32, ch.qos.logback:logback-core 1.5.32:
+    Copyright (C) 1999-2024, QOS.ch. All rights reserved.
+    Copyright (C) 1999-2026, QOS.ch. All rights reserved.
+  ch.qos.logback:logback-classic (in batmass-io 1.39.2) 1.5.32,
+  ch.qos.logback:logback-core (in batmass-io 1.39.2) 1.5.32:
+    Copyright (C) 1999-2024, QOS.ch. All rights reserved.
+----------------------------------------------------------------------------------------------------
+Logback LICENSE
+---------------
+
+Logback: the reliable, generic, fast and flexible logging framework.
+
+This program and the accompanying materials are dual-licensed under
+either the terms of the Eclipse Public License v2.0 as published by
+the Eclipse Foundation
+
+  or (per the licensee's choosing)
+
+under the terms of the GNU Lesser General Public License version 2.1
+as published by the Free Software Foundation.
+
+====================================================================================================
+[7]
+  com.formdev:flatlaf 3.7
+----------------------------------------------------------------------------------------------------
+This software includes code from IntelliJ IDEA Community Edition
+Copyright (C) JetBrains s.r.o.
+https://www.jetbrains.com/idea/
+
+====================================================================================================
+[8]
+  com.formdev:flatlaf 3.7
+----------------------------------------------------------------------------------------------------
+minimal-json (https://github.com/ralfstx/minimal-json) in flatlaf 3.7: the notices of the files of
+flatlaf that come from it, each after the files that carry it.
+
+com/formdev/flatlaf/json/JsonHandler.java
+com/formdev/flatlaf/json/Location.java:
+
+/*******************************************************************************
+ * Copyright (c) 2016 EclipseSource.
+ *
+[license-texts/MIT.txt]
+ ******************************************************************************/
+
+com/formdev/flatlaf/json/JsonParser.java
+com/formdev/flatlaf/json/ParseException.java:
+
+/*******************************************************************************
+ * Copyright (c) 2013, 2016 EclipseSource.
+ *
+[license-texts/MIT.txt]
+ ******************************************************************************/
+
+====================================================================================================
+[9]
+  com.github.luben:zstd-jni 1.5.7-3
+----------------------------------------------------------------------------------------------------
+Copyright (c) 2015-present, Luben Karavelov/ All rights reserved.
+
+BSD-2-Clause License https://opensource.org/license/bsd-2-clause
+
+[license-texts/BSD-2-Clause.txt]
+
+====================================================================================================
+[10]
+  com.github.vlsi.mxgraph:jgraphx 4.2.2:
+    Copyright (c) 2001-2014, Vladimir Sitnikov
+    All rights reserved.
+    Copyright (c) 2001-2014, JGraph Ltd
+----------------------------------------------------------------------------------------------------
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above copyright
+      notice, this list of conditions and the following disclaimer in the
+      documentation and/or other materials provided with the distribution.
+    * Neither the name of the JGraph nor the
+      names of its contributors may be used to endorse or promote products
+      derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL JGRAPH BE LIABLE FOR ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+====================================================================================================
+[11]
+  com.github.vlsi.mxgraph:jgraphx 4.2.2
+----------------------------------------------------------------------------------------------------
+jgraphx's package com.mxgraph.util.svg and its classes mxPngEncodeParam and mxPngImageEncoder come from
+Apache Batik. Apache Batik's NOTICE file (https://github.com/apache/xmlgraphics-batik/blob/batik-1_7/NOTICE):
+
+Apache Batik
+Copyright 1999-2007 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+This software contains code from the World Wide Web Consortium (W3C) for the
+Document Object Model API (DOM API) and SVG Document Type Definition (DTD).
+
+This software contains code from the International Organisation for
+Standardization for the definition of character entities used in the software's
+documentation.
+
+This product includes images from the Tango Desktop Project
+(http://tango.freedesktop.org/).
+
+This product includes images from the Pasodoble Icon Theme
+(http://www.jesusda.com/projects/pasodoble).
+
+====================================================================================================
+[12]
+  com.github.vlsi.mxgraph:jgraphx 4.2.2
+----------------------------------------------------------------------------------------------------
+Licence (BSD):
+==============
+
+Copyright (c) 2004, Mikael Grev, MiG InfoCom AB. (base64 @ miginfocom . com)
+All rights reserved.
+
+[license-texts/BSD-3-Clause.txt]
+
+====================================================================================================
+[13]
+  com.google.code.findbugs:jsr305 3.0.2
+----------------------------------------------------------------------------------------------------
+Copyright (c) 2005 Brian Goetz
+Released under the Creative Commons Attribution License
+  (http://creativecommons.org/licenses/by/2.5)
+Official home: http://www.jcip.net
+
+====================================================================================================
+[14]
+  com.google.inject:guice 4.2.3
+----------------------------------------------------------------------------------------------------
+ ASM: a very small and fast Java bytecode manipulation framework
+ Copyright (c) 2000-2011 INRIA, France Telecom
+ All rights reserved.
+
+[license-texts/BSD-3-Clause.txt]
+
+====================================================================================================
+[15]
+  com.google.re2j:re2j 1.1
+----------------------------------------------------------------------------------------------------
+This is a work derived from Russ Cox's RE2 in Go, whose license
+http://golang.org/LICENSE is as follows:
+
+Copyright (c) 2009 The Go Authors. All rights reserved.
+
+[license-texts/BSD-3-Clause.txt]
+
+====================================================================================================
+[16]
+  com.jcraft:jsch 0.1.55
+----------------------------------------------------------------------------------------------------
+JSch 0.0.* was released under the GNU LGPL license.  Later, we have switched
+over to a BSD-style license.
+
+------------------------------------------------------------------------------
+Copyright (c) 2002-2015 Atsuhiko Yamanaka, JCraft,Inc.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+  1. Redistributions of source code must retain the above copyright notice,
+     this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in
+     the documentation and/or other materials provided with the distribution.
+
+  3. The names of the authors may not be used to endorse or promote products
+     derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED WARRANTIES,
+INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL JCRAFT,
+INC. OR ANY CONTRIBUTORS TO THIS SOFTWARE BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA,
+OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
+EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+====================================================================================================
+[17]
+  com.miglayout:miglayout-core 11.4.2, com.miglayout:miglayout-swing 11.4.2
+----------------------------------------------------------------------------------------------------
+ License (BSD):
+ ==============
+
+ Copyright (c) 2004, Mikael Grev, MiG InfoCom AB. (miglayout (at) miginfocom (dot) com)
+ All rights reserved.
+
+[license-texts/BSD-3-Clause.txt]
+
+====================================================================================================
+[18]
+  com.sun.istack:istack-commons-runtime (in batmass-io 1.39.2) 4.1.2
+----------------------------------------------------------------------------------------------------
+[//]: # " Copyright (c) 2018, 2020 Oracle and/or its affiliates. All rights reserved. "
+[//]: # "  "
+[//]: # " This program and the accompanying materials are made available under the "
+[//]: # " terms of the Eclipse Distribution License v. 1.0, which is available at "
+[//]: # " http://www.eclipse.org/org/documents/edl-v10.php. "
+[//]: # "  "
+[//]: # " SPDX-License-Identifier: BSD-3-Clause "
+
+# Notices for Eclipse Implementation of JAXB
+
+This content is produced and maintained by the Eclipse Implementation of JAXB
+project.
+
+* Project home: https://projects.eclipse.org/projects/ee4j.jaxb-impl
+
+## Trademarks
+
+Eclipse Implementation of JAXB is a trademark of the Eclipse Foundation.
+
+## Copyright
+
+All content is the property of the respective authors or their employers. For
+more information regarding authorship of content, please consult the listed
+source code repository logs.
+
+## Declared Project Licenses
+
+This program and the accompanying materials are made available under the terms
+of the Eclipse Distribution License v. 1.0 which is available at
+http://www.eclipse.org/org/documents/edl-v10.php.
+
+SPDX-License-Identifier: BSD-3-Clause
+
+## Source Code
+
+The project maintains the following source code repositories:
+
+* https://github.com/eclipse-ee4j/jaxb-ri
+* https://github.com/eclipse-ee4j/jaxb-istack-commons
+* https://github.com/eclipse-ee4j/jaxb-dtd-parser
+* https://github.com/eclipse-ee4j/jaxb-fi
+* https://github.com/eclipse-ee4j/jaxb-stax-ex
+* https://github.com/eclipse-ee4j/jax-rpc-ri
+
+## Third-party Content
+
+This project leverages the following third party content.
+
+Apache Ant (1.10.2)
+
+* License: Apache-2.0 AND W3C AND LicenseRef-Public-Domain
+
+Apache Ant (1.10.2)
+
+* License: Apache-2.0 AND W3C AND LicenseRef-Public-Domain
+
+Apache Felix (1.2.0)
+
+* License: Apache License, 2.0
+
+args4j (2.33)
+
+* License: MIT License
+
+dom4j (1.6.1)
+
+* License: Custom license based on Apache 1.1
+
+file-management (3.0.0)
+
+* License: Apache-2.0
+* Project: https://maven.apache.org/shared/file-management/
+* Source:
+   https://svn.apache.org/viewvc/maven/shared/tags/file-management-3.0.0/
+
+JUnit (4.12)
+
+* License: Eclipse Public License
+
+JUnit (4.12)
+
+* License: Eclipse Public License
+
+maven-compat (3.5.2)
+
+* License: Apache-2.0
+* Project: https://maven.apache.org/ref/3.5.2/maven-compat/
+* Source:
+   https://mvnrepository.com/artifact/org.apache.maven/maven-compat/3.5.2
+
+maven-core (3.5.2)
+
+* License: Apache-2.0
+* Project: https://maven.apache.org/ref/3.5.2/maven-core/index.html
+* Source: https://mvnrepository.com/artifact/org.apache.maven/maven-core/3.5.2
+
+maven-plugin-annotations (3.5)
+
+* License: Apache-2.0
+* Project: https://maven.apache.org/plugin-tools/maven-plugin-annotations/
+* Source:
+   https://github.com/apache/maven-plugin-tools/tree/master/maven-plugin-annotations
+
+maven-plugin-api (3.5.2)
+
+* License: Apache-2.0
+
+maven-resolver-api (1.1.1)
+
+* License: Apache-2.0
+
+maven-resolver-api (1.1.1)
+
+* License: Apache-2.0
+
+maven-resolver-connector-basic (1.1.1)
+
+* License: Apache-2.0
+
+maven-resolver-impl (1.1.1)
+
+* License: Apache-2.0
+
+maven-resolver-spi (1.1.1)
+
+* License: Apache-2.0
+
+maven-resolver-transport-file (1.1.1)
+
+* License: Apache-2.0
+* Project: https://maven.apache.org/resolver/maven-resolver-transport-file/
+* Source:
+   https://github.com/apache/maven-resolver/tree/master/maven-resolver-transport-file
+
+maven-resolver-util (1.1.1)
+
+* License: Apache-2.0
+
+maven-settings (3.5.2)
+
+* License: Apache-2.0
+* Source:
+   https://mvnrepository.com/artifact/org.apache.maven/maven-settings/3.5.2
+
+OSGi Service Platform Core Companion Code (6.0)
+
+* License: Apache License, 2.0
+
+plexus-archiver (3.5)
+
+* License: Apache-2.0
+* Project: https://codehaus-plexus.github.io/plexus-archiver/
+* Source: https://github.com/codehaus-plexus/plexus-archiver
+
+plexus-io (3.0.0)
+
+* License: Apache-2.0
+
+plexus-utils (3.1.0)
+
+* License: Apache- 2.0 or Apache- 1.1 or BSD or Public Domain or Indiana
+   University Extreme! Lab Software License V1.1.1 (Apache 1.1 style)
+
+relaxng-datatype (1.0)
+
+* License: New BSD license
+
+Sax (0.2)
+
+* License: SAX-PD
+* Project: http://www.megginson.com/downloads/SAX/
+* Source: http://sourceforge.net/project/showfiles.php?group_id=29449
+
+testng (6.14.2)
+
+* License: Apache-2.0 AND (MIT OR GPL-1.0+)
+* Project: https://testng.org/doc/index.html
+* Source: https://github.com/cbeust/testng
+
+wagon-http-lightweight (3.0.0)
+
+* License: Pending
+* Project: https://maven.apache.org/wagon/
+* Source:
+   https://mvnrepository.com/artifact/org.apache.maven.wagon/wagon-http-lightweight/3.0.0
+
+xz for java (1.8)
+
+* License: LicenseRef-Public-Domain
+
+## Cryptography
+
+Content may contain encryption software. The country in which you are currently
+may have restrictions on the import, possession, and use, and/or re-export to
+another country, of encryption software. BEFORE using any encryption software,
+please check the country's laws, regulations and policies concerning the import,
+possession, or use, and re-export of encryption software, to see if this is
+permitted.
+
+====================================================================================================
+[19]
+  com.sun.jersey:jersey-server 1.19.4
+----------------------------------------------------------------------------------------------------
+The ASM classes that jersey-server 1.19.4 holds (jersey.repackaged.org.objectweb.asm) carry this notice.
+TypePath and TypeReference carry it with "Copyright (c) 2000-2013 INRIA, France Telecom"; the others with
+the line below.
+
+ ASM: a very small and fast Java bytecode manipulation framework
+ Copyright (c) 2000-2011 INRIA, France Telecom
+ All rights reserved.
+
+[license-texts/BSD-3-Clause.txt]
+
+====================================================================================================
+[20]
+  com.sun.xml.bind.jaxb:isorelax (in batmass-io 1.39.2) 20090621
+----------------------------------------------------------------------------------------------------
+@(#)$Id: SchemaProvider.java,v 1.6 2003/05/30 23:46:32 kkawa Exp $
+
+Copyright 2001 Kohsuke KAWAGUCHI
+
+[license-texts/MIT.txt]
+
+====================================================================================================
+[21]
+  com.sun.xml.bind.jaxb:isorelax (in batmass-io 1.39.2) 20090621
+----------------------------------------------------------------------------------------------------
+@(#)$Id: Dispatcher.java,v 1.6 2003/05/30 23:46:32 kkawa Exp $
+
+Copyright 2001 MURATA Makoto, KAWAGUCHI Kohsuke
+
+[license-texts/MIT.txt]
+
+====================================================================================================
+[22]
+  com.sun.xml.bind.jaxb:isorelax (in batmass-io 1.39.2) 20090621
+----------------------------------------------------------------------------------------------------
+@(#)$Id: IslandSchema.java,v 1.5 2003/05/30 23:46:32 kkawa Exp $
+
+Copyright 2001 KAWAGUCHI Kohsuke
+
+[license-texts/MIT.txt]
+
+====================================================================================================
+[23]
+  commons-codec:commons-codec 1.19.0, commons-codec:commons-codec (in batmass-io 1.39.2) 1.18.0
+----------------------------------------------------------------------------------------------------
+Some portions of this file Copyright (c) 2004-2006 Intel Corporation
+and licensed under the BSD license.
+
+====================================================================================================
+[24]
+  commons-codec:commons-codec 1.19.0
+----------------------------------------------------------------------------------------------------
+org.apache.commons.codec.digest.PureJavaCrc32C, in the jar of commons-codec, carries this notice:
+
+  Some portions of this file Copyright (c) 2004-2006 Intel Corporation
+  and licensed under the BSD license.
+
+====================================================================================================
+[25]
+  commons-io:commons-io (in batmass-io 1.39.2) 2.18.0
+----------------------------------------------------------------------------------------------------
+Apache Commons IO
+Copyright 2002-2024 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (https://www.apache.org/).
+
+====================================================================================================
+[26]
+  dnsjava:dnsjava 3.6.1
+----------------------------------------------------------------------------------------------------
+Code of other projects in dnsjava 3.6.1; the rest of each file is under dnsjava's license, LICENSE
+beside this file.
+
+org/xbill/DNS/ZoneTransferIn.java:
+
+// Parts of this are derived from lib/dns/xfrin.c from BIND 9; its copyright
+// notice follows.
+
+/*
+ * Copyright (C) 1999-2001  Internet Software Consortium.
+ *
+[license-texts/ISC.txt]
+ */
+
+org/xbill/DNS/Tokenizer.java:
+
+// Copyright (C) 2003-2004 Nominum, Inc.
+//
+[license-texts/ISC.txt]
+
+NLnet Labs, in files under dnsjava's license (SPDX-License-Identifier: BSD-3-Clause):
+
+org/xbill/DNS/Message.java: Copyright (c) 2007-2023 NLnet Labs
+org/xbill/DNS/dnssec/AlgorithmRequirements.java: Copyright (c) 2007-2024 NLnet Labs
+org/xbill/DNS/dnssec/DnsSecVerifier.java: Copyright (c) 2007-2024 NLnet Labs
+org/xbill/DNS/dnssec/NSEC3ValUtils.java: Copyright (c) 2007-2024 NLnet Labs
+org/xbill/DNS/dnssec/ValUtils.java: Copyright (c) 2007-2024 NLnet Labs
+org/xbill/DNS/dnssec/ValidatingResolver.java: Copyright (c) 2007-2024 NLnet Labs
+
+====================================================================================================
+[27]
+  fdlibm (in batmass-io 1.39.2) 5.3
+----------------------------------------------------------------------------------------------------
+/* @(#)s_atan.c 1.3 95/01/18 */
+/*
+ * ====================================================
+ * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+ *
+[license-texts/SunPro.txt]
+ * ====================================================
+ *
+ */
+
+====================================================================================================
+[28]
+  fdlibm (in batmass-io 1.39.2) 5.3
+----------------------------------------------------------------------------------------------------
+/* @(#)e_log.c 1.3 95/01/18 */
+/*
+ * ====================================================
+ * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+ *
+[license-texts/SunPro.txt]
+ * ====================================================
+ */
+
+====================================================================================================
+[29]
+  fdlibm (in batmass-io 1.39.2) 5.3
+----------------------------------------------------------------------------------------------------
+/* @(#)e_exp.c 1.6 04/04/22 */
+/*
+ * ====================================================
+ * Copyright (C) 2004 by Sun Microsystems, Inc. All rights reserved.
+ *
+ * Permission to use, copy, modify, and distribute this
+ * software is freely granted, provided that this notice
+ * is preserved.
+ * ====================================================
+ */
+
+====================================================================================================
+[30]
+  io.airlift:aircompressor 2.0.2
+----------------------------------------------------------------------------------------------------
+Snappy Copyright Notices
+=========================
+
+* Copyright 2011 Dain Sundstrom <dain@iq80.com>
+* Copyright 2011, Google Inc.<opensource@google.com>
+
+
+Snappy License
+===============
+Copyright 2011, Google Inc.
+All rights reserved.
+
+[license-texts/BSD-3-Clause.txt]
+
+====================================================================================================
+[31]
+  io.dropwizard.metrics:metrics-core 3.2.4
+----------------------------------------------------------------------------------------------------
+Metrics
+Copyright 2010-2013 Coda Hale and Yammer, Inc.
+
+This product includes software developed by Coda Hale and Yammer, Inc.
+
+This product includes code derived from the JSR-166 project (ThreadLocalRandom, Striped64,
+LongAdder), which was released with the following comments:
+
+    Written by Doug Lea with assistance from members of JCP JSR-166
+    Expert Group and released to the public domain, as explained at
+    http://creativecommons.org/publicdomain/zero/1.0/
+
+====================================================================================================
+[32]
+  io.netty:netty-all 4.1.127.Final, io.netty:netty-buffer 4.1.127.Final,
+  io.netty:netty-codec 4.1.127.Final, io.netty:netty-codec-dns 4.1.127.Final,
+  io.netty:netty-codec-haproxy 4.1.127.Final, io.netty:netty-codec-http 4.1.127.Final,
+  io.netty:netty-codec-http2 4.1.127.Final, io.netty:netty-codec-memcache 4.1.127.Final,
+  io.netty:netty-codec-mqtt 4.1.127.Final, io.netty:netty-codec-redis 4.1.127.Final,
+  io.netty:netty-codec-smtp 4.1.127.Final, io.netty:netty-codec-socks 4.1.127.Final,
+  io.netty:netty-codec-stomp 4.1.127.Final, io.netty:netty-codec-xml 4.1.127.Final,
+  io.netty:netty-common 4.1.127.Final, io.netty:netty-handler 4.1.127.Final,
+  io.netty:netty-handler-proxy 4.1.127.Final, io.netty:netty-handler-ssl-ocsp 4.1.127.Final,
+  io.netty:netty-resolver 4.1.127.Final, io.netty:netty-resolver-dns 4.1.127.Final,
+  io.netty:netty-resolver-dns-classes-macos 4.1.127.Final,
+  io.netty:netty-resolver-dns-native-macos 4.1.127.Final, io.netty:netty-transport 4.1.127.Final,
+  io.netty:netty-transport-classes-epoll 4.1.127.Final,
+  io.netty:netty-transport-classes-kqueue 4.1.127.Final,
+  io.netty:netty-transport-native-epoll 4.1.127.Final,
+  io.netty:netty-transport-native-kqueue 4.1.127.Final,
+  io.netty:netty-transport-native-unix-common 4.1.127.Final,
+  io.netty:netty-transport-rxtx 4.1.127.Final, io.netty:netty-transport-sctp 4.1.127.Final,
+  io.netty:netty-transport-udt 4.1.127.Final
+----------------------------------------------------------------------------------------------------
+                            The Netty Project
+                            =================
+
+Please visit the Netty web site for more information:
+
+  * https://netty.io/
+
+Copyright 2014 The Netty Project
+
+The Netty Project licenses this file to you under the Apache License,
+version 2.0 (the "License"); you may not use this file except in compliance
+with the License. You may obtain a copy of the License at:
+
+  https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+License for the specific language governing permissions and limitations
+under the License.
+
+Also, please refer to each LICENSE.<component>.txt file, which is located in
+the 'license' directory of the distribution file, for the license terms of the
+components that this product depends on.
+
+-------------------------------------------------------------------------------
+This product contains the extensions to Java Collections Framework which has
+been derived from the works by JSR-166 EG, Doug Lea, and Jason T. Greene:
+
+  * LICENSE:
+    * license/LICENSE.jsr166y.txt (Public Domain)
+  * HOMEPAGE:
+    * http://gee.cs.oswego.edu/cgi-bin/viewcvs.cgi/jsr166/
+    * http://viewvc.jboss.org/cgi-bin/viewvc.cgi/jbosscache/experimental/jsr166/
+
+This product contains a modified version of Robert Harder's Public Domain
+Base64 Encoder and Decoder, which can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.base64.txt (Public Domain)
+  * HOMEPAGE:
+    * http://iharder.sourceforge.net/current/java/base64/
+
+This product contains a modified portion of 'Webbit', an event based
+WebSocket and HTTP server, which can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.webbit.txt (BSD License)
+  * HOMEPAGE:
+    * https://github.com/joewalnes/webbit
+
+This product contains a modified portion of 'SLF4J', a simple logging
+facade for Java, which can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.slf4j.txt (MIT License)
+  * HOMEPAGE:
+    * https://www.slf4j.org/
+
+This product contains a modified portion of 'Apache Harmony', an open source
+Java SE, which can be obtained at:
+
+  * NOTICE:
+    * license/NOTICE.harmony.txt
+  * LICENSE:
+    * license/LICENSE.harmony.txt (Apache License 2.0)
+  * HOMEPAGE:
+    * https://archive.apache.org/dist/harmony/
+
+This product contains a modified portion of 'jbzip2', a Java bzip2 compression
+and decompression library written by Matthew J. Francis. It can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.jbzip2.txt (MIT License)
+  * HOMEPAGE:
+    * https://code.google.com/p/jbzip2/
+
+This product contains a modified portion of 'libdivsufsort', a C API library to construct
+the suffix array and the Burrows-Wheeler transformed string for any input string of
+a constant-size alphabet written by Yuta Mori. It can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.libdivsufsort.txt (MIT License)
+  * HOMEPAGE:
+    * https://github.com/y-256/libdivsufsort
+
+This product contains a modified portion of Nitsan Wakart's 'JCTools', Java Concurrency Tools for the JVM,
+ which can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.jctools.txt (ASL2 License)
+  * HOMEPAGE:
+    * https://github.com/JCTools/JCTools
+
+This product optionally depends on 'JZlib', a re-implementation of zlib in
+pure Java, which can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.jzlib.txt (BSD style License)
+  * HOMEPAGE:
+    * http://www.jcraft.com/jzlib/
+
+This product optionally depends on 'Compress-LZF', a Java library for encoding and
+decoding data in LZF format, written by Tatu Saloranta. It can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.compress-lzf.txt (Apache License 2.0)
+  * HOMEPAGE:
+    * https://github.com/ning/compress
+
+This product optionally depends on 'lz4', a LZ4 Java compression
+and decompression library written by Adrien Grand. It can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.lz4.txt (Apache License 2.0)
+  * HOMEPAGE:
+    * https://github.com/jpountz/lz4-java
+
+This product optionally depends on 'lzma-java', a LZMA Java compression
+and decompression library, which can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.lzma-java.txt (Apache License 2.0)
+  * HOMEPAGE:
+    * https://github.com/jponge/lzma-java
+
+This product optionally depends on 'zstd-jni', a zstd-jni Java compression
+and decompression library, which can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.zstd-jni.txt (BSD)
+  * HOMEPAGE:
+    * https://github.com/luben/zstd-jni
+
+This product contains a modified portion of 'jfastlz', a Java port of FastLZ compression
+and decompression library written by William Kinney. It can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.jfastlz.txt (MIT License)
+  * HOMEPAGE:
+    * https://code.google.com/p/jfastlz/
+
+This product contains a modified portion of and optionally depends on 'Protocol Buffers', Google's data
+interchange format, which can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.protobuf.txt (New BSD License)
+  * HOMEPAGE:
+    * https://github.com/google/protobuf
+
+This product optionally depends on 'Bouncy Castle Crypto APIs' to generate
+a temporary self-signed X.509 certificate when the JVM does not provide the
+equivalent functionality.  It can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.bouncycastle.txt (MIT License)
+  * HOMEPAGE:
+    * https://www.bouncycastle.org/
+
+This product optionally depends on 'Snappy', a compression library produced
+by Google Inc, which can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.snappy.txt (New BSD License)
+  * HOMEPAGE:
+    * https://github.com/google/snappy
+
+This product optionally depends on 'JBoss Marshalling', an alternative Java
+serialization API, which can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.jboss-marshalling.txt (Apache License 2.0)
+  * HOMEPAGE:
+    * https://github.com/jboss-remoting/jboss-marshalling
+
+This product optionally depends on 'Caliper', Google's micro-
+benchmarking framework, which can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.caliper.txt (Apache License 2.0)
+  * HOMEPAGE:
+    * https://github.com/google/caliper
+
+This product optionally depends on 'Apache Commons Logging', a logging
+framework, which can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.commons-logging.txt (Apache License 2.0)
+  * HOMEPAGE:
+    * https://commons.apache.org/logging/
+
+This product optionally depends on 'Apache Log4J', a logging framework, which
+can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.log4j.txt (Apache License 2.0)
+  * HOMEPAGE:
+    * https://logging.apache.org/log4j/
+
+This product optionally depends on 'Aalto XML', an ultra-high performance
+non-blocking XML processor, which can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.aalto-xml.txt (Apache License 2.0)
+  * HOMEPAGE:
+    * https://wiki.fasterxml.com/AaltoHome
+
+This product contains a modified version of 'HPACK', a Java implementation of
+the HTTP/2 HPACK algorithm written by Twitter. It can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.hpack.txt (Apache License 2.0)
+  * HOMEPAGE:
+    * https://github.com/twitter/hpack
+
+This product contains a modified version of 'HPACK', a Java implementation of
+the HTTP/2 HPACK algorithm written by Cory Benfield. It can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.hyper-hpack.txt (MIT License)
+  * HOMEPAGE:
+    * https://github.com/python-hyper/hpack/
+
+This product contains a modified version of 'HPACK', a Java implementation of
+the HTTP/2 HPACK algorithm written by Tatsuhiro Tsujikawa. It can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.nghttp2-hpack.txt (MIT License)
+  * HOMEPAGE:
+    * https://github.com/nghttp2/nghttp2/
+
+This product contains a modified portion of 'Apache Commons Lang', a Java library
+provides utilities for the java.lang API, which can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.commons-lang.txt (Apache License 2.0)
+  * HOMEPAGE:
+    * https://commons.apache.org/proper/commons-lang/
+
+
+This product contains the Maven wrapper scripts from 'Maven Wrapper', that provides an easy way to ensure a user has everything necessary to run the Maven build.
+
+  * LICENSE:
+    * license/LICENSE.mvn-wrapper.txt (Apache License 2.0)
+  * HOMEPAGE:
+    * https://github.com/takari/maven-wrapper
+
+This product contains the dnsinfo.h header file, that provides a way to retrieve the system DNS configuration on MacOS.
+This private header is also used by Apple's open source
+ mDNSResponder (https://opensource.apple.com/tarballs/mDNSResponder/).
+
+ * LICENSE:
+    * license/LICENSE.dnsinfo.txt (Apple Public Source License 2.0)
+  * HOMEPAGE:
+    * https://www.opensource.apple.com/source/configd/configd-453.19/dnsinfo/dnsinfo.h
+
+This product optionally depends on 'Brotli4j', Brotli compression and
+decompression for Java., which can be obtained at:
+
+  * LICENSE:
+    * license/LICENSE.brotli4j.txt (Apache License 2.0)
+  * HOMEPAGE:
+    * https://github.com/hyperxpro/Brotli4j
+
+====================================================================================================
+[33]
+  io.netty:netty-codec 4.1.127.Final
+----------------------------------------------------------------------------------------------------
+The person or persons who have associated work with this document (the
+"Dedicator" or "Certifier") hereby either (a) certifies that, to the best of
+his knowledge, the work of authorship identified is in the public domain of
+the country from which the work is published, or (b) hereby dedicates whatever
+copyright the dedicators holds in the work of authorship identified below (the
+"Work") to the public domain. A certifier, moreover, dedicates any copyright
+interest he may have in the associated work, and for these purposes, is
+described as a "dedicator" below.
+
+A certifier has taken reasonable steps to verify the copyright status of this
+work. Certifier recognizes that his good faith efforts may not shield him from
+liability if in fact the work certified is not in the public domain.
+
+Dedicator makes this dedication for the benefit of the public at large and to
+the detriment of the Dedicator's heirs and successors. Dedicator intends this
+dedication to be an overt act of relinquishment in perpetuate of all present
+and future rights under copyright law, whether vested or contingent, in the
+Work. Dedicator understands that such relinquishment of all rights includes
+the relinquishment of all rights to enforce (by lawsuit or otherwise) those
+copyrights in the Work.
+
+Dedicator recognizes that, once placed in the public domain, the Work may be
+freely reproduced, distributed, transmitted, used, modified, built upon, or
+otherwise exploited by anyone for any purpose, commercial or non-commercial,
+and in any way, including by methods that have not yet been invented or
+conceived.
+
+====================================================================================================
+[34]
+  io.netty:netty-codec 4.1.127.Final
+----------------------------------------------------------------------------------------------------
+Protocol Buffers - Google's data interchange format
+Copyright 2013 Google Inc.  All rights reserved.
+https://developers.google.com/protocol-buffers/
+
+[license-texts/BSD-3-Clause.txt]
+
+Code generated by the Protocol Buffer compiler is owned by the owner
+of the input file used when generating it.  This code is not
+standalone and requires a support library to be linked with it.  This
+support library is itself covered by the above license.
+
+====================================================================================================
+[35]
+  io.netty:netty-codec-http 4.1.127.Final
+----------------------------------------------------------------------------------------------------
+Adaptation of https://bjoern.hoehrmann.de/utf-8/decoder/dfa/
+
+Copyright (c) 2008-2009 Bjoern Hoehrmann <bjoern@hoehrmann.de>
+
+[license-texts/MIT.txt]
+
+====================================================================================================
+[36]
+  io.netty:netty-codec-http 4.1.127.Final
+----------------------------------------------------------------------------------------------------
+(BSD License: https://www.opensource.org/licenses/bsd-license)
+
+Copyright (c) 2011, Joe Walnes, Aslak Hellesøy and contributors
+All rights reserved.
+
+[license-texts/BSD-3-Clause.txt]
+
+====================================================================================================
+[37]
+  io.netty:netty-common 4.1.127.Final
+----------------------------------------------------------------------------------------------------
+The person or persons who have associated work with this document (the
+"Dedicator" or "Certifier") hereby either (a) certifies that, to the best of
+his knowledge, the work of authorship identified is in the public domain of
+the country from which the work is published, or (b) hereby dedicates whatever
+copyright the dedicators holds in the work of authorship identified below (the
+"Work") to the public domain. A certifier, moreover, dedicates any copyright
+interest he may have in the associated work, and for these purposes, is
+described as a "dedicator" below.
+
+A certifier has taken reasonable steps to verify the copyright status of this
+work. Certifier recognizes that his good faith efforts may not shield him from
+liability if in fact the work certified is not in the public domain.
+
+Dedicator makes this dedication for the benefit of the public at large and to
+the detriment of the Dedicator's heirs and successors. Dedicator intends this
+dedication to be an overt act of relinquishment in perpetuity of all present
+and future rights under copyright law, whether vested or contingent, in the
+Work. Dedicator understands that such relinquishment of all rights includes
+the relinquishment of all rights to enforce (by lawsuit or otherwise) those
+copyrights in the Work.
+
+Dedicator recognizes that, once placed in the public domain, the Work may be
+freely reproduced, distributed, transmitted, used, modified, built upon, or
+otherwise exploited by anyone for any purpose, commercial or non-commercial,
+and in any way, including by methods that have not yet been invented or
+conceived.
+
+====================================================================================================
+[38]
+  io.netty:netty-common 4.1.127.Final
+----------------------------------------------------------------------------------------------------
+Apache Harmony
+
+Copyright 2006, 2010 The Apache Software Foundation.
+
+This product includes software developed at
+The Apache Software Foundation (https://www.apache.org/).
+
+====================================================================================================
+[39]
+  jakarta.activation:jakarta.activation-api (in batmass-io 1.39.2) 2.1.3
+----------------------------------------------------------------------------------------------------
+# Notices for Jakarta Activation
+
+This content is produced and maintained by the Jakarta Activation project.
+
+* Project home: https://projects.eclipse.org/projects/ee4j.jaf
+
+## Trademarks
+
+Jakarta Activation is a trademark of the Eclipse Foundation.
+
+## Copyright
+
+All content is the property of the respective authors or their employers. For
+more information regarding authorship of content, please consult the listed
+source code repository logs.
+
+## Declared Project Licenses
+
+This program and the accompanying materials are made available under the terms
+of the Eclipse Public License v. 2.0 which is available at
+https://www.eclipse.org/legal/epl-2.0, or the Eclipse Distribution License v1.0
+which is available at https://www.eclipse.org/org/documents/edl-v10.php. This
+Source Code may also be made available under the following Secondary Licenses
+when the conditions for such availability set forth in the Eclipse Public
+License v. 2.0 are satisfied: (secondary) GPL-2.0 with Classpath-exception-2.0
+which is available at https://openjdk.java.net/legal/gplv2+ce.html.
+
+SPDX-License-Identifier: EPL-2.0 OR BSD-3-Clause OR GPL-2.0-only with
+Classpath-exception-2.0
+
+## Source Code
+
+The project maintains the following source code repositories:
+
+* https://github.com/jakartaee/jaf-api
+* https://github.com/jakartaee/jaf-tck
+
+## Third-party Content
+
+This project leverages the following third party content.
+
+Apache Ant (1.9.6)
+
+* License: Apache License, 2.0, W3C License, Public Domain
+
+Apache Ant (1.9.6)
+
+* License: Apache License, 2.0, W3C License, Public Domain
+
+Apache commons-lang (3.5)
+
+* License: Apache-2.0
+
+font-awesome (4.7.0)
+
+* License: OFL-1.1 AND MIT
+
+jsoup (1.10.2)
+
+* License: MIT
+
+JTHarness (5.0)
+
+* License: (GPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0)
+* Project: https://wiki.openjdk.java.net/display/CodeTools/JT+Harness
+* Source: http://hg.openjdk.java.net/code-tools/jtharness/
+
+JUnit (4.12)
+
+* License: Eclipse Public License
+
+normalize.css (3.0.2)
+
+* License: MIT
+* Project: http://necolas.github.io/normalize.css/
+* Source: http://necolas.github.io/normalize.css/
+
+SigTest (4.0)
+
+* License: GPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+* Project: https://wiki.openjdk.java.net/display/CodeTools/sigtest
+* Source: http://hg.openjdk.java.net/code-tools/sigtest/file/c57f97e2ac2f
+
+## Cryptography
+
+Content may contain encryption software. The country in which you are currently
+may have restrictions on the import, possession, and use, and/or re-export to
+another country, of encryption software. BEFORE using any encryption software,
+please check the country's laws, regulations and policies concerning the import,
+possession, or use, and re-export of encryption software, to see if this is
+permitted.
+
+====================================================================================================
+[40]
+  jakarta.xml.bind:jakarta.xml.bind-api (in batmass-io 1.39.2) 4.0.2
+----------------------------------------------------------------------------------------------------
+[//]: # " Copyright (c) 2018, 2024 Oracle and/or its affiliates. All rights reserved. "
+[//]: # "  "
+[//]: # " This program and the accompanying materials are made available under the "
+[//]: # " terms of the Eclipse Distribution License v. 1.0, which is available at "
+[//]: # " http://www.eclipse.org/org/documents/edl-v10.php. "
+[//]: # "  "
+[//]: # " SPDX-License-Identifier: BSD-3-Clause "
+
+# Notices for Jakarta XML Binding
+
+This content is produced and maintained by the Jakarta XML Binding project.
+
+* Project home: https://projects.eclipse.org/projects/ee4j.jaxb
+
+## Trademarks
+
+Jakarta XML Binding™ is a trademark of the Eclipse Foundation.
+
+## Copyright
+
+All content is the property of the respective authors or their employers. For
+more information regarding authorship of content, please consult the listed
+source code repository logs.
+
+## Declared Project Licenses
+
+This program and the accompanying materials are made available under the terms
+of the Eclipse Distribution License v1.0 which is available at
+https://www.eclipse.org/org/documents/edl-v10.php.
+
+SPDX-License-Identifier: BSD-3-Clause
+
+## Source Code
+
+The project maintains the following source code repositories:
+
+* https://github.com/jakartaee/jaxb-api
+* https://github.com/jakartaee/jaxb-tck
+
+## Cryptography
+
+Content may contain encryption software. The country in which you are currently
+may have restrictions on the import, possession, and use, and/or re-export to
+another country, of encryption software. BEFORE using any encryption software,
+please check the country's laws, regulations and policies concerning the import,
+possession, or use, and re-export of encryption software, to see if this is
+permitted.
+
+====================================================================================================
+[41]
+  Javolution (in batmass-io 1.39.2) 6.0
+----------------------------------------------------------------------------------------------------
+/*
+ * Javolution - Java(tm) Solution for Real-Time and Embedded Systems
+ * Copyright (c) 2012, Javolution (http://javolution.org/)
+ * All rights reserved.
+ *
+[license-texts/BSD-2-Clause.txt]
+ */
+
+====================================================================================================
+[42]
+  libffi (in net.java.dev.jna:jna 5.17.0, in batmass-io 1.39.2) 3.4.4
+----------------------------------------------------------------------------------------------------
+libffi - Copyright (c) 1996-2022  Anthony Green, Red Hat, Inc and others.
+See source files for details.
+
+[license-texts/MIT.txt]
+
+====================================================================================================
+[43]
+  net.java.dev.jna:jna (in batmass-io 1.39.2) 5.17.0
+----------------------------------------------------------------------------------------------------
+SPDX-License-Identifier: Apache-2.0 OR LGPL-2.1-or-later
+
+Java Native Access (JNA) is licensed under the LGPL, version 2.1
+or later, or (from version 4.0 onward) the Apache License,
+version 2.0.
+
+You can freely decide which license you want to apply to the project.
+
+You may obtain a copy of the LGPL License at:
+
+http://www.gnu.org/licenses/licenses.html
+
+A copy is also included in the downloadable source code package
+containing JNA, in file "LGPL2.1", under the same directory
+as this file.
+
+You may obtain a copy of the Apache License at:
+
+http://www.apache.org/licenses/
+
+A copy is also included in the downloadable source code package
+containing JNA, in file "AL2.0", under the same directory
+as this file.
+
+Commercial support may be available, please e-mail
+twall[at]users[dot]sf[dot]net.
+
+====================================================================================================
+[44]
+  net.java.dev.msv:xsdlib (in batmass-io 1.39.2) 2022.7
+----------------------------------------------------------------------------------------------------
+/* ====================================================================
+ * The Apache Software License, Version 1.1
+ *
+ * Copyright (c) 2000 The Apache Software Foundation.  All rights
+ * reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution,
+ *    if any, must include the following acknowledgment:
+ *       "This product includes software developed by the
+ *        Apache Software Foundation (http://www.apache.org/)."
+ *    Alternately, this acknowledgment may appear in the software itself,
+ *    if and wherever such third-party acknowledgments normally appear.
+ *
+ * 4. The names "Apache" and "Apache Software Foundation" must
+ *    not be used to endorse or promote products derived from this
+ *    software without prior written permission. For written
+ *    permission, please contact apache@apache.org.
+ *
+ * 5. Products derived from this software may not be called "Apache",
+ *    nor may "Apache" appear in their name, without prior written
+ *    permission of the Apache Software Foundation.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL THE APACHE SOFTWARE FOUNDATION OR
+ * ITS CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ * ====================================================================
+ *
+ * This software consists of voluntary contributions made by many
+ * individuals on behalf of the Apache Software Foundation.  For more
+ * information on the Apache Software Foundation, please see
+ * <http://www.apache.org/>.
+ *
+ * Portions of this software are based upon public domain software
+ * originally written at the National Center for Supercomputing Applications,
+ * University of Illinois, Urbana-Champaign.
+ */
+
+====================================================================================================
+[45]
+  org.apache.commons:commons-pool2 (in batmass-io 1.39.2) 2.12.1
+----------------------------------------------------------------------------------------------------
+                                 Apache License
+[license-texts/Apache-2.0.txt]
+
+ APACHE COMMONS POOL DERIVATIVE WORKS:
+
+   The LinkedBlockingDeque implementation is based on an implementation written by
+   Doug Lea with assistance from members of JCP JSR-166 Expert Group and released
+   to the public domain, as explained at
+   http://creativecommons.org/licenses/publicdomain
+
+====================================================================================================
+[46]
+  org.apache.commons:commons-pool2 (in batmass-io 1.39.2) 2.12.1
+----------------------------------------------------------------------------------------------------
+Apache Commons Pool
+Copyright 2001-2025 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (https://www.apache.org/).
+
+====================================================================================================
+[47]
+  org.apache.hadoop:hadoop-common 3.4.3
+----------------------------------------------------------------------------------------------------
+org.apache.hadoop.util.PureJavaCrc32C, in the jar of hadoop-common, carries this notice:
+
+  Some portions of this file Copyright (c) 2004-2006 Intel Corportation
+  and licensed under the BSD license.
+
+====================================================================================================
+[48]
+  org.apache.hadoop:hadoop-common 3.4.3
+----------------------------------------------------------------------------------------------------
+Copyright (c) 2005, European Commission project OneLab under contract
+034819 (http://www.one-lab.org)
+All rights reserved.
+[license-texts/BSD-3-Clause.txt]
+
+====================================================================================================
+[49]
+  org.apache.hadoop:hadoop-yarn-common 3.4.3
+----------------------------------------------------------------------------------------------------
+Copyright JS Foundation and other contributors, https://js.foundation/
+
+[license-texts/MIT.txt]
+
+====================================================================================================
+[50]
+  org.apache.httpcomponents:httpclient 4.5.13
+----------------------------------------------------------------------------------------------------
+                                 Apache License
+[license-texts/Apache-2.0.txt]
+
+=========================================================================
+
+This project includes Public Suffix List copied from
+<https://publicsuffix.org/list/effective_tld_names.dat>
+licensed under the terms of the Mozilla Public License, v. 2.0
+
+Full license text: <http://mozilla.org/MPL/2.0/>
+
+[license-texts/MPL-2.0.txt]
+
+====================================================================================================
+[51]
+  org.apache.parquet:parquet-column 1.17.0, org.apache.parquet:parquet-common 1.17.0,
+  org.apache.parquet:parquet-encoding 1.17.0, org.apache.parquet:parquet-format-structures 1.17.0,
+  org.apache.parquet:parquet-hadoop 1.17.0
+----------------------------------------------------------------------------------------------------
+Apache Parquet Java
+Copyright 2014-2024 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+--------------------------------------------------------------------------------
+
+This product includes parquet-protobuf, initially developed by Lukas Nalezenc
+with the following copyright notice:
+
+  Copyright 2013 Lukas Nalezenec.
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+  http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+
+--------------------------------------------------------------------------------
+
+This product includes code from Apache Avro, which includes the following in
+its NOTICE file:
+
+  Apache Avro
+  Copyright 2010-2015 The Apache Software Foundation
+
+  This product includes software developed at
+  The Apache Software Foundation (http://www.apache.org/).
+
+--------------------------------------------------------------------------------
+
+This project includes code from Kite, developed at Cloudera, Inc. with
+the following copyright notice:
+
+| Copyright 2013 Cloudera Inc.
+|
+| Licensed under the Apache License, Version 2.0 (the "License");
+| you may not use this file except in compliance with the License.
+| You may obtain a copy of the License at
+|
+|   http://www.apache.org/licenses/LICENSE-2.0
+|
+| Unless required by applicable law or agreed to in writing, software
+| distributed under the License is distributed on an "AS IS" BASIS,
+| WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+| See the License for the specific language governing permissions and
+| limitations under the License.
+
+--------------------------------------------------------------------------------
+
+This project includes code from Netflix, Inc. with the following copyright
+notice:
+
+| Copyright 2016 Netflix, Inc.
+|
+| Licensed under the Apache License, Version 2.0 (the "License");
+| you may not use this file except in compliance with the License.
+| You may obtain a copy of the License at
+|
+|   http://www.apache.org/licenses/LICENSE-2.0
+|
+| Unless required by applicable law or agreed to in writing, software
+| distributed under the License is distributed on an "AS IS" BASIS,
+| WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+| See the License for the specific language governing permissions and
+| limitations under the License.
+
+====================================================================================================
+[52]
+  org.apache.parquet:parquet-common 1.17.0, org.apache.parquet:parquet-format-structures 1.17.0
+----------------------------------------------------------------------------------------------------
+                                 Apache License
+[license-texts/Apache-2.0.txt]
+
+--------------------------------------------------------------------------------
+
+This product includes code from Apache Avro.
+
+Copyright: 2014 The Apache Software Foundation.
+Home page: https://avro.apache.org/
+License: http://www.apache.org/licenses/LICENSE-2.0
+
+--------------------------------------------------------------------------------
+
+This project includes code from Daniel Lemire's JavaFastPFOR project. The
+"Lemire" bit packing source code produced by parquet-generator is derived from
+the JavaFastPFOR project.
+
+Copyright: 2013 Daniel Lemire
+Home page: http://lemire.me/en/
+Project page: https://github.com/lemire/JavaFastPFOR
+License: Apache License Version 2.0 http://www.apache.org/licenses/LICENSE-2.0
+
+--------------------------------------------------------------------------------
+
+This product includes code from Twitter's ElephantBird project.
+
+* parquet-hadoop's UnmaterializableRecordCounter.java includes code from
+  ElephantBird's LzoRecordReader.java
+
+Copyright: 2012-2014 Twitter
+Home page: https://github.com/twitter/elephant-bird
+License: http://www.apache.org/licenses/LICENSE-2.0
+
+====================================================================================================
+[53]
+  org.apache.parquet:parquet-format-structures 1.17.0
+----------------------------------------------------------------------------------------------------
+Apache Thrift
+Copyright (C) 2006 - 2019, The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+====================================================================================================
+[54]
+  org.apache.parquet:parquet-format-structures 1.17.0
+----------------------------------------------------------------------------------------------------
+                                 Apache License
+[license-texts/Apache-2.0.txt]
+
+--------------------------------------------------
+SOFTWARE DISTRIBUTED WITH THRIFT:
+
+The Apache Thrift software includes a number of subcomponents with
+separate copyright notices and license terms. Your use of the source
+code for the these subcomponents is subject to the terms and
+conditions of the following licenses.
+
+--------------------------------------------------
+Portions of the following files are licensed under the MIT License:
+
+  lib/erl/src/Makefile.am
+
+Please see doc/otp-base-license.txt for the full terms of this license.
+
+--------------------------------------------------
+For the aclocal/ax_boost_base.m4 and contrib/fb303/aclocal/ax_boost_base.m4 components:
+
+#   Copyright (c) 2007 Thomas Porschberg <thomas@randspringer.de>
+#
+#   Copying and distribution of this file, with or without
+#   modification, are permitted in any medium without royalty provided
+#   the copyright notice and this notice are preserved.
+
+--------------------------------------------------
+For the lib/nodejs/lib/thrift/json_parse.js:
+
+/*
+    json_parse.js
+    2015-05-02
+    Public Domain.
+    NO WARRANTY EXPRESSED OR IMPLIED. USE AT YOUR OWN RISK.
+
+*/
+(By Douglas Crockford <douglas@crockford.com>)
+
+--------------------------------------------------
+For lib/cpp/src/thrift/windows/SocketPair.cpp
+
+/* socketpair.c
+ * Copyright 2007 by Nathan C. Myers <ncm@cantrip.org>; some rights reserved.
+ * This code is Free Software.  It may be copied freely, in original or
+ * modified form, subject only to the restrictions that (1) the author is
+ * relieved from all responsibilities for any use for any purpose, and (2)
+ * this copyright notice must be retained, unchanged, in its entirety.  If
+ * for any reason the author might be held responsible for any consequences
+ * of copying or use, license is withheld.
+ */
+
+
+--------------------------------------------------
+For lib/py/compat/win32/stdint.h
+
+// ISO C9x  compliant stdint.h for Microsoft Visual Studio
+// Based on ISO/IEC 9899:TC2 Committee draft (May 6, 2005) WG14/N1124
+//
+//  Copyright (c) 2006-2008 Alexander Chemeris
+//
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that the following conditions are met:
+//
+//   1. Redistributions of source code must retain the above copyright notice,
+//      this list of conditions and the following disclaimer.
+//
+//   2. Redistributions in binary form must reproduce the above copyright
+//      notice, this list of conditions and the following disclaimer in the
+//      documentation and/or other materials provided with the distribution.
+//
+//   3. The name of the author may be used to endorse or promote products
+//      derived from this software without specific prior written permission.
+//
+// THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR IMPLIED
+// WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+// MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO
+// EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+// SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+// PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+// OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+// WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+// OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+// ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+///////////////////////////////////////////////////////////////////////////////
+
+
+--------------------------------------------------
+Codegen template in t_html_generator.h
+
+* Bootstrap v2.0.3
+*
+* Copyright 2012 Twitter, Inc
+* Licensed under the Apache License v2.0
+* http://www.apache.org/licenses/LICENSE-2.0
+*
+* Designed and built with all the love in the world @twitter by @mdo and @fat.
+
+---------------------------------------------------
+For t_cl_generator.cc
+
+ * Copyright (c) 2008- Patrick Collison <patrick@collison.ie>
+ * Copyright (c) 2006- Facebook
+
+---------------------------------------------------
+
+====================================================================================================
+[55]
+  org.apache.parquet:parquet-format-structures 1.17.0
+----------------------------------------------------------------------------------------------------
+Apache Parquet Format
+Copyright 2014 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+====================================================================================================
+[56]
+  org.apache.zookeeper:zookeeper 3.8.4, org.apache.zookeeper:zookeeper-jute 3.8.4
+----------------------------------------------------------------------------------------------------
+Apache ZooKeeper
+Copyright 2009-2023 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+This product includes software components originally
+developed for Airlift (https://github.com/airlift/airlift),
+licensed under the Apache 2.0 license. The licensing terms
+for Airlift code can be found at:
+https://github.com/airlift/airlift/blob/master/LICENSE
+
+This project also includes some files with the following licenses.
+
+These BSD licensed files:
+  ./zookeeper-client/zookeeper-client-c/src/hashtable/hashtable.c
+  ./zookeeper-client/zookeeper-client-c/src/hashtable/hashtable.h
+  ./zookeeper-client/zookeeper-client-c/src/hashtable/hashtable_itr.c
+  ./zookeeper-client/zookeeper-client-c/src/hashtable/hashtable_itr.h
+  ./zookeeper-client/zookeeper-client-c/src/hashtable/hashtable_private.h
+  ./zookeeper-contrib/zookeeper-contrib-loggraph/src/main/resources/webapp/org/apache/zookeeper/graph/resources/yui-min.js
+  ./zookeeper-docs/src/main/resources/markdown/skin/prototype.js
+
+These MIT licensed files:
+  ./zookeeper-contrib/zookeeper-contrib-loggraph/src/main/resources/webapp/org/apache/zookeeper/graph/resources/date.format.js
+  ./zookeeper-contrib/zookeeper-contrib-loggraph/src/main/resources/webapp/org/apache/zookeeper/graph/resources/g.bar.js
+  ./zookeeper-contrib/zookeeper-contrib-loggraph/src/main/resources/webapp/org/apache/zookeeper/graph/resources/g.dot.js
+  ./zookeeper-contrib/zookeeper-contrib-loggraph/src/main/resources/webapp/org/apache/zookeeper/graph/resources/g.line.js
+  ./zookeeper-contrib/zookeeper-contrib-loggraph/src/main/resources/webapp/org/apache/zookeeper/graph/resources/g.pie.js
+  ./zookeeper-contrib/zookeeper-contrib-loggraph/src/main/resources/webapp/org/apache/zookeeper/graph/resources/g.raphael.js
+  ./zookeeper-contrib/zookeeper-contrib-loggraph/src/main/resources/webapp/org/apache/zookeeper/graph/resources/raphael.js
+
+This Apache 2.0 licensed file:
+./zookeeper-contrib/zookeeper-contrib-zooinspector/src/main/java/com/nitido/utils/toaster/Toaster.java
+
+====================================================================================================
+[57]
+  org.codehaus.plexus:plexus-utils 3.6.0
+----------------------------------------------------------------------------------------------------
+/********************************************************************************
+ * CruiseControl, a Continuous Integration Toolkit
+ * Copyright (c) 2001-2003, ThoughtWorks, Inc.
+ * 651 W Washington Ave. Suite 500
+ * Chicago, IL 60661 USA
+ * All rights reserved.
+ *
+[license-texts/BSD-3-Clause.txt]
+ ********************************************************************************/
+
+====================================================================================================
+[58]
+  org.codehaus.plexus:plexus-utils 3.6.0
+----------------------------------------------------------------------------------------------------
+Indiana University Extreme! Lab Software License, Version 1.2 Copyright (C) 2003 The Trustees of Indiana University.
+All rights reserved. Redistribution and use in source and binary forms, with or without modification, are permitted
+provided that the following conditions are met: 1) All redistributions of source code must retain the above copyright
+notice, the list of authors in the original source code, this list of conditions and the disclaimer listed in this
+license; 2) All redistributions in binary form must reproduce the above copyright notice, this list of conditions and
+the disclaimer listed in this license in the documentation and/or other materials provided with the distribution; 3)
+Any documentation included with all redistributions must include the following acknowledgement: "This product
+includes software developed by the Indiana University Extreme! Lab. For further information please visit
+http://www.extreme.indiana.edu/" Alternatively, this acknowledgment may appear in the software itself, and wherever
+such third-party acknowledgments normally appear. 4) The name "Indiana University" or "Indiana University Extreme!
+Lab" shall not be used to endorse or promote products derived from this software without prior written permission
+from Indiana University. For written permission, please contact http://www.extreme.indiana.edu/. 5) Products derived
+from this software may not use "Indiana University" name nor may "Indiana University" appear in their name, without
+prior written permission of the Indiana University. Indiana University provides no reassurances that the source code
+provided does not infringe the patent or any other intellectual property rights of any other entity. Indiana
+University disclaims any liability to any recipient for claims brought by any other entity based on infringement of
+intellectual property rights or otherwise. LICENSEE UNDERSTANDS THAT SOFTWARE IS PROVIDED "AS IS" FOR WHICH NO
+WARRANTIES AS TO CAPABILITIES OR ACCURACY ARE MADE. INDIANA UNIVERSITY GIVES NO WARRANTIES AND MAKES NO
+REPRESENTATION THAT SOFTWARE IS FREE OF INFRINGEMENT OF THIRD PARTY PATENT, COPYRIGHT, OR OTHER PROPRIETARY RIGHTS.
+INDIANA UNIVERSITY MAKES NO WARRANTIES THAT SOFTWARE IS FREE FROM "BUGS", "VIRUSES", "TROJAN HORSES", "TRAP
+DOORS", "WORMS", OR OTHER HARMFUL CODE. LICENSEE ASSUMES THE ENTIRE RISK AS TO THE PERFORMANCE OF SOFTWARE AND/OR
+ASSOCIATED MATERIALS, AND TO THE PERFORMANCE AND VALIDITY OF INFORMATION GENERATED USING SOFTWARE.
+
+====================================================================================================
+[59]
+  org.codehaus.plexus:plexus-utils 3.6.0
+----------------------------------------------------------------------------------------------------
+The Apache Software License, Version 1.1, in plexus-utils 3.6.0: the notices of the files that carry
+it, each after the files that carry it.
+
+org/codehaus/plexus/util/DirectoryScanner.java:
+
+/*
+ * The Apache Software License, Version 1.1
+ *
+ * Copyright (c) 2000-2003 The Apache Software Foundation.  All rights
+ * reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution, if
+ *    any, must include the following acknowledgement:
+ *       "This product includes software developed by the
+ *        Apache Software Foundation (http://www.codehaus.org/)."
+ *    Alternately, this acknowledgement may appear in the software itself,
+ *    if and wherever such third-party acknowledgements normally appear.
+ *
+ * 4. The names "Ant" and "Apache Software
+ *    Foundation" must not be used to endorse or promote products derived
+ *    from this software without prior written permission. For written
+ *    permission, please contact codehaus@codehaus.org.
+ *
+ * 5. Products derived from this software may not be called "Apache"
+ *    nor may "Apache" appear in their names without prior written
+ *    permission of the Apache Group.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL THE APACHE SOFTWARE FOUNDATION OR
+ * ITS CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ * ====================================================================
+ *
+ * This software consists of voluntary contributions made by many
+ * individuals on behalf of the Apache Software Foundation.  For more
+ * information on the Apache Software Foundation, please see
+ * <http://www.codehaus.org/>.
+ */
+
+org/codehaus/plexus/util/ExceptionUtils.java:
+
+/* ====================================================================
+ * The Apache Software License, Version 1.1
+ *
+ * Copyright (c) 2002-2003 The Apache Software Foundation.  All rights
+ * reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution, if
+ *    any, must include the following acknowledgement:
+ *       "This product includes software developed by the
+ *        Apache Software Foundation (http://www.codehaus.org/)."
+ *    Alternately, this acknowledgement may appear in the software itself,
+ *    if and wherever such third-party acknowledgements normally appear.
+ *
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
+ *    Foundation" must not be used to endorse or promote products derived
+ *    from this software without prior written permission. For written
+ *    permission, please contact codehaus@codehaus.org.
+ *
+ * 5. Products derived from this software may not be called "Apache"
+ *    nor may "Apache" appear in their names without prior written
+ *    permission of the Apache Software Foundation.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL THE APACHE SOFTWARE FOUNDATION OR
+ * ITS CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ * ====================================================================
+ *
+ * This software consists of voluntary contributions made by many
+ * individuals on behalf of the Apache Software Foundation.  For more
+ * information on the Apache Software Foundation, please see
+ * <http://www.codehaus.org/>.
+ */
+
+org/codehaus/plexus/util/Expand.java:
+
+/*
+ * The Apache Software License, Version 1.1
+ *
+ * Copyright (c) 2000-2002 The Apache Software Foundation.  All rights
+ * reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution, if
+ *    any, must include the following acknowledgement:
+ *       "This product includes software developed by the
+ *        Apache Software Foundation (http://www.codehaus.org/)."
+ *    Alternately, this acknowledgement may appear in the software itself,
+ *    if and wherever such third-party acknowledgements normally appear.
+ *
+ * 4. The names "The Jakarta Project", "Ant", and "Apache Software
+ *    Foundation" must not be used to endorse or promote products derived
+ *    from this software without prior written permission. For written
+ *    permission, please contact codehaus@codehaus.org.
+ *
+ * 5. Products derived from this software may not be called "Apache"
+ *    nor may "Apache" appear in their names without prior written
+ *    permission of the Apache Group.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL THE APACHE SOFTWARE FOUNDATION OR
+ * ITS CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ * ====================================================================
+ *
+ * This software consists of voluntary contributions made by many
+ * individuals on behalf of the Apache Software Foundation.  For more
+ * information on the Apache Software Foundation, please see
+ * <http://www.codehaus.org/>.
+ */
+
+org/codehaus/plexus/util/FileUtils.java:
+
+/* ====================================================================
+ * The Apache Software License, Version 1.1
+ *
+ * Copyright (c) 2001 The Apache Software Foundation.  All rights
+ * reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution,
+ *    if any, must include the following acknowledgment:
+ *       "This product includes software developed by the
+ *        Apache Software Foundation (http://www.codehaus.org/)."
+ *    Alternately, this acknowledgment may appear in the software itself,
+ *    if and wherever such third-party acknowledgments normally appear.
+ *
+ * 4. The names "Apache" and "Apache Software Foundation" and
+ *    "Apache Turbine" must not be used to endorse or promote products
+ *    derived from this software without prior written permission. For
+ *    written permission, please contact codehaus@codehaus.org.
+ *
+ * 5. Products derived from this software may not be called "Apache",
+ *    "Apache Turbine", nor may "Apache" appear in their name, without
+ *    prior written permission of the Apache Software Foundation.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL THE APACHE SOFTWARE FOUNDATION OR
+ * ITS CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ * ====================================================================
+ *
+ * This software consists of voluntary contributions made by many
+ * individuals on behalf of the Apache Software Foundation.  For more
+ * information on the Apache Software Foundation, please see
+ * <http://www.codehaus.org/>.
+ *
+ */
+
+org/codehaus/plexus/util/IOUtil.java:
+
+/* ====================================================================
+ * The Apache Software License, Version 1.1
+ *
+ * Copyright (c) 2001 The Apache Software Foundation.  All rights
+ * reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution,
+ *    if any, must include the following acknowledgment:
+ *       "This product includes software developed by the
+ *        Apache Software Foundation (http://www.codehaus.org/)."
+ *    Alternately, this acknowledgment may appear in the software itself,
+ *    if and wherever such third-party acknowledgments normally appear.
+ *
+ * 4. The names "Apache" and "Apache Software Foundation" and
+ *    "Apache Turbine" must not be used to endorse or promote products
+ *    derived from this software without prior written permission. For
+ *    written permission, please contact codehaus@codehaus.org.
+ *
+ * 5. Products derived from this software may not be called "Apache",
+ *    "Apache Turbine", nor may "Apache" appear in their name, without
+ *    prior written permission of the Apache Software Foundation.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL THE APACHE SOFTWARE FOUNDATION OR
+ * ITS CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ * ====================================================================
+ *
+ * This software consists of voluntary contributions made by many
+ * individuals on behalf of the Apache Software Foundation.  For more
+ * information on the Apache Software Foundation, please see
+ * <http://www.codehaus.org/>.
+ */
+
+org/codehaus/plexus/util/InterpolationFilterReader.java
+org/codehaus/plexus/util/SelectorUtils.java:
+
+/*
+ * The Apache Software License, Version 1.1
+ *
+ * Copyright (c) 2002-2003 The Apache Software Foundation.  All rights
+ * reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution, if
+ *    any, must include the following acknowledgement:
+ *       "This product includes software developed by the
+ *        Apache Software Foundation (http://www.codehaus.org/)."
+ *    Alternately, this acknowledgement may appear in the software itself,
+ *    if and wherever such third-party acknowledgements normally appear.
+ *
+ * 4. The names "Ant" and "Apache Software
+ *    Foundation" must not be used to endorse or promote products derived
+ *    from this software without prior written permission. For written
+ *    permission, please contact codehaus@codehaus.org.
+ *
+ * 5. Products derived from this software may not be called "Apache"
+ *    nor may "Apache" appear in their names without prior written
+ *    permission of the Apache Group.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL THE APACHE SOFTWARE FOUNDATION OR
+ * ITS CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ * ====================================================================
+ *
+ * This software consists of voluntary contributions made by many
+ * individuals on behalf of the Apache Software Foundation.  For more
+ * information on the Apache Software Foundation, please see
+ * <http://www.codehaus.org/>.
+ */
+
+org/codehaus/plexus/util/Os.java:
+
+/*
+ * The Apache Software License, Version 1.1
+ *
+ * Copyright (c) 2001-2003 The Apache Software Foundation.  All rights
+ * reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution, if
+ *    any, must include the following acknowledgement:
+ *       "This product includes software developed by the
+ *        Apache Software Foundation (http://www.apache.org/)."
+ *    Alternately, this acknowledgement may appear in the software itself,
+ *    if and wherever such third-party acknowledgements normally appear.
+ *
+ * 4. The names "Ant" and "Apache Software
+ *    Foundation" must not be used to endorse or promote products derived
+ *    from this software without prior written permission. For written
+ *    permission, please contact apache@apache.org.
+ *
+ * 5. Products derived from this software may not be called "Apache"
+ *    nor may "Apache" appear in their names without prior written
+ *    permission of the Apache Group.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL THE APACHE SOFTWARE FOUNDATION OR
+ * ITS CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ * ====================================================================
+ *
+ * This software consists of voluntary contributions made by many
+ * individuals on behalf of the Apache Software Foundation.  For more
+ * information on the Apache Software Foundation, please see
+ * <http://www.apache.org/>.
+ */
+
+org/codehaus/plexus/util/StringInputStream.java:
+
+/* ====================================================================
+ * The Apache Software License, Version 1.1
+ *
+ * Copyright (c) 2001 The Apache Software Foundation.  All rights
+ * reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution,
+ *    if any, must include the following acknowledgment:
+ *       "This product includes software developed by the
+ *        Apache Software Foundation (http://www.codehaus.org/)."
+ *    Alternately, this acknowledgment may appear in the software itself,
+ *    if and wherever such third-party acknowledgments normally appear.
+ *
+ * 4. The names "Apache" and "Apache Software Foundation" and
+ *    "Apache MavenSession" must not be used to endorse or promote products
+ *    derived from this software without prior written permission. For
+ *    written permission, please contact codehaus@codehaus.org.
+ *
+ * 5. Products derived from this software may not be called "Apache",
+ *    "Apache MavenSession", nor may "Apache" appear in their name, without
+ *    prior written permission of the Apache Software Foundation.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL THE APACHE SOFTWARE FOUNDATION OR
+ * ITS CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ * ====================================================================
+ *
+ * This software consists of voluntary contributions made by many
+ * individuals on behalf of the Apache Software Foundation.  For more
+ * information on the Apache Software Foundation, please see
+ * <http://www.codehaus.org/>.
+ *
+ * ====================================================================
+ */
+
+org/codehaus/plexus/util/StringUtils.java:
+
+/* ====================================================================
+ * The Apache Software License, Version 1.1
+ *
+ * Copyright (c) 2002 The Apache Software Foundation.  All rights
+ * reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution, if
+ *    any, must include the following acknowledgement:
+ *       "This product includes software developed by the
+ *        Apache Software Foundation (http://www.codehaus.org/)."
+ *    Alternately, this acknowledgement may appear in the software itself,
+ *    if and wherever such third-party acknowledgements normally appear.
+ *
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
+ *    Foundation" must not be used to endorse or promote products derived
+ *    from this software without prior written permission. For written
+ *    permission, please contact codehaus@codehaus.org.
+ *
+ * 5. Products derived from this software may not be called "Apache"
+ *    nor may "Apache" appear in their names without prior written
+ *    permission of the Apache Software Foundation.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL THE APACHE SOFTWARE FOUNDATION OR
+ * ITS CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ * ====================================================================
+ *
+ * This software consists of voluntary contributions made by many
+ * individuals on behalf of the Apache Software Foundation.  For more
+ * information on the Apache Software Foundation, please see
+ * <http://www.codehaus.org/>.
+ */
+
+====================================================================================================
+[60]
+  org.codehaus.woodstox:stax2-api 4.2.1
+----------------------------------------------------------------------------------------------------
+The BSD 2-Clause License of stax2-api 4.2.1.
+
+Copyright (c) 2010- FasterXML.com
+
+[license-texts/BSD-2-Clause.txt]
+
+====================================================================================================
+[61]
+  org.eclipse.angus:angus-activation (in batmass-io 1.39.2) 2.0.2
+----------------------------------------------------------------------------------------------------
+# Notices for Eclipse Angus
+
+This content is produced and maintained by the Eclipse Angus project.
+
+* Project home: https://projects.eclipse.org/projects/ee4j.angus
+
+## Trademarks
+
+Eclipse Angus is a trademark of the Eclipse Foundation.
+
+## Copyright
+
+All content is the property of the respective authors or their employers. For
+more information regarding authorship of content, please consult the listed
+source code repository logs.
+
+## Declared Project Licenses
+
+This program and the accompanying materials are made available under the terms
+of the Eclipse Distribution License v1.0 which is available at
+https://www.eclipse.org/org/documents/edl-v10.php.
+
+SPDX-License-Identifier: BSD-3-Clause
+
+## Source Code
+
+The project maintains the following source code repositories:
+
+* https://github.com/eclipse-ee4j/angus-activation
+* https://github.com/eclipse-ee4j/angus-mail
+
+## Third-party Content
+
+This project leverages the following third party content.
+
+None
+
+## Cryptography
+
+Content may contain encryption software. The country in which you are currently
+may have restrictions on the import, possession, and use, and/or re-export to
+another country, of encryption software. BEFORE using any encryption software,
+please check the country's laws, regulations and policies concerning the import,
+possession, or use, and re-export of encryption software, to see if this is
+permitted.
+
+====================================================================================================
+[62]
+  org.hipparchus:hipparchus-core 1.8
+----------------------------------------------------------------------------------------------------
+org.hipparchus.exception.UTF8Control, in the jar of hipparchus-core, is adapted from BalusC's answer
+(https://stackoverflow.com/a/4660195) to the Stack Overflow question "How to use UTF-8 in resource properties with
+ResourceBundle" (https://stackoverflow.com/questions/4659929), under the Creative Commons Attribution-ShareAlike 2.5
+license (https://creativecommons.org/licenses/by-sa/2.5/), whose text is license-texts/CC-BY-SA-2.5.txt at the top
+of FragPipe.
+
+====================================================================================================
+[63]
+  org.jetbrains.kotlin:kotlin-stdlib 2.1.21,
+  org.jetbrains.kotlin:kotlin-stdlib (in batmass-io 1.39.2) 2.1.0:
+    Copyright 2010-2024 JetBrains s.r.o and respective authors and developers
+  org.jetbrains.kotlin:kotlin-stdlib-jdk7 1.8.21, org.jetbrains.kotlin:kotlin-stdlib-jdk8 1.8.21:
+    Copyright 2010-2023 JetBrains s.r.o and respective authors and developers
+----------------------------------------------------------------------------------------------------
+   =========================================================================
+   ==  NOTICE file corresponding to the section 4 d of                    ==
+   ==  the Apache License, Version 2.0,                                   ==
+   ==  in this case for the Kotlin Compiler distribution.                 ==
+   =========================================================================
+
+   Kotlin Compiler
+
+====================================================================================================
+[64]
+  org.jetbrains.kotlin:kotlin-stdlib 2.1.21
+----------------------------------------------------------------------------------------------------
+Copyright (c) 2007-present, Stephen Colebourne & Michael Nascimento Santos.
+
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice,
+  this list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of JSR-310 nor the names of its contributors
+  may be used to endorse or promote products derived from this software
+  without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
+CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+====================================================================================================
+[65]
+  org.jfree:jfreechart 1.5.3
+----------------------------------------------------------------------------------------------------
+ ===========================================================
+JFreeChart : a free chart library for the Java(tm) platform
+===========================================================
+
+(C) Copyright 2000-2020, by Object Refinery Limited and Contributors.
+
+Project Info:  http://www.jfree.org/jfreechart/index.html
+
+JSON.simple
+-----------
+The code in this file originates from the JSON.simple project by
+FangYidong<fangyidong@yahoo.com.cn>:
+
+    https://code.google.com/p/json-simple/
+
+which is licensed under the Apache Software License version 2.0.
+
+It has been modified locally and repackaged under
+org.jfree.data.json.impl.* to avoid conflicts with any other version that
+may be present on the classpath.
+
+====================================================================================================
+[66]
+  org.jline:jline 3.9.0, org.jline:jline-builtins (in org.jline:jline 3.9.0) 3.9.0,
+  org.jline:jline-reader (in org.jline:jline 3.9.0) 3.9.0,
+  org.jline:jline-remote-ssh (in org.jline:jline 3.9.0) 3.9.0,
+  org.jline:jline-remote-telnet (in org.jline:jline 3.9.0) 3.9.0,
+  org.jline:jline-style (in org.jline:jline 3.9.0) 3.9.0,
+  org.jline:jline-terminal (in org.jline:jline 3.9.0) 3.9.0,
+  org.jline:jline-terminal-jansi (in org.jline:jline 3.9.0) 3.9.0,
+  org.jline:jline-terminal-jna (in org.jline:jline 3.9.0) 3.9.0
+----------------------------------------------------------------------------------------------------
+Copyright (c) 2002-2018, the original author or authors.
+All rights reserved.
+
+http://www.opensource.org/licenses/bsd-license.php
+
+[license-texts/BSD-3-Clause.txt]
+
+====================================================================================================
+[67]
+  org.jline:jline 3.9.0
+----------------------------------------------------------------------------------------------------
+jline's org.jline.builtins.Options comes from Apache Felix Gogo Shell, and org.jline.reader.EOFError and
+SyntaxError from Apache Felix Gogo Runtime. Their NOTICE files
+(https://github.com/apache/felix-dev/blob/master/gogo/shell/NOTICE and
+https://github.com/apache/felix-dev/blob/master/gogo/runtime/NOTICE):
+
+Apache Felix Gogo Shell
+Copyright 2011 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+Licensed under the Apache License 2.0.
+
+
+Apache Felix Gogo Runtime
+Copyright 2014 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+Licensed under the Apache License 2.0.
+
+This product includes software developped by
+Udo Klimaschewski (http://UdoJava.com/).
+Licensed under the MIT License.
+
+====================================================================================================
+[68]
+  org.jline:jline 3.9.0
+----------------------------------------------------------------------------------------------------
+jline's org.jline.builtins.ScreenTerminal comes from the Gogo plugin of the Apache Karaf WebConsole. The notices
+of its NOTICE file (https://github.com/apache/karaf/blob/karaf-4.0.x/webconsole/gogo/NOTICE) that pertain to
+that code:
+
+Apache Karaf
+Copyright 2010-2014 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+Licensed under the Apache License 2.0.
+
+This product includes software written by
+Antony Lesuisse.
+Licensed under Public Domain.
+
+====================================================================================================
+[69]
+  org.jline:jline 3.9.0
+----------------------------------------------------------------------------------------------------
+Java TelnetD library (embeddable telnet daemon)
+Copyright (c) 2000-2005 Dieter Wimberger
+All rights reserved.
+
+[license-texts/BSD-3-Clause.txt]
+
+====================================================================================================
+[70]
+  org.locationtech.jts:jts-core 1.20.0
+----------------------------------------------------------------------------------------------------
+# JTS Topology Suite Licensing
+
+May 30th, 2017
+
+## Project Licenses
+
+The Eclipse Foundation makes available all content in this project ("Content"). Unless otherwise indicated below, the Content is provided to you under the terms and conditions of either the [Eclipse Public License 2.0](https://www.eclipse.org/legal/epl-v20.html) ("EPL") or the [Eclipse Distribution License 1.0](http://www.eclipse.org/org/documents/edl-v10.php) (a BSD Style License).  For purposes of the EPL, "Program" will mean the Content.
+
+If you did not receive this Content directly from the Eclipse Foundation, the Content is being redistributed by another party ("Redistributor") and different terms and conditions may apply to your use of any object code in the Content. Check the Redistributor's license that was provided with the Content. If no such license exists, contact the Redistributor. Unless otherwise indicated below, the terms and conditions of the EPL still apply to any source code in the Content and such source code may be obtained at http://www.eclipse.org.
+
+## Third Party Content
+
+The Content includes items that have been sourced from third parties as set out below. If you did not receive this Content directly from the Eclipse Foundation, the following is provided for informational purposes only, and you should look to the Redistributor's license for terms and conditions of use.
+
+### GeoTools
+
+JTS includes some code from the GeoTools project.  This code has been licensed to the JTS project under the OSGeo BSD License [2] by the GeoTools PSC [3,4].
+
+[2] https://www.osgeo.org/sites/osgeo.org/files/Page/osgeo-bsd-license.txt
+[3] https://github.com/geotools/geotools/wiki/JTS-ORA-Contribution
+[4] https://github.com/geotools/geotools/wiki/JTS-Shapefile-Contribution
+
+====================================================================================================
+[71]
+  org.xerial.snappy:snappy-java 1.1.10.7
+----------------------------------------------------------------------------------------------------
+This product includes software developed by Google
+ Snappy: http://code.google.com/p/snappy/ (New BSD License)
+
+This product includes software developed by Apache
+ PureJavaCrc32C from apache-hadoop-common http://hadoop.apache.org/
+ (Apache 2.0 license)
+
+This library contains statically linked libstdc++. This inclusion is allowed by
+"GCC Runtime Library Exception"
+http://gcc.gnu.org/onlinedocs/libstdc++/manual/license.html
+
+== Contributors ==
+  * Tatu Saloranta
+    * Providing benchmark suite
+  * Alec Wysoker
+    * Performance and memory usage improvement
+
+Third-Party Notices and Licenses:
+
+- Hadoop: Apache Hadoop is used as a dependency
+  License: Apache License 2.0
+  Source/Reference: https://github.com/apache/hadoop/blob/trunk/NOTICE.txt
+
+====================================================================================================
+[72]
+  org.xerial.snappy:snappy-java 1.1.10.7
+----------------------------------------------------------------------------------------------------
+org.xerial.snappy.PureJavaCrc32C, in the jar of snappy-java, carries this notice:
+
+  Some portions of this file Copyright (c) 2004-2006 Intel Corportation
+  and licensed under the BSD license.
+
+====================================================================================================
+[73]
+  Snappy (in org.xerial.snappy:snappy-java 1.1.10.7) 1.1.0,
+  Snappy (in org.xerial.snappy:snappy-java 1.1.10.7) 1.1.1,
+  Snappy (in org.xerial.snappy:snappy-java 1.1.10.7) 1.1.10,
+  Snappy (in org.xerial.snappy:snappy-java 1.1.10.7) 1.1.7
+----------------------------------------------------------------------------------------------------
+Copyright 2011, Google Inc.
+All rights reserved.
+
+[license-texts/BSD-3-Clause.txt]
+
+===
+
+Some of the benchmark data in testdata/ is licensed differently:
+
+ - fireworks.jpeg is Copyright 2013 Steinar H. Gunderson, and
+   is licensed under the Creative Commons Attribution 3.0 license
+   (CC-BY-3.0). See https://creativecommons.org/licenses/by/3.0/
+   for more information.
+
+ - kppkn.gtb is taken from the Gaviota chess tablebase set, and
+   is licensed under the MIT License. See
+   https://sites.google.com/site/gaviotachessengine/Home/endgame-tablebases-1
+   for more information.
+
+ - paper-100k.pdf is an excerpt (bytes 92160 to 194560) from the paper
+   “Combinatorial Modeling of Chromatin Features Quantitatively Predicts DNA
+   Replication Timing in _Drosophila_” by Federico Comoglio and Renato Paro,
+   which is licensed under the CC-BY license. See
+   http://www.ploscompbiol.org/static/license for more ifnormation.
+
+ - alice29.txt, asyoulik.txt, plrabn12.txt and lcet10.txt are from Project
+   Gutenberg. The first three have expired copyrights and are in the public
+   domain; the latter does not have expired copyright, but is still in the
+   public domain according to the license information
+   (http://www.gutenberg.org/ebooks/53).
+
+====================================================================================================
+[74]
+  StringUtils.join of Apache Commons Lang (in batmass-io 1.39.2)
+----------------------------------------------------------------------------------------------------
+Apache Commons Lang
+Copyright 2001-2015 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+This product includes software from the Spring Framework,
+under the Apache License 2.0 (see: StringUtils.containsWhitespace())
+
+====================================================================================================
+[75]
+  winpthreads (in org.xerial.snappy:snappy-java 1.1.10.7)
+----------------------------------------------------------------------------------------------------
+Copyright (c) 2011 mingw-w64 project
+
+[license-texts/MIT.txt]
+
+
+/*
+ * Parts of this library are derived by:
+ *
+ * Posix Threads library for Microsoft Windows
+ *
+ * Use at own risk, there is no implied warranty to this code.
+ * It uses undocumented features of Microsoft Windows that can change
+ * at any time in the future.
+ *
+ * (C) 2010 Lockless Inc.
+ * All rights reserved.
+ *
+[license-texts/BSD-3-Clause.txt]
+ */
+
+====================================================================================================
+[76]
+  Zstandard (in com.github.luben:zstd-jni 1.5.7-3) 1.5.7
+----------------------------------------------------------------------------------------------------
+BSD License
+
+For Zstandard software
+
+Copyright (c) 2016-present, Facebook, Inc. All rights reserved.
+
+[license-texts/BSD-3-Clause.txt]
+
+====================================================================================================
+[77]
+  Zstandard (in com.github.luben:zstd-jni 1.5.7-3) 1.5.7
+----------------------------------------------------------------------------------------------------
+divsufsort.c for libdivsufsort-lite
+Copyright (c) 2003-2008 Yuta Mori All Rights Reserved.
+
+[license-texts/MIT.txt]

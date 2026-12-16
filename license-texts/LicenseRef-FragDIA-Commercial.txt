@@ -1,0 +1,2 @@
+FragDIA in this package is the commercial build. It may be used only under the licensee's commercial license
+agreement.

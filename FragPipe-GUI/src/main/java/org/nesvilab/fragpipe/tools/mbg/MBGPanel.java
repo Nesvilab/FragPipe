@@ -20,7 +20,11 @@ package org.nesvilab.fragpipe.tools.mbg;
 import org.nesvilab.fragpipe.dialogs.MBGchooseResiduesDialog;
 import org.nesvilab.fragpipe.tools.glyco.GlycoMassLoader;
 import org.nesvilab.utils.SwingUtils;
+import org.nesvilab.utils.swing.Card;
+import org.nesvilab.utils.swing.FieldWidth;
 import org.nesvilab.utils.swing.FormEntry;
+import org.nesvilab.utils.swing.FormGroup;
+import org.nesvilab.utils.swing.FormLayouts;
 import org.nesvilab.utils.swing.JPanelBase;
 import org.nesvilab.utils.swing.MigUtils;
 import org.nesvilab.utils.swing.UiCheck;
@@ -41,7 +45,6 @@ import static org.nesvilab.fragpipe.tabs.TabGlyco.stopJTableEditing;
 public class MBGPanel extends JPanelBase {
     private static final Logger log = LoggerFactory.getLogger(org.nesvilab.fragpipe.tools.opair.OPairPanel.class);
     private static final String PREFIX = "mbg.";
-    private JPanel pTop;
     private JPanel pContent;
     private static final MigUtils mu = MigUtils.get();
     private UiCheck checkRun;
@@ -86,14 +89,16 @@ public class MBGPanel extends JPanelBase {
         return PREFIX;
     }
 
+    /**
+     * The card, titled by the Run check box: "MS1 glycoform inference (MBG)" (until now "Run Glycoform inference", its
+     * tooltip, and the box's title "MS1 Glycoform Inference"). Under it {@link #pContent}, which the check box enables:
+     * two columns of two pairs to a row, the glycan q-value and MBG FDR, then the PSMs and glycans a site needs at the
+     * left, the inference steps and skips, then chimeric spectra at the right; then the residues to add, across the
+     * card, with Pick residues. The left column and the residues share one label column.
+     */
     @Override
     protected void init() {
-        mu.layout(this, mu.lcFillXNoInsetsTopBottom());
-        mu.border(this, "MS1 Glycoform Inference");
-
-        pTop = createPanelTop();
-
-        pContent = mu.newPanel(null, mu.lcFillXNoInsetsTopBottom());
+        createCheckRun();
 
         uiSpinnerMaxQ = UiSpinnerDouble.builder(0.01, 0, 1.0, 0.01)
                 .setFormat(new DecimalFormat("0.00#")).setCols(3).create();
@@ -125,24 +130,10 @@ public class MBGPanel extends JPanelBase {
         uiCheckAllowChimeric = new UiCheck("Allow inferring chimeric spectra", null, false);
         uiCheckAllowChimeric.setName(PROP_MBG_allow_chimeric);
 
-        uiTextResiduesToAdd = UiUtils.uiTextBuilder().create();
-        uiTextResiduesToAdd.setPreferredSize(new Dimension(200, 25));
+        // a free-text list: the built-in workflows give it up to 12 residues and mods
+        uiTextResiduesToAdd = FieldWidth.set(UiUtils.uiTextBuilder().create(), FieldWidth.FILL);
         FormEntry feResiduesToAdd = mu.feb(PROP_residues_to_add, uiTextResiduesToAdd)
-                .label("Residues to add:").tooltip("Choose which glycan residues/mods are considered for MBG matching").create();
-
-        mu.add(pContent, feMaxQ.label(), mu.ccL()).split(8);
-        mu.add(pContent, feMaxQ.comp).split();
-        mu.add(pContent, feMinPSMs.label(), mu.ccR());
-        mu.add(pContent, feMinPSMs.comp);
-        mu.add(pContent, feMinGlycans.label(), mu.ccR());
-        mu.add(pContent, feMinGlycans.comp);
-        mu.add(pContent, feFDR.label(), mu.ccR());
-        mu.add(pContent, feFDR.comp).wrap();
-        mu.add(pContent, feExpandDB.label(), mu.ccL()).split(5);
-        mu.add(pContent, feExpandDB.comp);
-        mu.add(pContent, feMaxSkips.label(), mu.ccR());
-        mu.add(pContent, feMaxSkips.comp);
-        mu.add(pContent, uiCheckAllowChimeric, mu.ccR()).wrap();
+                .label("Residues to add").tooltip("Choose which glycan residues/mods are considered for MBG matching").create();
 
         JButton btnChooseMBGresidues = new JButton("Pick residues");
         btnChooseMBGresidues.addActionListener(this::actionBtnChooseMBGresidues);
@@ -150,24 +141,30 @@ public class MBGPanel extends JPanelBase {
                 "Multi-residue glycan differences are allowed (e.g., HexNAc(1)Hex(1)NeuAc(1) for a LacNAc unit).\n" +
                 "The selected glycan differences from parent glycans will be considered for glycan matching.");
 
-        mu.add(pContent, btnChooseMBGresidues).split(3);
-        mu.add(pContent, feResiduesToAdd.label(), mu.ccR());
-        mu.add(pContent, feResiduesToAdd.comp).wrap();
+        // two pairs to a row in each column
+        final FormGroup left = new FormGroup(2);
+        left.row(feMaxQ, feFDR);
+        left.row(feMinPSMs, feMinGlycans);
+        final FormGroup right = new FormGroup(2);
+        right.row(feExpandDB, feMaxSkips);
+        right.row(uiCheckAllowChimeric);
 
-        mu.add(this, pTop).growX().wrap();
-        mu.add(this, pContent).growX().wrap();
+        final FormGroup content = new FormGroup(1);
+        content.span(FormLayouts.columns(left, right));
+        content.unrel().row(feResiduesToAdd, btnChooseMBGresidues);
+        FormGroup.alignLabels(left, content);
+        pContent = content;
+
+        final Card card = new Card(checkRun);
+        card.add(pContent);
+        FormLayouts.fill(this, card);
     }
 
-    private JPanel createPanelTop() {
-
-        JPanel p = mu.newPanel(null, mu.lcFillXNoInsetsTopBottom());
-
-        checkRun = new UiCheck("Run Glycoform inference", null, false);
+    /** The Run check box, the card's title. */
+    private void createCheckRun() {
+        checkRun = new UiCheck("MS1 glycoform inference (MBG)", null, false);
+        checkRun.setToolTipText("Run Glycoform inference"); // its text until it titled the card
         checkRun.setName("run-mbg");
-        JLabel info = new JLabel("<html>MBG: Glycoform inference.");
-
-        mu.add(p, checkRun).split();
-        return p;
     }
 
     /**

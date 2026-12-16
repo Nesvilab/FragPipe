@@ -21,26 +21,17 @@ import java.io.IOException;
 import java.io.Writer;
 import java.util.Map;
 import java.util.Map.Entry;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.util.Set;
+import java.util.TreeMap;
 
 public class TmtiConfig {
-  private static final Logger log = LoggerFactory.getLogger(TmtiConfig.class);
-  private Props tmtintegrator;
 
-  public Props getTmtintegrator() {
-    return tmtintegrator;
-  }
+  public static final String DEFAULT_REF_TAG = "Bridge";
+  public static final String REF_D_SUFFIX = "D";
 
-  public void setTmtintegrator(Props props) {
-    this.tmtintegrator = props;
-  }
-
+  // Legacy Props class retained for YAML deserialization compatibility.
   public static class Props {
 
-    private String path;
-    private int memory;
-    private String protein_database;
     private String output;
     private int channel_num;
     private String ref_tag;
@@ -68,17 +59,12 @@ public class TmtiConfig {
     private int min_ntt;
     private int aggregation_method;
     private boolean use_glycan_composition;
-    private double glyco_qval;
     private String prefix;
     private boolean log2transformed;
 
     public boolean getUse_glycan_composition() {return use_glycan_composition; }
 
     public void setUse_glycan_composition(boolean use_glycan_composition) {this.use_glycan_composition = use_glycan_composition; }
-
-    public double getGlyco_qval() {return glyco_qval; }
-
-    public void setGlyco_qval(double glyco_qval) {this.glyco_qval = glyco_qval; }
 
     public double getMax_pep_prob_thres() {
       return max_pep_prob_thres;
@@ -102,30 +88,6 @@ public class TmtiConfig {
 
     public void setAggregation_method(int aggregation_method) {
       this.aggregation_method = aggregation_method;
-    }
-
-    public String getPath() {
-      return path;
-    }
-
-    public void setPath(String path) {
-      this.path = path;
-    }
-
-    public int getMemory() {
-      return memory;
-    }
-
-    public void setMemory(int memory) {
-      this.memory = memory;
-    }
-
-    public String getProtein_database() {
-      return protein_database;
-    }
-
-    public void setProtein_database(String protein_database) {
-      this.protein_database = protein_database;
     }
 
     public String getOutput() {
@@ -329,10 +291,61 @@ public class TmtiConfig {
     }
   }
 
+  private static final Set<String> KEYS_REPLACED_BY_SUBPLEXES = Set.of(
+      "is_tmt_35", "channel_num", "ref_tag",
+      "is_hyperplexing", "hyper_light_active", "hyper_medium_active", "hyper_heavy_active"
+  );
+
+  private static final String[][] HYPERPLEX_LABELS = {
+      {"hyper_light_active", "light"},
+      {"hyper_medium_active", "medium"},
+      {"hyper_heavy_active", "heavy"},
+  };
+
   public static void write(Map<String, String> map, Writer w) throws IOException {
     final String space = "  ";
     w.write("tmtintegrator:\n");
+
+    boolean isTmt35 = Boolean.parseBoolean(map.getOrDefault("is_tmt_35", "false"));
+    boolean isHyperplexing = Boolean.parseBoolean(map.getOrDefault("is_hyperplexing", "false"));
+    String channelNum = map.getOrDefault("channel_num", "0");
+    String refTag = map.getOrDefault("ref_tag", DEFAULT_REF_TAG);
+    String refDTag = refTag + REF_D_SUFFIX;
+
+    // Collect all entries, replacing internal keys with per-label subplex keys, and sort alphabetically
+    TreeMap<String, String> sorted = new TreeMap<>();
     for (Entry<String, String> e : map.entrySet()) {
+      if (!KEYS_REPLACED_BY_SUBPLEXES.contains(e.getKey())) {
+        sorted.put(e.getKey(), e.getValue());
+      }
+    }
+
+    // Build per-label subplex entries (light_subplex, medium_subplex, heavy_subplex)
+    if (isHyperplexing) {
+      for (String[] entry : HYPERPLEX_LABELS) {
+        if (!"true".equalsIgnoreCase(map.get(entry[0]))) {
+          continue;
+        }
+        String label = entry[1]; // "light", "medium", or "heavy"
+        String subplex;
+        if (isTmt35) {
+          subplex = "18:" + label + refTag + ",17:" + label + refDTag;
+        } else {
+          subplex = channelNum + ":" + label + refTag;
+        }
+        sorted.put(label + "_subplex", subplex);
+      }
+    } else {
+      String subplex;
+      if (isTmt35) {
+        subplex = "18:" + refTag + ",17:" + refDTag;
+      } else {
+        subplex = channelNum + ":" + refTag;
+      }
+      sorted.put("light_subplex", subplex);
+    }
+
+    for (Entry<String, String> e : sorted.entrySet()) {
       w.write(String.format("%s%s: %s\n", space, e.getKey(), e.getValue()));
     }
   }

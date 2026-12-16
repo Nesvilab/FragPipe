@@ -20,6 +20,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Properties;
 
+import org.nesvilab.fragpipe.NetworkFlags;
 import org.nesvilab.fragpipe.Version;
 import org.nesvilab.utils.PropertiesUtils;
 import org.slf4j.Logger;
@@ -47,7 +48,6 @@ public class MsfraggerProps {
         "https://fragpipe.info/fragpipe_properties/Bundle.properties"
     );
     public static final String PROPERTIES_FILE_NAME = "Bundle.properties";
-    public static final String PROP_LATEST_VERSION = "msfragger.version.latest-known";
 
     public static Properties getProperties() {
         return getRemotePropertiesWithLocalDefaults();
@@ -74,6 +74,9 @@ public class MsfraggerProps {
     }
 
     public static Properties getRemoteProperties() {
+        if (!NetworkFlags.ENABLE_NETWORK) {
+            return null;
+        }
         return HolderRemote.getRemoteProperties();
     }
 

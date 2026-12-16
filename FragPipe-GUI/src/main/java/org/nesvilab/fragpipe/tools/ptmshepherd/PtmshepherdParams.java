@@ -108,10 +108,8 @@ public class PtmshepherdParams {
     return props.getOrDefault(key, "");
   }
 
-  public boolean needsIonQuant() {
-    if (props == null) {
-      return false;
-    }
-    return getProp("glyco_lda_features").contains("kl");
+  public Map<String, String> getProps() {
+    return props;
   }
+
 }

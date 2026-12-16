@@ -21,7 +21,11 @@ import org.nesvilab.fragpipe.Fragpipe;
 import org.nesvilab.fragpipe.messages.MessageSearchType;
 import org.nesvilab.fragpipe.params.ThisAppProps;
 import org.nesvilab.utils.SwingUtils;
+import org.nesvilab.utils.swing.Card;
+import org.nesvilab.utils.swing.FieldWidth;
 import org.nesvilab.utils.swing.FormEntry;
+import org.nesvilab.utils.swing.FormGroup;
+import org.nesvilab.utils.swing.FormLayouts;
 import org.nesvilab.utils.swing.JPanelBase;
 import org.nesvilab.utils.swing.UiCheck;
 import org.nesvilab.utils.swing.UiText;
@@ -29,7 +33,6 @@ import org.nesvilab.utils.swing.UiUtils;
 import java.awt.Component;
 import java.awt.ItemSelectable;
 import javax.swing.JButton;
-import javax.swing.JPanel;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 import org.slf4j.Logger;
@@ -42,8 +45,7 @@ public class ProtProphPanel extends JPanelBase {
   private JButton btnAllowMassShifted;
   private JButton btnDisallowMassShifted;
   private UiText uiTextCmdOpts;
-  private JPanel pTop;
-  private JPanel pContent;
+  private FormGroup pContent;
 
   public boolean isRun() {
     return SwingUtils.isEnabledAndChecked(checkRun);
@@ -51,6 +53,16 @@ public class ProtProphPanel extends JPanelBase {
 
   public String getCmdOpts() {
     return uiTextCmdOpts.getNonGhostText().trim();
+  }
+
+  /** Sets the command line options. */
+  public void setCmdOpts(String opts) {
+    uiTextCmdOpts.setText(opts);
+  }
+
+  /** Calls {@code onChange} on every change of the command line options. */
+  public void addCmdOptsListener(Runnable onChange) {
+    SwingUtils.addChangeListener(uiTextCmdOpts, e -> onChange.run());
   }
 
   public void setRunStatus(boolean status) {
@@ -80,9 +92,15 @@ public class ProtProphPanel extends JPanelBase {
     uiTextCmdOpts.setText(v);
   }
 
+  /**
+   * The Protein inference card: the run check box as its title, "Protein inference (ProteinProphet)" (until now "Run
+   * ProteinProphet", which its tooltip keeps), with step number 4, then what it enables ({@link #pContent}): the
+   * command line options.
+   */
   @Override
   public void init() {
-    checkRun = UiUtils.createUiCheck("Run ProteinProphet", true);
+    checkRun = UiUtils.createUiCheck("Protein inference (ProteinProphet)", true);
+    checkRun.setToolTipText("Run ProteinProphet");
     checkRun.setName("run-protein-prophet");
     // btnAllowMassShifted = UiUtils.createButton("Allow mass shifted peptides", e -> {
     //   log.debug("Clicked button " + btnAllowMassShifted.getText());
@@ -92,23 +110,23 @@ public class ProtProphPanel extends JPanelBase {
     //   log.debug("Clicked button " + btnDisallowMassShifted.getText());
     //   loadDefaults("tight");
     // });
-    uiTextCmdOpts = UiUtils.uiTextBuilder().cols(20).text(defaultCmdOpt()).create();
-    FormEntry feCmdOpts = mu.feb("cmd-opts", uiTextCmdOpts).label("Cmd line opts:").create();
+    uiTextCmdOpts = FieldWidth.set(UiUtils.uiTextBuilder().cols(20).text(defaultCmdOpt()).create(), FieldWidth.FILL);
+    FormEntry feCmdOpts = mu.feb("cmd-opts", uiTextCmdOpts).label("Cmd line opts").create();
 
-    mu.layout(this, mu.lcFillXNoInsetsTopBottom());
-    mu.border(this, "Protein inference");
-
-    pTop = mu.newPanel(null, mu.lcFillXNoInsetsTopBottom());
-    mu.add(pTop, checkRun).wrap();
     // mu.add(pTop, btnAllowMassShifted);
     // mu.add(pTop, btnDisallowMassShifted).wrap();
 
-    pContent = mu.newPanel(null, mu.lcFillXNoInsetsTopBottom());
-    mu.add(pContent, feCmdOpts.label()).alignX("right");
-    mu.add(pContent, feCmdOpts.comp).growX().pushX().wrap();
+    pContent = new FormGroup(1);
+    pContent.row(feCmdOpts);
 
-    mu.add(this, pTop).growX().wrap();
-    mu.add(this, pContent).growX().wrap();
+    final Card card = new Card(checkRun, 4);
+    card.add(pContent);
+    FormLayouts.fill(this, card);
+  }
+
+  /** What the run checkbox enables: the command line options. */
+  public FormGroup form() {
+    return pContent;
   }
 
   private String defaultCmdOpt() {

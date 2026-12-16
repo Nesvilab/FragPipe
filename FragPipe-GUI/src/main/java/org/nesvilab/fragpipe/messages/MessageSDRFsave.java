@@ -17,6 +17,8 @@
 
 package org.nesvilab.fragpipe.messages;
 
+import org.nesvilab.fragpipe.api.InputLcmsFile;
+import org.nesvilab.fragpipe.tabs.TabMsfragger;
 import org.nesvilab.fragpipe.tools.tmtintegrator.QuantLabel;
 import org.nesvilab.fragpipe.util.SDRFtable;
 
@@ -30,6 +32,9 @@ public class MessageSDRFsave {
     public final QuantLabel label;
     public String logText;
     public List<String> proteinHeaders;
+    /** The run's LC-MS files and search settings, as the run was configured; null for the GUI's now. */
+    public List<InputLcmsFile> files;
+    public TabMsfragger.SdrfSearch search;
 
     public MessageSDRFsave() {
         path = null;
@@ -39,11 +44,18 @@ public class MessageSDRFsave {
     }
 
     public MessageSDRFsave(Path path, boolean quiet, SDRFtable.SDRFtypes type, QuantLabel label, String logText, List<String> proteinHeaders) {
+        this(path, quiet, type, label, logText, proteinHeaders, null, null);
+    }
+
+    public MessageSDRFsave(Path path, boolean quiet, SDRFtable.SDRFtypes type, QuantLabel label, String logText, List<String> proteinHeaders,
+        List<InputLcmsFile> files, TabMsfragger.SdrfSearch search) {
         this.path = path;
         this.quiet = quiet;
         this.type = type;
         this.label = label;
         this.logText = logText;
         this.proteinHeaders = proteinHeaders;
+        this.files = files;
+        this.search = search;
     }
 }

@@ -1,0 +1,1810 @@
+Third-party licenses of philosopher 5.2.0-RC6
+For FragPipe's Linux package.
+
+Packages by license
+[Apache-2.0]
+  Comet 2019.01 rev. 1, github.com/parquet-go/bitpack v1.0.0, github.com/spf13/cobra v1.6.1,
+  MS-Numpress, MSToolkit 82.0.1, ProteoWizard 3.0.11841
+[Apache-2.0 AND MIT]
+  gopkg.in/yaml.v2 v2.4.0
+  github.com/parquet-go/parquet-go v0.32.0:
+    Copyright (c) 2019 Segment.io, Inc.
+[BSD-2-Clause]
+  mzParser
+  github.com/rogpeppe/go-charset v0.0.0-20190617161244-0dc95cdf6f31:
+    Copyright (c) 2009 The go-charset Authors. All rights reserved.
+  github.com/twpayne/go-geom v1.6.1:
+    Copyright (c) 2013, Tom Payne
+    All rights reserved.
+  github.com/vmihailenco/msgpack/v5 v5.3.5:
+    Copyright (c) 2013 The github.com/vmihailenco/msgpack Authors.
+    All rights reserved.
+  github.com/vmihailenco/tagparser/v2 v2.0.0:
+    Copyright (c) 2019 The github.com/vmihailenco/tagparser Authors.
+    All rights reserved.
+[BSD-3-Clause]
+  github.com/go-latex/latex v0.0.0-20230307184459-12ec69307ad9, github.com/google/uuid v1.6.0,
+  github.com/pierrec/lz4/v4 v4.1.21, github.com/spf13/pflag v1.0.5,
+  Go fonts (golang.org/x/image/font/gofont) 2.010, Go standard library 1.25.14,
+  golang.org/x/image v0.38.0, golang.org/x/net v0.38.0, golang.org/x/sys v0.38.0,
+  golang.org/x/text v0.35.0, gonum.org/v1/plot v0.12.0, google.golang.org/protobuf v1.34.2
+[BSD-3-Clause AND MIT]
+  github.com/klauspost/compress v1.17.9:
+    Copyright (c) 2016 Caleb Spare
+[BSD-3-Clause AND OFL-1.1]
+  github.com/go-fonts/liberation v0.3.0
+[BSL-1.0]
+  Boost 1.56.0
+[CC-BY-3.0]
+  PSI-MS controlled vocabulary 4.1.1, Units of Measurement Ontology (UO) 2014-04-09
+[CC-BY-4.0]
+  github.com/ajstarks/svgo v0.0.0-20211024235047-1546f124cd8b
+[FTL OR GPL-2.0-or-later]
+  github.com/golang/freetype v0.0.0-20170609003504-e2365dfdc4a0
+[GPL-2.0-only]
+  CD-HIT 4.6
+[GPL-2.0-only AND LGPL-2.1-or-later]
+  Trans-Proteomic Pipeline 5.2.1-dev, Trans-Proteomic Pipeline 6.0.0-rc15,
+  Trans-Proteomic Pipeline 6.2.0
+[GPL-3.0-or-later]
+  GSL 1.14:
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2001, 2009 Gerard Jungman & Brian Gough
+    Copyright (C) 1996, 1997, 1998, 1999, 2000 Gerard Jungman
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2007 Gerard Jungman, Brian Gough
+    Copyright (C) 2003, 2004, 2007 Brian Gough
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2007, 2009 Gerard Jungman, Brian Gough
+    Copyright (C) 2006, 2007, 2008, 2009 Patrick Alken
+    Copyright (C) 2008 Rhys Ulerich
+    Copyright (C) 2006 Patrick Alken
+    Copyright (C) 2001, 2007 Brian Gough
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2007 Brian Gough
+    Copyright (C) 2003, 2007 Brian Gough.
+    Copyright (C) 2004 Free Software Foundation, Inc.
+    Copyright (C) 2006, 2007 Brian Gough Written by Jason H. Stover. Modified for GSL by Brian Gough
+    Copyright (C) 2004 Jason H. Stover.
+    Copyright (C) 2004 Giulio Bottazzi
+    Copyright (C) 2003, 2007 Brian Gough
+    Copyright (C) 2002 Przemyslaw Sliwa and Jason H. Stover.
+    Copyright (C) 2006, 2007 Brian Gough
+    Copyright (C) 2003 Jason Stover.
+    Copyright (C) 2002, 2004 Jason H. Stover.
+    Copyright (C) 2010 Brian Gough
+    Copyright (C) 2002 Jason H. Stover.
+    Copyright (C) 2003, 2007, 2009 Brian Gough
+    Copyright (C) 2007, 2010 Brian Gough
+    Copyright (C) 2009 Brian Gough
+    Copyright (C) 2001 Szymon Jaroszewicz
+    Copyright (C) 2008 Brian Gough
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2004, 2007 Jorma Olavi Tähtinen, Brian Gough
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2007 Jorma Olavi Tähtinen, Brian Gough
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2004, 2007 Brian Gough
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009 Brian Gough
+    Copyright (C) 2004, 2007 Brian Gough
+    Copyright (C) 2000 David Morrison
+    Copyright (C) 1996, 1997, 1998, 1999, 2000 David Morrison
+    Copyright (C) 2006, 2007 Patrick Alken
+    Copyright (C) 2007 Patrick Alken
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2006, 2007 Gerard Jungman, Brian Gough, Patrick Alken
+    Copyright (C) 2004, 2007 Brian Gough, Gerard Jungman
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2006, 2007 Gerard Jungman, Patrick Alken
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2007, 2009 Brian Gough
+    Copyright (C) 2000, 2007 Brian Gough
+    Copyright (C) 2008, 2009 Brian Gough
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2004, 2007 Gerard Jungman, Brian Gough
+    Copyright (C) 2008 Gerard Jungman, Brian Gough
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2004 Gerard Jungman
+    Copyright (C) 2000 Simone Piccardi
+    Copyright (C) 2002 Achim Gaedke
+    Copyright (C) 1996, 1997, 1998, 1999, 2000 Tim Mooney
+    Copyright (C) 2001 Rodney Sparapani <rsparapa@mcw.edu>
+    Copyright (C) 2006 Erik Schnetter
+    Copyright (C) 2000 Vladimir Kushnir
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2007 Brian Gough, John Fisher
+    Copyright (C) 2001 Jason Beegan
+    Copyright (C) 2001 Henry Sobotka <sobotka@axess.com>
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2001, 2007 Brian Gough
+    Copyright (c)2007-2008 Pavel Holoborodko
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2004 Gerard Jungman
+    Copyright (C) 2007 Brian Gough
+    Copyright (C) 2001 DAN, HO-JIN
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2001, 2007 Gerard Jungman, Brian Gough
+    Copyright (C) 2004 Joerg Wensch, modifications for LQ.
+    Copyright (C) 2001, 2004, 2007 Brian Gough
+    Copyright (C) 2000 Thomas Walter
+    Copyright (C) 2000,2001, 2002, 2003, 2005, 2007 Brian Gough, Gerard Jungman
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2007 Gerard Jungman, Brian Gough
+    Copyright (C) 2001, 2007, 2009 Brian Gough
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2004, 2007, 2010 Gerard Jungman, Brian Gough
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2002, 2004, 2007 Gerard Jungman, Brian Gough, David Necas
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2002 Gerard Jungman, Brian Gough, David Necas
+    Copyright (C) 1996, 1997, 1998, 1999, 2000 Fabrice Rossi
+    Copyright (C) 1996, 1997, 1998, 1999, 2000 Michael Booth
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2009 Michael Booth
+    Copyright (C) 2000, 2007, 2010 Brian Gough
+    Copyright (C) 2000, 2007, 2009 Brian Gough
+    Copyright (C) 2002, 2009 Tuomo Keskitalo, Ivo Alxneit
+    Copyright (C) 2002 Tuomo Keskitalo, Ivo Alxneit
+    Copyright (C) 2007, 2008, 2009 Brian Gough
+    Copyright (C) 2007, 2009 Brian Gough
+    Copyright (C) 2009 Rhys Ulerich
+    Copyright (C) 2002, 2007 Brian Gough
+    Copyright (C) 2004 Tuomo Keskitalo
+    Copyright (C) 2001, 2002 Nicolas Darnis
+    Copyright (C) 2009 Marc JOURDAIN
+    Copyright (C) 1996, 1997, 1998, 1999, 2000 Gerard Jungman Complex functions Copyright (C) 2007 Frank Reininghaus
+    Copyright (C) 2007 O. Teytaud (all comments welcome at olivier.teytaud@inria.fr)
+    Copyright (C) 2007 O. Teytaud (all comments/suggestions welcome at olivier.teytaud@inria.fr)
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2007 James Theiler, Brian Gough
+    Copyright (C) 1996, 2003, 2007 James Theiler, Brian Gough
+    Copyright (C) 2002 Gavin E. Crooks <gec@compbio.berkeley.edu>
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2007, 2009 James Theiler, Brian Gough
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2006, 2007 James Theiler, Brian Gough
+    Copyright (C) 2006 Giulio Bottazzi
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2007, 2010 James Theiler, Brian Gough
+    Copyright (C) 2006 Charles Karney
+    Copyright (C) 2005 Jochen Voss.
+    Copyright (C) 2001, 2004 David Morrison
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2004, 2007 James Theiler, Brian Gough
+    Copyright (C) 2003 Olaf Lenz
+    Copyright (C) 2001, 2007 Brian Gough, Carlo Perassi
+    Copyright (C) 2003 Carlo Perassi and Heiko Bauke.
+    Copyright (C) 2002 Atakan Gurkan Based on the file taus.c which has the notice
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2007 Reid Priedhorsky, Brian Gough
+    Copyright (C) 1996, 1997, 1998, 1999, 2000 Mark Galassi
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2007 Thomas Walter, Brian Gough
+    Copyright (C) 1999 Thomas Walter
+    Copyright (C) 1999,2000,2001 Thomas Walter, Brian Gough
+    Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003 Gerard Jungman
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2001, 2002 Gerard Jungman
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003 Gerard Jungman
+    Copyright (C) 1996,1997,1998,1999,2000,2001,2002 Gerard Jungman
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2001 Gerard Jungman
+    Copyright (C) 2002 Lowell Johnson
+    Copyright (C) 2009, 2010 Brian Gough
+    Copyright (C) 2002, 2009 Lowell Johnson
+    Copyright (C) 2003 Lowell Johnson
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2004, 2005, 2006 Gerard Jungman
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2007 Jim Davies, Brian Gough
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2007, 2010 Jim Davies, Brian Gough
+    Copyright (C) 2002 Gert Van den Eynde
+    Copyright (C) 1996, 1997, 1998, 1999, 2000, 2007 Gerard Jungman, Brian Gough, Patrick Alken
+    Copyright (C) 2001, 2004, 2007, 2010 Brian Gough
+    Copyright (C) 2002, Gert Van den Eynde
+    Copyright (C) 2007, Brian Gough
+    Copyright (C) 1990 Free Software Foundation, Inc.
+    Copyright (C) 1991, 1992, 1994 Free Software Foundation, Inc.
+    Copyright (C) 1991 Free Software Foundation, Inc. This file is part of the GNU C Library.
+    Copyright (C) 1997 Free Software Foundation, Inc.
+    Copyright (C) 2004 Ivo Alxneit
+    Copyright (C) 2004, 2009 Ivo Alxneit
+[GPL-3.0-or-later WITH GCC-exception-3.1]
+  GNU C++ library and GCC runtime (libstdc++, libgcc) 10.2.0,
+  GNU C++ library and GCC runtime (libstdc++, libgcc) 4.9.1
+[ISC]
+  github.com/davecgh/go-spew v1.1.1:
+    Copyright (c) 2012-2016 Dave Collins <dave@davec.name>
+[LGPL-2.1-or-later]
+  FANN 2.0.0, glibc 2.12, gzstream 1.5
+[LicenseRef-Design-Science-License]
+  Unimod:
+    Copyright (C) 2002-2006 Unimod; this information may be copied, distributed and/or modified under certain conditions, but it comes WITHOUT ANY WARRANTY; see the accompanying Design Science License for more details
+[LicenseRef-twiddle]
+  twiddle.c (Matthew Belmonte)
+[LicenseRef-X-Artistic]
+  mzParser SAX handlers from X! Tandem
+[MIT]
+  Expat 2.0.1
+  Expat 2.2.0:
+    Copyright (c) 1998-2000 Thai Open Source Software Center Ltd and Clark Cooper
+    Copyright (c) 2001-2016 Expat maintainers
+  git.sr.ht/~sbinet/gg v0.3.1:
+    Copyright (C) 2022 The gg Authors
+    Copyright (C) 2016 Michael Fogleman
+  github.com/andybalholm/brotli v1.1.1:
+    Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors.
+  github.com/go-resty/resty/v2 v2.7.0:
+    Copyright (c) 2015-2021 Jeevanandam M., https://myjeeva.com <jeeva@myjeeva.com>
+  github.com/mattn/go-colorable v0.1.13:
+    Copyright (c) 2016 Yasuhiro Matsumoto
+  github.com/mattn/go-isatty v0.0.18:
+    Copyright (c) Yasuhiro MATSUMOTO <mattn.jp@gmail.com>
+  github.com/parquet-go/jsonlite v1.0.0:
+    Copyright (c) 2025 parquet-go
+    Copyright (c) 2019 Segment.io, Inc.
+  github.com/pierrre/archivefile v0.0.0-20170218184037-e2d100bc74f5:
+    Copyright (C) 2015 Pierre Durand
+  github.com/ryanskidmore/parallel v0.0.1:
+    Copyright (c) 2020 Ryan Skidmore
+  github.com/satori/go.uuid v1.2.0:
+    Copyright (C) 2013-2018 by Maxim Bublis <b@codemonkey.ru>
+  github.com/sirupsen/logrus v1.9.3:
+    Copyright (c) 2014 Simon Eskildsen
+[MIT AND ISC]
+  github.com/go-pdf/fpdf v0.6.0:
+    Copyright (c) 2020 David Barnes
+    Copyright (c) 2017 Kurt Jung and contributors acknowledged in the documentation
+[NOASSERTION]
+  cRAP
+[Zlib]
+  zlib 1.2.8
+
+Source code of the packages under CDDL, EPL, GPL, LGPL or MPL only
+  CD-HIT 4.6: https://github.com/weizhongli/cdhit
+  FANN 2.0.0: https://svn.code.sf.net/p/sashimi/code/tags/release_5-2-0/extern/fann-2.0.0.tar.gz
+  glibc 2.12: https://github.com/bminor/glibc/tree/glibc-2.12
+  GSL 1.14: https://svn.code.sf.net/p/sashimi/code/tags/release_5-2-0/extern/gsl-1.14.tar.gz
+  gzstream 1.5: https://svn.code.sf.net/p/sashimi/code/tags/release_5-2-0/extern/gzstream.tgz, with gzstream.patch beside it
+  Trans-Proteomic Pipeline 5.2.1-dev: https://svn.code.sf.net/p/sashimi/code
+  Trans-Proteomic Pipeline 6.0.0-rc15: https://svn.code.sf.net/p/sashimi/code
+  Trans-Proteomic Pipeline 6.2.0: https://svn.code.sf.net/p/sashimi/code/tags/release_6-2-0
+
+Statements their licenses require
+  PSI-MS controlled vocabulary 4.1.1: Published by the HUPO Proteomics Standards Initiative Mass Spectrometry
+    Standards Working Group and HUPO Proteomics Standards Initiative Proteomics Informatics Working Group
+    (https://github.com/HUPO-PSI/psi-ms-CV). The programs hold extracts of it: ProteoWizard's cv tables.
+  Units of Measurement Ontology (UO) 2014-04-09: From https://github.com/bio-ontology-research-group/unit-ontology.
+    The programs hold extracts of it: ProteoWizard's cv tables.
+
+Standard license texts, in license-texts/ at the top of FragPipe: Apache-2.0, BSD-2-Clause, BSD-3-Clause, BSL-1.0, CC-BY-3.0, CC-BY-4.0, GCC-exception-3.1, GPL-2.0-only, GPL-2.0-or-later, GPL-3.0-or-later, ISC, LGPL-2.1-or-later, LicenseRef-Design-Science-License, MIT, OFL-1.1, Zlib
+
+Other license texts
+
+====================================================================================================
+[1]
+  Comet 2019.01 rev. 1:
+    Copyright 2012 University of Washington
+    Copyright 2013 University of Washington
+  gopkg.in/yaml.v2 v2.4.0:
+    Copyright 2011-2016 Canonical Ltd.
+----------------------------------------------------------------------------------------------------
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+====================================================================================================
+[2]
+  Expat 2.0.1
+----------------------------------------------------------------------------------------------------
+Copyright (c) 1998, 1999, 2000 Thai Open Source Software Center Ltd
+                               and Clark Cooper
+Copyright (c) 2001, 2002, 2003, 2004, 2005, 2006 Expat maintainers.
+
+[license-texts/MIT.txt]
+
+====================================================================================================
+[3]
+  FANN 2.0.0
+----------------------------------------------------------------------------------------------------
+/*
+  Fast Artificial Neural Network Library (fann)
+  Copyright (C) 2003 Steffen Nissen (lukesky@diku.dk)
+
+  This library is free software; you can redistribute it and/or
+  modify it under the terms of the GNU Lesser General Public
+  License as published by the Free Software Foundation; either
+  version 2.1 of the License, or (at your option) any later version.
+
+  This library is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+  Lesser General Public License for more details.
+
+  You should have received a copy of the GNU Lesser General Public
+  License along with this library; if not, write to the Free Software
+  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+*/
+
+====================================================================================================
+[4]
+  github.com/ajstarks/svgo v0.0.0-20211024235047-1546f124cd8b
+----------------------------------------------------------------------------------------------------
+The contents of this repository are Licensed under
+the Creative Commons Attribution 4.0 International license as described in
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+====================================================================================================
+[5]
+  github.com/go-fonts/liberation v0.3.0
+----------------------------------------------------------------------------------------------------
+Copyright ©2020 The go-fonts Authors. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above copyright
+      notice, this list of conditions and the following disclaimer in the
+      documentation and/or other materials provided with the distribution.
+    * Neither the name of the go-fonts project nor the names of its authors and
+      contributors may be used to endorse or promote products derived from this
+      software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+====================================================================================================
+[6]
+  github.com/go-fonts/liberation v0.3.0
+----------------------------------------------------------------------------------------------------
+Digitized data copyright (c) 2010 Google Corporation
+	with Reserved Font Arimo, Tinos and Cousine.
+Copyright (c) 2012 Red Hat, Inc.
+	with Reserved Font Name Liberation.
+
+This Font Software is licensed under the SIL Open Font License,
+Version 1.1.
+
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+[license-texts/OFL-1.1.txt]
+
+====================================================================================================
+[7]
+  github.com/go-latex/latex v0.0.0-20230307184459-12ec69307ad9
+----------------------------------------------------------------------------------------------------
+Copyright ©2020 The go-latex Authors. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above copyright
+      notice, this list of conditions and the following disclaimer in the
+      documentation and/or other materials provided with the distribution.
+    * Neither the name of the go-latex project nor the names of its authors and
+      contributors may be used to endorse or promote products derived from this
+      software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+====================================================================================================
+[8]
+  github.com/go-pdf/fpdf v0.6.0:
+    Copyright (c) 2015 Kurt Jung (Gmail: kurt.w.jung)
+    Copyright (c) 2013-2014 Kurt Jung (Gmail: kurt.w.jung)
+    Copyright (c) 2014 Kurt Jung (Gmail: kurt.w.jung)
+    Copyright (c) 2013 Kurt Jung (Gmail: kurt.w.jung)
+    Copyright (c) 2013-2016 Kurt Jung (Gmail: kurt.w.jung)
+    Copyright (c) Kurt Jung (Gmail: kurt.w.jung)
+    Copyright (c) 2015 Kurt Jung (Gmail: kurt.w.jung), Marcus Downing, Jan Slabon (Setasign)
+    Copyright (c) 2019 Arteom Korotkiy (Gmail: arteomkorotkiy)
+----------------------------------------------------------------------------------------------------
+Permission to use, copy, modify, and distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+====================================================================================================
+[9]
+  github.com/golang/freetype v0.0.0-20170609003504-e2365dfdc4a0
+----------------------------------------------------------------------------------------------------
+Use of the Freetype-Go software is subject to your choice of exactly one of
+the following two licenses:
+  * The FreeType License, which is similar to the original BSD license with
+    an advertising clause, or
+  * The GNU General Public License (GPL), version 2 or later.
+
+The text of these licenses are available in the licenses/ftl.txt and the
+licenses/gpl.txt files respectively. They are also available at
+http://freetype.sourceforge.net/license.html
+
+The Luxi fonts in the testdata directory are licensed separately. See the
+testdata/COPYING file for details.
+
+====================================================================================================
+[10]
+  github.com/golang/freetype v0.0.0-20170609003504-e2365dfdc4a0
+----------------------------------------------------------------------------------------------------
+                    The FreeType Project LICENSE
+                    ----------------------------
+
+                            2006-Jan-27
+
+                    Copyright 1996-2002, 2006 by
+          David Turner, Robert Wilhelm, and Werner Lemberg
+
+
+
+Introduction
+============
+
+  The FreeType  Project is distributed in  several archive packages;
+  some of them may contain, in addition to the FreeType font engine,
+  various tools and  contributions which rely on, or  relate to, the
+  FreeType Project.
+
+  This  license applies  to all  files found  in such  packages, and
+  which do not  fall under their own explicit  license.  The license
+  affects  thus  the  FreeType   font  engine,  the  test  programs,
+  documentation and makefiles, at the very least.
+
+  This  license   was  inspired  by  the  BSD,   Artistic,  and  IJG
+  (Independent JPEG  Group) licenses, which  all encourage inclusion
+  and  use of  free  software in  commercial  and freeware  products
+  alike.  As a consequence, its main points are that:
+
+    o We don't promise that this software works. However, we will be
+      interested in any kind of bug reports. (`as is' distribution)
+
+    o You can  use this software for whatever you  want, in parts or
+      full form, without having to pay us. (`royalty-free' usage)
+
+    o You may not pretend that  you wrote this software.  If you use
+      it, or  only parts of it,  in a program,  you must acknowledge
+      somewhere  in  your  documentation  that  you  have  used  the
+      FreeType code. (`credits')
+
+  We  specifically  permit  and  encourage  the  inclusion  of  this
+  software, with  or without modifications,  in commercial products.
+  We  disclaim  all warranties  covering  The  FreeType Project  and
+  assume no liability related to The FreeType Project.
+
+
+  Finally,  many  people  asked  us  for  a  preferred  form  for  a
+  credit/disclaimer to use in compliance with this license.  We thus
+  encourage you to use the following text:
+
+   """
+    Portions of this software are copyright © <year> The FreeType
+    Project (www.freetype.org).  All rights reserved.
+   """
+
+  Please replace <year> with the value from the FreeType version you
+  actually use.
+
+
+Legal Terms
+===========
+
+0. Definitions
+--------------
+
+  Throughout this license,  the terms `package', `FreeType Project',
+  and  `FreeType  archive' refer  to  the  set  of files  originally
+  distributed  by the  authors  (David Turner,  Robert Wilhelm,  and
+  Werner Lemberg) as the `FreeType Project', be they named as alpha,
+  beta or final release.
+
+  `You' refers to  the licensee, or person using  the project, where
+  `using' is a generic term including compiling the project's source
+  code as  well as linking it  to form a  `program' or `executable'.
+  This  program is  referred to  as  `a program  using the  FreeType
+  engine'.
+
+  This  license applies  to all  files distributed  in  the original
+  FreeType  Project,   including  all  source   code,  binaries  and
+  documentation,  unless  otherwise  stated   in  the  file  in  its
+  original, unmodified form as  distributed in the original archive.
+  If you are  unsure whether or not a particular  file is covered by
+  this license, you must contact us to verify this.
+
+  The FreeType  Project is copyright (C) 1996-2000  by David Turner,
+  Robert Wilhelm, and Werner Lemberg.  All rights reserved except as
+  specified below.
+
+1. No Warranty
+--------------
+
+  THE FREETYPE PROJECT  IS PROVIDED `AS IS' WITHOUT  WARRANTY OF ANY
+  KIND, EITHER  EXPRESS OR IMPLIED,  INCLUDING, BUT NOT  LIMITED TO,
+  WARRANTIES  OF  MERCHANTABILITY   AND  FITNESS  FOR  A  PARTICULAR
+  PURPOSE.  IN NO EVENT WILL ANY OF THE AUTHORS OR COPYRIGHT HOLDERS
+  BE LIABLE  FOR ANY DAMAGES CAUSED  BY THE USE OR  THE INABILITY TO
+  USE, OF THE FREETYPE PROJECT.
+
+2. Redistribution
+-----------------
+
+  This  license  grants  a  worldwide, royalty-free,  perpetual  and
+  irrevocable right  and license to use,  execute, perform, compile,
+  display,  copy,   create  derivative  works   of,  distribute  and
+  sublicense the  FreeType Project (in  both source and  object code
+  forms)  and  derivative works  thereof  for  any  purpose; and  to
+  authorize others  to exercise  some or all  of the  rights granted
+  herein, subject to the following conditions:
+
+    o Redistribution of  source code  must retain this  license file
+      (`FTL.TXT') unaltered; any  additions, deletions or changes to
+      the original  files must be clearly  indicated in accompanying
+      documentation.   The  copyright   notices  of  the  unaltered,
+      original  files must  be  preserved in  all  copies of  source
+      files.
+
+    o Redistribution in binary form must provide a  disclaimer  that
+      states  that  the software is based in part of the work of the
+      FreeType Team,  in  the  distribution  documentation.  We also
+      encourage you to put an URL to the FreeType web page  in  your
+      documentation, though this isn't mandatory.
+
+  These conditions  apply to any  software derived from or  based on
+  the FreeType Project,  not just the unmodified files.   If you use
+  our work, you  must acknowledge us.  However, no  fee need be paid
+  to us.
+
+3. Advertising
+--------------
+
+  Neither the  FreeType authors and  contributors nor you  shall use
+  the name of the  other for commercial, advertising, or promotional
+  purposes without specific prior written permission.
+
+  We suggest,  but do not require, that  you use one or  more of the
+  following phrases to refer  to this software in your documentation
+  or advertising  materials: `FreeType Project',  `FreeType Engine',
+  `FreeType library', or `FreeType Distribution'.
+
+  As  you have  not signed  this license,  you are  not  required to
+  accept  it.   However,  as  the FreeType  Project  is  copyrighted
+  material, only  this license, or  another one contracted  with the
+  authors, grants you  the right to use, distribute,  and modify it.
+  Therefore,  by  using,  distributing,  or modifying  the  FreeType
+  Project, you indicate that you understand and accept all the terms
+  of this license.
+
+4. Contacts
+-----------
+
+  There are two mailing lists related to FreeType:
+
+    o freetype@nongnu.org
+
+      Discusses general use and applications of FreeType, as well as
+      future and  wanted additions to the  library and distribution.
+      If  you are looking  for support,  start in  this list  if you
+      haven't found anything to help you in the documentation.
+
+    o freetype-devel@nongnu.org
+
+      Discusses bugs,  as well  as engine internals,  design issues,
+      specific licenses, porting, etc.
+
+  Our home page can be found at
+
+    http://www.freetype.org
+
+
+--- end of FTL.TXT ---
+
+====================================================================================================
+[11]
+  github.com/google/uuid v1.6.0:
+    Copyright (c) 2009,2014 Google Inc. All rights reserved.
+  github.com/klauspost/compress v1.17.9:
+    Copyright (c) 2011 The Snappy-Go Authors. All rights reserved.
+    Copyright (c) 2019 Klaus Post. All rights reserved.
+  github.com/spf13/pflag v1.0.5:
+    Copyright (c) 2012 Alex Ogier. All rights reserved.
+    Copyright (c) 2012 The Go Authors. All rights reserved.
+  google.golang.org/protobuf v1.34.2:
+    Copyright (c) 2018 The Go Authors. All rights reserved.
+----------------------------------------------------------------------------------------------------
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google Inc. nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+====================================================================================================
+[12]
+  github.com/klauspost/compress v1.17.9
+----------------------------------------------------------------------------------------------------
+Copyright (c) 2012 The Go Authors. All rights reserved.
+Copyright (c) 2019 Klaus Post. All rights reserved.
+
+[license-texts/BSD-3-Clause.txt]
+
+------------------
+
+Files: gzhttp/*
+
+Copyright 2016-2017 The New York Times Company
+[license-texts/Apache-2.0.txt]
+
+------------------
+
+Files: s2/cmd/internal/readahead/*
+
+The MIT License (MIT)
+
+Copyright (c) 2015 Klaus Post
+
+[license-texts/MIT.txt]
+
+---------------------
+Files: snappy/*
+Files: internal/snapref/*
+
+Copyright (c) 2011 The Snappy-Go Authors. All rights reserved.
+
+[license-texts/BSD-3-Clause.txt]
+
+-----------------
+
+Files: s2/cmd/internal/filepathx/*
+
+Copyright 2016 The filepathx Authors
+
+[license-texts/MIT.txt]
+
+====================================================================================================
+[13]
+  github.com/parquet-go/parquet-go v0.32.0
+----------------------------------------------------------------------------------------------------
+                                 Apache License
+Copyright 2023 Twilio, Inc.
+[license-texts/Apache-2.0.txt]
+
+--------------------------------------------------------------------------------
+
+This product includes code from Apache Parquet.
+
+* deprecated/parquet.go is based on Apache Parquet's thrift file
+* format/parquet.go is based on Apache Parquet's thrift file
+
+Copyright: 2014 The Apache Software Foundation.
+Home page: https://github.com/apache/parquet-format
+License: http://www.apache.org/licenses/LICENSE-2.0
+
+====================================================================================================
+[14]
+  github.com/parquet-go/parquet-go v0.32.0
+----------------------------------------------------------------------------------------------------
+The following files in this directory were derived from the open-source
+project at https://github.com/cespare/xxhash. A copy of the original
+license is provided below.
+------------------------------------------------------------------------
+
+Copyright (c) 2016 Caleb Spare
+
+[license-texts/MIT.txt]
+
+====================================================================================================
+[15]
+  github.com/pierrec/lz4/v4 v4.1.21
+----------------------------------------------------------------------------------------------------
+Copyright (c) 2015, Pierre Curto
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of xxHash nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+====================================================================================================
+[16]
+  github.com/sirupsen/logrus v1.9.3
+----------------------------------------------------------------------------------------------------
+The following code was sourced and modified from the
+https://github.com/tebeka/atexit package governed by the following license:
+
+Copyright (c) 2012 Miki Tebeka <miki.tebeka@gmail.com>.
+
+[license-texts/MIT.txt]
+
+====================================================================================================
+[17]
+  glibc 2.12
+----------------------------------------------------------------------------------------------------
+This file contains the copying permission notices for various files in the
+GNU C Library distribution that have copyright owners other than the Free
+Software Foundation.  These notices all require that a copy of the notice
+be included in the accompanying documentation and be distributed with
+binary distributions of the code, so be sure to include this file along
+with any binary distributions derived from the GNU C Library.
+
+
+All code incorporated from 4.4 BSD is distributed under the following
+license:
+
+Copyright (C) 1991 Regents of the University of California.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+3. [This condition was removed.]
+4. Neither the name of the University nor the names of its contributors
+   may be used to endorse or promote products derived from this software
+   without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS ``AS IS'' AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE REGENTS OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
+
+The DNS resolver code, taken from BIND 4.9.5, is copyrighted both by
+UC Berkeley and by Digital Equipment Corporation.  The DEC portions
+are under the following license:
+
+Portions Copyright (C) 1993 by Digital Equipment Corporation.
+
+Permission to use, copy, modify, and distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies, and
+that the name of Digital Equipment Corporation not be used in
+advertising or publicity pertaining to distribution of the document or
+software without specific, written prior permission.
+
+THE SOFTWARE IS PROVIDED ``AS IS'' AND DIGITAL EQUIPMENT CORP.
+DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE, INCLUDING ALL
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS.  IN NO EVENT SHALL
+DIGITAL EQUIPMENT CORPORATION BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING
+FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT,
+NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION
+WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+The Sun RPC support (from rpcsrc-4.0) is covered by the following
+license:
+
+Copyright (C) 1984, Sun Microsystems, Inc.
+
+Sun RPC is a product of Sun Microsystems, Inc. and is provided for
+unrestricted use provided that this legend is included on all tape media
+and as a part of the software program in whole or part.  Users may copy
+or modify Sun RPC without charge, but are not authorized to license or
+distribute it to anyone else except as part of a product or program
+developed by the user.
+
+SUN RPC IS PROVIDED AS IS WITH NO WARRANTIES OF ANY KIND INCLUDING THE
+WARRANTIES OF DESIGN, MERCHANTIBILITY AND FITNESS FOR A PARTICULAR
+PURPOSE, OR ARISING FROM A COURSE OF DEALING, USAGE OR TRADE PRACTICE.
+
+Sun RPC is provided with no support and without any obligation on the
+part of Sun Microsystems, Inc. to assist in its use, correction,
+modification or enhancement.
+
+SUN MICROSYSTEMS, INC. SHALL HAVE NO LIABILITY WITH RESPECT TO THE
+INFRINGEMENT OF COPYRIGHTS, TRADE SECRETS OR ANY PATENTS BY SUN RPC
+OR ANY PART THEREOF.
+
+In no event will Sun Microsystems, Inc. be liable for any lost revenue
+or profits or other special, indirect and consequential damages, even if
+Sun has been advised of the possibility of such damages.
+
+
+The following CMU license covers some of the support code for Mach,
+derived from Mach 3.0:
+
+Mach Operating System
+Copyright (C) 1991,1990,1989 Carnegie Mellon University
+All Rights Reserved.
+
+Permission to use, copy, modify and distribute this software and its
+documentation is hereby granted, provided that both the copyright
+notice and this permission notice appear in all copies of the
+software, derivative works or modified versions, and any portions
+thereof, and that both notices appear in supporting documentation.
+
+CARNEGIE MELLON ALLOWS FREE USE OF THIS SOFTWARE IN ITS ``AS IS''
+CONDITION.  CARNEGIE MELLON DISCLAIMS ANY LIABILITY OF ANY KIND FOR
+ANY DAMAGES WHATSOEVER RESULTING FROM THE USE OF THIS SOFTWARE.
+
+Carnegie Mellon requests users of this software to return to
+
+ Software Distribution Coordinator
+ School of Computer Science
+ Carnegie Mellon University
+ Pittsburgh PA 15213-3890
+
+or Software.Distribution@CS.CMU.EDU any improvements or
+extensions that they make and grant Carnegie Mellon the rights to
+redistribute these changes.
+
+The file if_ppp.h is under the following CMU license:
+
+[license-texts/BSD-3-Clause.txt]
+
+The following license covers the files from Intel's "Highly Optimized
+Mathematical Functions for Itanium" collection:
+
+Intel License Agreement
+
+Copyright (c) 2000, Intel Corporation
+
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+* Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+* The name of Intel Corporation may not be used to endorse or promote
+products derived from this software without specific prior written
+permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL INTEL OR
+CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+The files inet/getnameinfo.c and sysdeps/posix/getaddrinfo.c are copyright
+(C) by Craig Metz and are distributed under the following license:
+
+/* The Inner Net License, Version 2.00
+
+  The author(s) grant permission for redistribution and use in source and
+binary forms, with or without modification, of the software and documentation
+provided that the following conditions are met:
+
+0. If you receive a version of the software that is specifically labelled
+   as not being for redistribution (check the version message and/or README),
+   you are not permitted to redistribute that version of the software in any
+   way or form.
+1. All terms of the all other applicable copyrights and licenses must be
+   followed.
+2. Redistributions of source code must retain the authors' copyright
+   notice(s), this list of conditions, and the following disclaimer.
+3. Redistributions in binary form must reproduce the authors' copyright
+   notice(s), this list of conditions, and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+4. [The copyright holder has authorized the removal of this clause.]
+5. Neither the name(s) of the author(s) nor the names of its contributors
+   may be used to endorse or promote products derived from this software
+   without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY ITS AUTHORS AND CONTRIBUTORS ``AS IS'' AND ANY
+EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE AUTHORS OR CONTRIBUTORS BE LIABLE FOR ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+  If these license terms cause you a real problem, contact the author.  */
+
+====================================================================================================
+[18]
+  Go fonts (golang.org/x/image/font/gofont) 2.010
+----------------------------------------------------------------------------------------------------
+These fonts were created by the Bigelow & Holmes foundry specifically for the
+Go project. See https://blog.golang.org/go-fonts for details.
+
+They are licensed under the same open source license as the rest of the Go
+project's software:
+
+Copyright (c) 2016 Bigelow & Holmes Inc.. All rights reserved.
+
+Distribution of this font is governed by the following license. If you do not
+agree to this license, including the disclaimer, do not distribute or modify
+this font.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+	* Redistributions of source code must retain the above copyright notice,
+	  this list of conditions and the following disclaimer.
+
+	* Redistributions in binary form must reproduce the above copyright notice,
+	  this list of conditions and the following disclaimer in the documentation
+	  and/or other materials provided with the distribution.
+
+	* Neither the name of Google Inc. nor the names of its contributors may be
+	  used to endorse or promote products derived from this software without
+	  specific prior written permission.
+
+DISCLAIMER: THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
+THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+====================================================================================================
+[19]
+  Go standard library 1.25.14, golang.org/x/image v0.38.0, golang.org/x/net v0.38.0,
+  golang.org/x/sys v0.38.0, golang.org/x/text v0.35.0
+----------------------------------------------------------------------------------------------------
+Copyright 2009 The Go Authors.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google LLC nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+====================================================================================================
+[20]
+  Go standard library 1.25.14, golang.org/x/image v0.38.0, golang.org/x/net v0.38.0,
+  golang.org/x/sys v0.38.0, golang.org/x/text v0.35.0, google.golang.org/protobuf v1.34.2
+----------------------------------------------------------------------------------------------------
+Additional IP Rights Grant (Patents)
+
+"This implementation" means the copyrightable works distributed by
+Google as part of the Go project.
+
+Google hereby grants to You a perpetual, worldwide, non-exclusive,
+no-charge, royalty-free, irrevocable (except as stated in this section)
+patent license to make, have made, use, offer to sell, sell, import,
+transfer and otherwise run, modify and propagate the contents of this
+implementation of Go, where such license applies only to those patent
+claims, both currently owned or controlled by Google and acquired in
+the future, licensable by Google that are necessarily infringed by this
+implementation of Go.  This grant does not include claims that would be
+infringed only as a consequence of further modification of this
+implementation.  If you or your agent or exclusive licensee institute or
+order or agree to the institution of patent litigation against any
+entity (including a cross-claim or counterclaim in a lawsuit) alleging
+that this implementation of Go or any code incorporated within this
+implementation of Go constitutes direct or contributory patent
+infringement, or inducement of patent infringement, then any patent
+rights granted to you under this License for this implementation of Go
+shall terminate as of the date such litigation is filed.
+
+====================================================================================================
+[21]
+  gonum.org/v1/plot v0.12.0
+----------------------------------------------------------------------------------------------------
+Copyright ©2013 The Gonum Authors. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above copyright
+      notice, this list of conditions and the following disclaimer in the
+      documentation and/or other materials provided with the distribution.
+    * Neither the name of the Gonum project nor the names of its authors and
+      contributors may be used to endorse or promote products derived from this
+      software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+====================================================================================================
+[22]
+  google.golang.org/protobuf v1.34.2
+----------------------------------------------------------------------------------------------------
+Protocol Buffers - Google's data interchange format
+Copyright 2008 Google Inc.  All rights reserved. https://developers.google.com/protocol-buffers/
+
+[license-texts/BSD-3-Clause.txt]
+
+====================================================================================================
+[23]
+  google.golang.org/protobuf v1.34.2
+----------------------------------------------------------------------------------------------------
+Protocol Buffers - Google's data interchange format
+Copyright 2008 Google Inc.  All rights reserved. https://developers.google.com/protocol-buffers/
+
+[license-texts/BSD-3-Clause.txt]
+
+Wrappers for primitive (non-message) types. These types are useful
+for embedding primitives in the `google.protobuf.Any` type and for places
+where we need to distinguish between the absence of a primitive
+typed field and its default value.
+
+These wrappers have no meaningful use within repeated fields as they lack
+the ability to detect presence on individual elements.
+These wrappers have no meaningful use within a map or a oneof since
+individual entries of a map or fields of a oneof can already detect presence.
+
+====================================================================================================
+[24]
+  gopkg.in/yaml.v2 v2.4.0
+----------------------------------------------------------------------------------------------------
+The following files were ported to Go from C files of libyaml, and thus
+are still covered by their original copyright and license:
+
+    apic.go
+    emitterc.go
+    parserc.go
+    readerc.go
+    scannerc.go
+    writerc.go
+    yamlh.go
+    yamlprivateh.go
+
+Copyright (c) 2006 Kirill Simonov
+
+[license-texts/MIT.txt]
+
+====================================================================================================
+[25]
+  gzstream 1.5
+----------------------------------------------------------------------------------------------------
+// ============================================================================
+// gzstream, C++ iostream classes wrapping the zlib compression library.
+// Copyright (C) 2001  Deepak Bandyopadhyay, Lutz Kettner
+//
+// This library is free software; you can redistribute it and/or
+// modify it under the terms of the GNU Lesser General Public
+// License as published by the Free Software Foundation; either
+// version 2.1 of the License, or (at your option) any later version.
+//
+// This library is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// Lesser General Public License for more details.
+//
+// You should have received a copy of the GNU Lesser General Public
+// License along with this library; if not, write to the Free Software
+// Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+// ============================================================================
+//
+// File          : gzstream.h
+// Revision      : $Revision: 1.5 $
+// Revision_date : $Date: 2002/04/26 23:30:15 $
+// Author(s)     : Deepak Bandyopadhyay, Lutz Kettner
+//
+// Standard streambuf implementation following Nicolai Josuttis, "The
+// Standard C++ Library".
+// ============================================================================
+
+====================================================================================================
+[26]
+  MS-Numpress
+----------------------------------------------------------------------------------------------------
+/*
+MSNumpress.cpp
+johan.teleman@immun.lth.se
+
+Copyright 2013 Johan Teleman
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+
+====================================================================================================
+[27]
+  MSToolkit 82.0.1
+----------------------------------------------------------------------------------------------------
+### License
+Code written for the MSToolkit uses the Apache License, Version 2.0. All 3rd party software included in the MSToolkit library retains its original license.
+
+====================================================================================================
+[28]
+  mzParser
+----------------------------------------------------------------------------------------------------
+/*
+  mzParser - This distribution contains novel code
+  and publicly available open source utilities. The novel code is
+  open source under the FreeBSD License, please see LICENSE file
+  for detailed information.
+
+  Copyright (C) 2011, Mike Hoopmann, Institute for Systems Biology
+  Version 1.0, January 4, 2011.
+  Version 1.1, March 14, 2012.
+
+  Additional code/libraries obtained from:
+
+  X!Tandem 2010.12.01: http://thegpm.org/
+
+  Copyright and license information for these free utilities are
+  provided in the LICENSE file. Note that many changes were made
+  to the code adapted from X!Tandem.
+*/
+
+====================================================================================================
+[29]
+  mzParser SAX handlers from X! Tandem
+----------------------------------------------------------------------------------------------------
+/*
+ Copyright (C) 2003-2004 Ronald C Beavis, all rights reserved
+ X! tandem
+ This software is a component of the X! proteomics software
+ development project
+
+Use of this software governed by the Artistic license, as reproduced here:
+
+The Artistic License for all X! software, binaries and documentation
+
+Preamble
+The intent of this document is to state the conditions under which a
+Package may be copied, such that the Copyright Holder maintains some
+semblance of artistic control over the development of the package,
+while giving the users of the package the right to use and distribute
+the Package in a more-or-less customary fashion, plus the right to
+make reasonable modifications.
+
+Definitions
+"Package" refers to the collection of files distributed by the Copyright
+	Holder, and derivatives of that collection of files created through
+	textual modification.
+
+"Standard Version" refers to such a Package if it has not been modified,
+	or has been modified in accordance with the wishes of the Copyright
+	Holder as specified below.
+
+"Copyright Holder" is whoever is named in the copyright or copyrights
+	for the package.
+
+"You" is you, if you're thinking about copying or distributing this Package.
+
+"Reasonable copying fee" is whatever you can justify on the basis of
+	media cost, duplication charges, time of people involved, and so on.
+	(You will not be required to justify it to the Copyright Holder, but
+	only to the computing community at large as a market that must bear
+	the fee.)
+
+"Freely Available" means that no fee is charged for the item itself,
+	though there may be fees involved in handling the item. It also means
+	that recipients of the item may redistribute it under the same
+	conditions they received it.
+
+1. You may make and give away verbatim copies of the source form of the
+Standard Version of this Package without restriction, provided that
+you duplicate all of the original copyright notices and associated
+disclaimers.
+
+2. You may apply bug fixes, portability fixes and other modifications
+derived from the Public Domain or from the Copyright Holder. A
+Package modified in such a way shall still be considered the Standard
+Version.
+
+3. You may otherwise modify your copy of this Package in any way, provided
+that you insert a prominent notice in each changed file stating how and
+when you changed that file, and provided that you do at least ONE of the
+following:
+
+a.	place your modifications in the Public Domain or otherwise make them
+	Freely Available, such as by posting said modifications to Usenet
+	or an equivalent medium, or placing the modifications on a major
+	archive site such as uunet.uu.net, or by allowing the Copyright Holder
+	to include your modifications in the Standard Version of the Package.
+b.	use the modified Package only within your corporation or organization.
+c.	rename any non-standard executables so the names do not conflict
+	with standard executables, which must also be provided, and provide
+	a separate manual page for each non-standard executable that clearly
+	documents how it differs from the Standard Version.
+d.	make other distribution arrangements with the Copyright Holder.
+
+4. You may distribute the programs of this Package in object code or
+executable form, provided that you do at least ONE of the following:
+
+a.	distribute a Standard Version of the executables and library files,
+	together with instructions (in the manual page or equivalent) on
+	where to get the Standard Version.
+b.	accompany the distribution with the machine-readable source of the
+	Package with your modifications.
+c.	give non-standard executables non-standard names, and clearly
+	document the differences in manual pages (or equivalent), together
+	with instructions on where to get the Standard Version.
+d.	make other distribution arrangements with the Copyright Holder.
+
+5. You may charge a reasonable copying fee for any distribution of
+this Package. You may charge any fee you choose for support of
+this Package. You may not charge a fee for this Package itself.
+However, you may distribute this Package in aggregate with other
+(possibly commercial) programs as part of a larger (possibly
+commercial) software distribution provided that you do not a
+dvertise this Package as a product of your own. You may embed this
+Package's interpreter within an executable of yours (by linking);
+this shall be construed as a mere form of aggregation, provided that
+the complete Standard Version of the interpreter is so embedded.
+
+6. The scripts and library files supplied as input to or produced as
+output from the programs of this Package do not automatically fall
+under the copyright of this Package, but belong to whomever generated
+them, and may be sold commercially, and may be aggregated with this
+Package. If such scripts or library files are aggregated with this
+Package via the so-called "undump" or "unexec" methods of producing
+a binary executable image, then distribution of such an image shall
+neither be construed as a distribution of this Package nor shall it
+fall under the restrictions of Paragraphs 3 and 4, provided that you
+do not represent such an executable image as a Standard Version of
+this Package.
+
+7. C subroutines (or comparably compiled subroutines in other languages)
+supplied by you and linked into this Package in order to emulate
+subroutines and variables of the language defined by this Package
+shall not be considered part of this Package, but are the equivalent
+of input as in Paragraph 6, provided these subroutines do not change
+the language in any way that would cause it to fail the regression
+tests for the language.
+
+8. Aggregation of this Package with a commercial distribution is always
+permitted provided that the use of this Package is embedded; that is,
+when no overt attempt is made to make this Package's interfaces visible
+to the end user of the commercial distribution. Such use shall not be
+construed as a distribution of this Package.
+
+9. The name of the Copyright Holder may not be used to endorse or promote
+products derived from this software without specific prior written permission.
+
+10. THIS PACKAGE IS PROVIDED "AS IS" AND WITHOUT ANY EXPRESS OR IMPLIED
+WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED WARRANTIES OF
+MERCHANTIBILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+
+The End
+*/
+
+====================================================================================================
+[30]
+  mzParser SAX handlers from X! Tandem
+----------------------------------------------------------------------------------------------------
+/************************************************************
+ *              SAXMzmlHandler.cpp
+ * Adapted from SAXMzdataHandler.cpp
+ * August 2008
+ * Ronald Beavis
+ *
+ * April 2009 - Support for referenceable param groups and mzML 1.1.0
+ * Fredrik Levander
+ *
+ * December 2010 - Drastically modified and cannibalized to create
+ * robust, yet generic, mzML parser
+ * Mike Hoopmann, Institute for Systems Biology
+ *
+ * Premiere version janvier 2005
+ * Patrick Lacasse
+ * placasse@mat.ulaval.ca
+ *
+ * 3/11/2005 (Brendan MacLean): Use eXpat SAX parser, and create SAXSpectraHandler
+ *
+ * November 2005
+ * Fredrik Levander
+ * A few changes to handle MzData 1.05.
+ *
+ * Updated to handle version 1.04 and 1.05. (Rob Craig)
+ *
+ *
+ * See http://psidev.sourceforge.net/ms/#mzdata for
+ * mzData schema information.
+ *
+ * Inspired by DtaSAX2Handler.cpp
+ * copyright            : (C) 2002 by Pedrioli Patrick, ISB, Proteomics
+ * email                : ppatrick@systemsbiology.org
+ * Artistic License granted 3/11/2005
+ *******************************************************/
+
+====================================================================================================
+[31]
+  mzParser SAX handlers from X! Tandem
+----------------------------------------------------------------------------------------------------
+/************************************************************
+ *              SAXMzxmlHandler.cpp
+ * Adapted from the SAXMzmlHandler.cpp fork at ISB
+ * Originally adapted from SAXMzdataHandler.cpp
+ * August 2008
+ * Ronald Beavis
+ *
+ * December 2010 - Drastically modified and cannibalized to create
+ * robust, yet generic, mzXML parser
+ * Mike Hoopmann, Institute for Systems Biology
+ *
+ * See http://sashimi.sourceforge.net/schema_revision/mzXML_3.2/ for
+ * mzXML schema information.
+ *
+ * Inspired by DtaSAX2Handler.cpp
+ * copyright            : (C) 2002 by Pedrioli Patrick, ISB, Proteomics
+ * email                : ppatrick@systemsbiology.org
+ * Artistic License granted 3/11/2005
+ *******************************************************/
+
+====================================================================================================
+[32]
+  ProteoWizard 3.0.11841
+----------------------------------------------------------------------------------------------------
+ProteoWizard software library for mass spectrometry data analysis
+http://proteowizard.sourceforge.net
+
+
+Copyright 2005-2008 Spielberg Family Center for Applied Proteomics
+Cedars Sinai Medical Center, Los Angeles, California  90048
+http://sfcap.cshs.org
+
+
+This software makes use of the following libraries:
+  Boost C++ libraries (http://www.boost.org).
+  gd graphics library (http://www.libgd.org).
+  fftw library (http://www.fftw.org)
+
+====================================================================================================
+[33]
+  Trans-Proteomic Pipeline 5.2.1-dev, Trans-Proteomic Pipeline 6.0.0-rc15,
+  Trans-Proteomic Pipeline 6.2.0
+----------------------------------------------------------------------------------------------------
+Licensing
+---------
+
+TPP is released under the General Public License version 2.  Additionally, TPP
+may include additional software or licensing exceptions found in its source
+files; see respective copyright notices within the source.
+
+Some TPP programs may use the SPARE Parts library by
+Bruce W. Watson / Leok Cleophas.
+
+====================================================================================================
+[34]
+  Trans-Proteomic Pipeline 5.2.1-dev
+----------------------------------------------------------------------------------------------------
+/*
+Program       : Interact
+Author        : Andrew Keller <akeller@systemsbiology.org>
+Date          : 11.27.02
+SVN Info      : $Id$
+
+Copyright (C) 2003 Andrew Keller
+
+This library is free software; you can redistribute it and/or
+modify it under the terms of the GNU Lesser General Public
+License as published by the Free Software Foundation; either
+version 2.1 of the License, or (at your option) any later version.
+
+This library is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public
+License along with this library; if not, write to the Free Software
+Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+
+Andrew Keller
+Institute for Systems Biology
+401 Terry Avenue North
+Seattle, WA  98109  USA
+akeller@systemsbiology.org
+*/
+
+====================================================================================================
+[35]
+  Trans-Proteomic Pipeline 5.2.1-dev
+----------------------------------------------------------------------------------------------------
+/*
+
+Program       : InterProphet
+Author        : David Shteynberg <dshteynb  AT systemsbiology.org>
+Date          : 12.12.07
+SVN Info      : $Id$
+
+Copyright (C) 2007 David Shteynberg
+
+This library is free software; you can redistribute it and/or
+modify it under the terms of the GNU Lesser General Public
+License as published by the Free Software Foundation; either
+version 2.1 of the License, or (at your option) any later version.
+
+This library is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public
+License along with this library; if not, write to the Free Software
+Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+
+David Shteynberg
+Institute for Systems Biology
+401 Terry Avenue North
+Seattle, WA  98109  USA
+akeller@systemsbiology.org
+
+*/
+
+====================================================================================================
+[36]
+  Trans-Proteomic Pipeline 5.2.1-dev
+----------------------------------------------------------------------------------------------------
+/*
+
+Program       : PeptideProphet
+Author        : Andrew Keller <akeller@systemsbiology.org>
+Date          : 11.27.02
+SVN Info      : $Id$
+
+Primary data object holding all mixture distributions for each precursor ion charge
+
+Copyright (C) 2003 Andrew Keller
+
+This library is free software; you can redistribute it and/or
+modify it under the terms of the GNU Lesser General Public
+License as published by the Free Software Foundation; either
+version 2.1 of the License, or (at your option) any later version.
+
+This library is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public
+License along with this library; if not, write to the Free Software
+Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+
+Andrew Keller
+Institute for Systems Biology
+401 Terry Avenue North
+Seattle, WA  98109  USA
+akeller@systemsbiology.org
+
+*/
+
+====================================================================================================
+[37]
+  Trans-Proteomic Pipeline 5.2.1-dev
+----------------------------------------------------------------------------------------------------
+/*
+  Program       : RefreshParser
+  Author        : Andrew Keller <akeller@systemsbiology.org>, Robert Hubley, and open source code
+  Date          : 11.27.02
+  SVN Info      : $Id$
+
+  Copyright (C) 2003 Andrew Keller
+*/
+
+#ifndef __LGPL__
+/*
+  This library is free software; you can redistribute it and/or
+  modify it under the terms of the GNU General Public
+  License as published by the Free Software Foundation; either
+  version 2.1 of the License, or (at your option) any later version.
+
+  This library is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+  Lesser General Public License for more details.
+
+  You should have received a copy of the GNU General Public
+  License along with this library; if not, write to the Free Software
+  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+*/
+#else
+/*
+  This library is free software; you can redistribute it and/or
+  modify it under the terms of the GNU Lesser General Public
+  License as published by the Free Software Foundation; either
+  version 2.1 of the License, or (at your option) any later version.
+
+  This library is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+  Lesser General Public License for more details.
+
+  You should have received a copy of the GNU Lesser General Public
+  License along with this library; if not, write to the Free Software
+  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+*/
+#endif
+
+====================================================================================================
+[38]
+  Trans-Proteomic Pipeline 6.0.0-rc15
+----------------------------------------------------------------------------------------------------
+/*
+Program       : Coverage
+Author        : Andrew Keller <akeller@systemsbiology.org>
+Date          : 11.27.02
+SVN Info      : $Id$
+
+Program for computing peptide coverage of protein in batch manner from database
+
+Copyright (C) 2003 Andrew Keller
+
+This library is free software; you can redistribute it and/or
+modify it under the terms of the GNU Lesser General Public
+License as published by the Free Software Foundation; either
+version 2.1 of the License, or (at your option) any later version.
+
+This library is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public
+License along with this library; if not, write to the Free Software
+Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+
+Andrew Keller
+Institute for Systems Biology
+401 Terry Avenue North
+Seattle, WA  98109  USA
+akeller@systemsbiology.org
+*/
+
+====================================================================================================
+[39]
+  Trans-Proteomic Pipeline 6.0.0-rc15
+----------------------------------------------------------------------------------------------------
+/*
+
+Program       : DatabaseParser
+Author        : Andrew Keller <akeller@systemsbiology.org>
+Date          : 11.27.02
+
+Primary data object holding all mixture distributions for each precursor ion charge
+
+Copyright (C) 2003 Andrew Keller
+
+This library is free software; you can redistribute it and/or
+modify it under the terms of the GNU Lesser General Public
+License as published by the Free Software Foundation; either
+version 2.1 of the License, or (at your option) any later version.
+
+This library is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public
+License along with this library; if not, write to the Free Software
+Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+
+Andrew Keller
+Institute for Systems Biology
+401 Terry Avenue North
+Seattle, WA  98109  USA
+akeller@systemsbiology.org
+
+*/
+
+====================================================================================================
+[40]
+  Trans-Proteomic Pipeline 6.0.0-rc15
+----------------------------------------------------------------------------------------------------
+//
+// Copyright (c) 2006, 2007 Insilicos LLC and LabKey Software. All rights reserved.
+//
+// Ported from the Perl module "ProteinProphet.pl", which is
+// copyright Andy Keller and the Institute for Systems Biology.
+//
+// This library is free software; you can redistribute it and/or
+// modify it under the terms of the GNU Lesser General Public
+// License as published by the Free Software Foundation; either
+// version 2.1 of the License, or (at your option) any later version.
+//
+// This library is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// Lesser General Public License for more details.
+//
+// You should have received a copy of the GNU Lesser General Public
+// License along with this library; if not, write to the Free Software
+// Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+//
+// Brian Pratt
+// Insilicos LLC
+// www.insilicos.com
+//
+//
+// DESCRIPTION:
+// C++ version of ProteinProphet, originated by Jeff Howbert for Insilicos LLC
+//
+// SVN INFO:
+// $Id$
+//
+
+====================================================================================================
+[41]
+  Trans-Proteomic Pipeline 6.2.0
+----------------------------------------------------------------------------------------------------
+/*
+
+Program       : PTMProphet
+Author        : David Shteynberg <dshteynb  AT systemsbiology.org>
+Date          : 03.18.2011
+SVN Info      : $Id$
+
+Copyright (C) 2011 David Shteynberg
+
+This library is free software; you can redistribute it and/or
+modify it under the terms of the GNU Lesser General Public
+License as published by the Free Software Foundation; either
+version 2.1 of the License, or (at your option) any later version.
+
+This library is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public
+License along with this library; if not, write to the Free Software
+Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+
+David Shteynberg
+Institute for Systems Biology
+401 Terry Avenue North
+Seattle, WA  98109  USA
+
+*/
+
+====================================================================================================
+[42]
+  twiddle.c (Matthew Belmonte)
+----------------------------------------------------------------------------------------------------
+/*
+  twiddle.c - generate all combinations of M elements drawn without replacement
+  from a set of N elements.  This routine may be used in two ways:
+  (0) To generate all combinations of M out of N objects, let a[0..N-1]
+      contain the objects, and let c[0..M-1] initially be the combination
+      a[N-M..N-1].  While twiddle(&x, &y, &z, p) is false, set c[z] = a[x] to
+      produce a new combination.
+  (1) To generate all sequences of 0's and 1's containing M 1's, let
+      b[0..N-M-1] = 0 and b[N-M..N-1] = 1.  While twiddle(&x, &y, &z, p) is
+      false, set b[x] = 1 and b[y] = 0 to produce a new sequence.
+
+  In either of these cases, the array p[0..N+1] should be initialised as
+  follows:
+    p[0] = N+1
+    p[1..N-M] = 0
+    p[N-M+1..N] = 1..M
+    p[N+1] = -2
+    if M=0 then p[1] = 1
+
+  In this implementation, this initialisation is accomplished by calling
+  inittwiddle(M, N, p), where p points to an array of N+2 ints.
+
+  Coded by Matthew Belmonte <mkb4@Cornell.edu>, 23 March 1996.  This
+  implementation Copyright (c) 1996 by Matthew Belmonte.  Permission for use and
+  distribution is hereby granted, subject to the restrictions that this
+  copyright notice and reference list be included in its entirety, and that any
+  and all changes made to the program be clearly noted in the program text.
+
+  This software is provided 'as is', with no warranty, express or implied,
+  including but not limited to warranties of merchantability or fitness for a
+  particular purpose.  The user of this software assumes liability for any and
+  all damages, whether direct or consequential, arising from its use.  The
+  author of this implementation will not be liable for any such damages.
+
+  Reference:
+
+  Phillip J Chase, `Algorithm 382: Combinations of M out of N Objects [G6]',
+  Communications of the Association for Computing Machinery 13:6:368 (1970).
+
+  The returned indices x, y, and z in this implementation are decremented by 1,
+  in order to conform to the C language array reference convention.  Also, the
+  parameter 'done' has been replaced with a Boolean return value.
+*/
+
+====================================================================================================
+[43]
+  zlib 1.2.8
+----------------------------------------------------------------------------------------------------
+/* zlib.h -- interface of the 'zlib' general purpose compression library
+  version 1.2.8, April 28th, 2013
+
+  Copyright (C) 1995-2013 Jean-loup Gailly and Mark Adler
+
+[license-texts/Zlib.txt]
+
+  Jean-loup Gailly        Mark Adler
+  jloup@gzip.org          madler@alumni.caltech.edu
+
+
+  The data format used by the zlib library is described by RFCs (Request for
+  Comments) 1950 to 1952 in the files http://tools.ietf.org/html/rfc1950
+  (zlib format), rfc1951 (deflate format) and rfc1952 (gzip format).
+*/

@@ -17,22 +17,33 @@
 
 package org.nesvilab.fragpipe.cmd;
 
-import org.nesvilab.fragpipe.Fragpipe;
-import org.nesvilab.fragpipe.FragpipeLocations;
-import org.nesvilab.fragpipe.tabs.TabRun;
-import org.jooq.lambda.Seq;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import java.awt.Component;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import org.jooq.lambda.Seq;
+import org.nesvilab.fragpipe.FragpipeLocations;
+import org.nesvilab.fragpipe.tabs.TabRun;
+import org.nesvilab.fragpipe.tools.fragviz.FragVizAnnotateParams;
+import org.nesvilab.utils.SwingUtils;
 
+/**
+ * The Run tab's "Export matched fragments": writes each PSM's matched fragment ions into psm.tsv by
+ * running FragViz headlessly ({@code fragviz --annotate <result folder>}). FragViz appends five
+ * columns per ion group to every experiment's psm.tsv, in place (the ions, their observed m/z and
+ * intensities, their theoretical m/z and ppm errors; the {@code frag_rem_}, {@code pep_rem_},
+ * {@code diag_} and {@code paired_} groups where the result has them), and replaces the columns an
+ * earlier annotation wrote, so a re-run is safe. It reads the ion series, tolerance and glycan and
+ * labile settings from the result's own fragpipe.workflow, MSFragger pepXML or log; the Run tab's
+ * annotation settings ({@link FragVizAnnotateParams}) only override FragViz's defaults. FragViz names
+ * a glycopeptide's ions by composition with FragPipe's glycan tables, which it carries, and the
+ * glycan residues and modifications the workflow adds.
+ *
+ * <p>FragViz's headless commands never start a webview, so this also runs on display-less nodes.
+ */
 public class CmdExportMatchedFragments extends CmdBase {
 
-  private static final Logger log = LoggerFactory.getLogger(CmdExportMatchedFragments.class);
   public static final String NAME = "ExportMatchedFragments";
-  private static final String[] JAR_DEPS = {ToolingUtils.BATMASS_IO_JAR};
 
   public CmdExportMatchedFragments(boolean isRun, Path workDir) {
     super(isRun, workDir);
@@ -43,30 +54,49 @@ public class CmdExportMatchedFragments extends CmdBase {
     return NAME;
   }
 
-  public boolean configure(Component comp, Path workDir, int nThreads) {
+  /** FragViz's arguments, after the binary, for annotating the psm.tsv files of {@code workDir}. */
+  static List<String> annotateArgs(Path workDir, int nThreads, FragVizAnnotateParams params) {
+    List<String> args = new ArrayList<>();
+    args.add("--annotate");
+    args.add(workDir.toAbsolutePath().normalize().toString());
+    args.add("--threads");
+    args.add(Integer.toString(nThreads));
+    args.addAll(params.toCliArgs());
+    return args;
+  }
+
+  /**
+   * @param unreadable the saved settings that could not be read (a workflow edited by hand), each
+   *     a line naming the key: the run stops on them rather than annotate with other settings.
+   */
+  public boolean configure(Component comp, Path workDir, int nThreads, FragVizAnnotateParams params,
+      List<String> unreadable) {
     initPreConfig();
 
-    final List<Path> classpathJars = FragpipeLocations.checkToolsMissing(Seq.of(TabRun.FRAG_ANNOTATOR).concat(JAR_DEPS));
-    if (classpathJars == null || classpathJars.isEmpty()) {
-      log.error("Cannot find the matched fragments executable file.");
+    final List<String> problems = new ArrayList<>(unreadable);
+    problems.addAll(params.check());
+    if (!problems.isEmpty()) {
+      SwingUtils.showErrorDialog(comp, "The annotation settings for 'Export matched fragments' (Run tab) "
+          + "cannot be used:\n" + String.join("\n", problems), getCmdName() + " error");
+      return false;
+    }
+
+    final List<Path> bin = FragpipeLocations.checkMissing(Seq.of(TabRun.FRAGVIZ.forThisPlatform()));
+    if (bin == null || bin.isEmpty()) {
       return false;
     }
 
     List<String> cmd = new ArrayList<>();
-    cmd.add(Fragpipe.getBinJava());
-    cmd.add("-cp");
-    cmd.add(constructClasspathString(classpathJars));
-    cmd.add("FragmentsExportMainClass");
-    cmd.add(workDir.toAbsolutePath().normalize().toString());
-    cmd.add(nThreads + "");
-    cmd.add("r");
+    cmd.add(bin.get(0).toAbsolutePath().normalize().toString());
+    cmd.addAll(annotateArgs(workDir, nThreads, params));
 
     ProcessBuilder pb = new ProcessBuilder(cmd);
     pb.directory(workDir.toFile());
+    // The matched fragments are a result the user asked for, as FragAnnotator's were: a failed
+    // annotation fails the run rather than leave psm.tsv without them unnoticed.
     pbis.add(new PbiBuilder().setPb(pb).setName(NAME).create());
 
     isConfigured = true;
     return true;
   }
 }
-

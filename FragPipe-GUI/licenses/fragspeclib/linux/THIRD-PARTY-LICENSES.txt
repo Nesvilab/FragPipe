@@ -1,0 +1,678 @@
+Third-party licenses of fragspeclib 0.8.1
+For FragPipe's Linux package.
+
+Packages by license
+[(Apache-2.0 OR MIT) AND BSD-3-Clause]
+  encoding_rs 0.8.44:
+    Copyright © WHATWG (Apple, Google, Mozilla, Microsoft).
+    Copyright Mozilla Foundation
+[(MIT OR Apache-2.0) AND IJG]
+  image 0.24.9
+[0BSD OR MIT OR Apache-2.0, taken under 0BSD]
+  adler2 2.0.1, adler2 (of the Rust standard library) 2.0.1
+[Apache-2.0]
+  ab_glyph 0.2.32, ab_glyph_rasterizer 0.1.10, approx 0.5.1, arrow-buffer 59.3.3, arrow-data 59.3.3,
+  arrow-ipc 59.3.3, arrow-schema 59.3.3, arrow-select 59.3.3, flatbuffers 25.12.19, mzdata 0.64.1,
+  mzpeaks 1.0.9, nalgebra 0.33.3, owned_ttf_parser 0.25.1, parquet 59.3.3, simba 0.9.1
+[Apache-2.0 AND MIT]
+  arrow-array 59.3.3:
+    Copyright (c) 2020-2022 Oliver Margetts
+[Apache-2.0 OR MIT, taken under Apache-2.0]
+  addr2line (of the Rust standard library) 0.27.1, base16ct 0.2.0, equivalent 1.0.3,
+  identity-hash 0.1.0, indexmap 2.14.2, md5 0.7.0, object (of the Rust standard library) 0.39.1,
+  rustc-hash 2.1.4, utf8parse 0.2.2
+[Apache-2.0 WITH LLVM-exception AND (NCSA OR MIT)]
+  LLVM libunwind Zig 0.16.0
+[BSD-2-Clause OR Apache-2.0 OR MIT, taken under Apache-2.0]
+  zerocopy 0.8.66
+[BSD-3-Clause]
+  snap 1.1.2:
+    Copyright 2011, The Snappy-Rust Authors. All rights reserved.
+[CC-BY-4.0]
+  PSI-MS controlled vocabulary 4.1.249
+[LGPL-2.1-or-later WITH GCC-exception-2.0-note]
+  glibc start files and libc_nonshared.a (as Zig builds them) Zig 0.16.0
+[MIT]
+  libm 0.2.16
+  base64-simd 0.8.0, vsimd 0.8.0:
+    Copyright (c) 2021 Nugine
+  bytes 1.12.2:
+    Copyright (c) 2018 Carl Lerche
+  color_quant 1.1.0:
+    Copyright (c) 2016 PistonDevelopers
+  generic-array 0.14.7:
+    Copyright (c) 2015 Bartłomiej Kamiński
+  libmimalloc-sys 0.1.49:
+    Copyright 2019 Octavian Oncescu
+    Copyright (c) 2018-2025 Microsoft Corporation, Daan Leijen
+  mimalloc 0.1.52:
+    Copyright 2019 Octavian Oncescu
+  outref 0.5.2:
+    Copyright (c) 2022 Nugine
+  plotters 0.3.7, plotters-backend 0.3.7, plotters-bitmap 0.3.7:
+    Copyright (c) 2019-2021 Hao Hou <haohou302@gmail.com>
+  quick-xml 0.30.0:
+    Copyright (c) 2016 Johann Tuffe
+  simd-adler32 0.3.10:
+    Copyright (c) [2021] [Marvin Countryman]
+  strsim 0.11.1:
+    Copyright (c) 2015 Danny Guo
+    Copyright (c) 2016 Titus Wormer <tituswormer@gmail.com>
+    Copyright (c) 2018 Akash Kurdekar
+  twox-hash 2.1.5:
+    Copyright (c) 2015 Jake Goulding
+[MIT AND Apache-2.0 WITH LLVM-exception AND (MIT OR Apache-2.0)]
+  compiler_builtins (of the Rust standard library) 0.1.160
+[MIT OR Apache-2.0, taken under Apache-2.0]
+  ahash 0.8.16, anstream 1.0.1, anstyle 1.0.15, anstyle-parse 1.0.1, anstyle-query 1.1.6,
+  anyhow 1.0.105, base64 0.23.1, bitflags 1.3.2, bitflags 2.13.2, block-buffer 0.10.4, cfg-if 1.0.5,
+  cfg-if (of the Rust standard library) 1.0.4, chrono 0.4.45, clap 4.6.10, clap_builder 4.6.10,
+  clap_lex 1.1.2, colorchoice 1.0.6, core_detect 1.0.0, cpufeatures 0.2.17, crc32fast 1.5.6,
+  crossbeam-channel 0.5.17, crossbeam-deque 0.8.8, crossbeam-epoch 0.9.21, crossbeam-utils 0.8.23,
+  crypto-common 0.1.7, digest 0.10.7, either 1.19.0, env_filter 2.1.0, env_logger 0.11.13,
+  fdeflate 0.3.7, flate2 1.1.11, getrandom 0.4.4, gimli (of the Rust standard library) 0.34.0,
+  half 2.7.1, hashbrown 0.17.2, hashbrown (of the Rust standard library) 0.17.1,
+  iana-time-zone 0.1.65, is_terminal_polyfill 1.70.2, jpeg-decoder 0.3.2, libc 0.2.191,
+  libc (of the Rust standard library) 0.2.189, log 0.4.35, matrixmultiply 0.3.11, num-bigint 0.5.1,
+  num-complex 0.4.6, num-integer 0.1.47, num-rational 0.4.2, num-traits 0.2.19, once_cell 1.21.4,
+  png 0.17.16, rawpointer 0.2.1, rayon 1.12.0, rayon-core 1.13.0, regex 1.13.2,
+  regex-automata 0.4.19, regex-syntax 0.8.12, roxmltree 0.20.0, Rust standard library 1.100.1,
+  Rust standard library (library/backtrace) 1.100.1,
+  Rust standard library (library/std/src/sync/mpmc) 1.100.1,
+  rustc-demangle (of the Rust standard library) 0.1.28, scopeguard 1.2.0, serde 1.0.230,
+  serde_core 1.0.230, sha1 0.10.7, simdutf8 0.1.5, thiserror 2.0.21, ttf-parser 0.25.1,
+  typenum 1.20.1
+[MIT OR Zlib OR Apache-2.0, taken under Zlib]
+  miniz_oxide 0.8.9, miniz_oxide 0.9.1, miniz_oxide (of the Rust standard library) 0.9.1
+[Unicode-3.0]
+  Rust standard library (library/core/src/unicode/unicode_data.rs) 1.100.1:
+    Copyright © 1991-2024 Unicode, Inc.
+[Unlicense OR MIT, taken under Unlicense]
+  aho-corasick 1.1.5, byteorder 1.5.1, jiff 1.1.1, jiff-core 1.1.1, memchr 2.8.4,
+  memchr (of the Rust standard library) 2.8.3
+[Zlib]
+  zlib-rs 0.6.9
+[Zlib OR Apache-2.0 OR MIT, taken under Zlib]
+  bytemuck 1.25.2, safe_arch 0.7.4, wide 0.7.33
+
+Statements their licenses require
+  PSI-MS controlled vocabulary 4.1.249: Published by the HUPO Proteomics Standards Initiative Mass Spectrometry
+    Standards Working Group and HUPO Proteomics Standards Initiative Proteomics Informatics Working Group
+    (http://purl.obolibrary.org/obo/ms/psi-ms.obo) under the Creative Commons Attribution 4.0 International (CC BY
+    4.0) license. The programs hold extracts of it: tables of the accession numbers of its terms that mzdata 0.64.1
+    makes.
+
+Standard license texts, in license-texts/ at the top of FragPipe: 0BSD, Apache-2.0, BSD-2-Clause, BSD-3-Clause, CC-BY-4.0, GCC-exception-2.0-note, LGPL-2.1-or-later, LLVM-exception, MIT, NCSA, Unicode-3.0, Unlicense, Zlib
+
+Other license texts
+
+====================================================================================================
+[1]
+  arrow-array 59.3.3, arrow-buffer 59.3.3, arrow-data 59.3.3, arrow-ipc 59.3.3, arrow-schema 59.3.3,
+  arrow-select 59.3.3, parquet 59.3.3
+----------------------------------------------------------------------------------------------------
+                                 Apache License
+[license-texts/Apache-2.0.txt]
+
+--------------------------------------------------------------------------------
+
+arrow-array/src/delta.rs: MIT
+
+This file is derived from the chronoutil crate. The full MIT license
+text is in arrow-array/LICENSE-MIT.
+
+====================================================================================================
+[2]
+  arrow-array 59.3.3, arrow-buffer 59.3.3, arrow-data 59.3.3, arrow-ipc 59.3.3, arrow-schema 59.3.3,
+  arrow-select 59.3.3, parquet 59.3.3
+----------------------------------------------------------------------------------------------------
+Apache Arrow
+Copyright 2016-2026 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+This product includes software from the chronoutil crate (MIT)
+ * Copyright (c) 2020-2022 Oliver Margetts
+ * https://github.com/olliemath/chronoutil
+
+This product includes software from the compact-thrift project (Apache 2.0)
+ * Copyright Jörn Horstmann
+ * https://github.com/jhorstmann/compact-thrift
+
+====================================================================================================
+[3]
+  bytemuck 1.25.2:
+    Copyright (c) 2019 Daniel "Lokathor" Gee.
+  safe_arch 0.7.4:
+    Copyright (c) 2023 Daniel "Lokathor" Gee.
+----------------------------------------------------------------------------------------------------
+MIT License
+
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice (including the next paragraph) shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+====================================================================================================
+[4]
+  chrono 0.4.45
+----------------------------------------------------------------------------------------------------
+Rust-chrono is dual-licensed under The MIT License [1] and
+Apache 2.0 License [2]. Copyright (c) 2014--2026, Kang Seonghoon and
+contributors.
+
+Nota Bene: This is same as the Rust Project's own license.
+
+
+[1]: <http://opensource.org/licenses/MIT>, which is reproduced below:
+
+~~~~
+The MIT License (MIT)
+
+Copyright (c) 2014, Kang Seonghoon.
+
+[license-texts/MIT.txt]
+~~~~
+
+
+[2]: <http://www.apache.org/licenses/LICENSE-2.0>, which is reproduced below:
+
+~~~~
+[license-texts/Apache-2.0.txt]
+~~~~
+
+====================================================================================================
+[5]
+  compiler_builtins (of the Rust standard library) 0.1.160
+----------------------------------------------------------------------------------------------------
+The compiler-builtins crate is available for use under both the MIT license
+and the Apache-2.0 license with the LLVM exception (MIT AND Apache-2.0 WITH
+LLVM-exception).
+
+The libm crate is available for use under the MIT license.
+
+As a contributor, you agree that your code may be used under any of the
+following: the MIT license, the Apache-2.0 license, or the Apache-2.0 license
+with the LLVM exception. In other words, original (non-derivative) work is
+licensed under MIT OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception. This is
+the default license for all other source in this repository.
+
+Text of the relevant licenses is provided below:
+
+------------------------------------------------------------------------------
+[license-texts/MIT.txt]
+------------------------------------------------------------------------------
+[license-texts/Apache-2.0.txt]
+[license-texts/LLVM-exception.txt]
+------------------------------------------------------------------------------
+
+Portions of this software are derived from third-party works licensed under
+terms compatible with the above Apache-2.0 WITH LLVM-exception AND MIT
+license:
+
+* compiler-builtins is derived from LLVM's compiler-rt (https://llvm.org/).
+  Work derived from compiler-rt prior to 2019-01-19 is usable under the MIT
+  license, with the following copyright:
+
+      Copyright (c) 2009-2016 by the contributors listed in CREDITS.TXT
+
+  The relevant CREDITS.TXT is located at
+  https://github.com/llvm/llvm-project/blob/main/compiler-rt/CREDITS.TXT.
+
+* Work derived from compiler-rt after 2019-01-19 is usable under the
+  Apache-2.0 license with the LLVM exception.
+
+* The bundled `math` module is from the libm crate, usable under the MIT
+  license. For further details and copyrights, see see libm/LICENSE.txt at
+  https://github.com/rust-lang/compiler-builtins.
+
+Additionally, some source files may contain comments with specific copyrights
+or licenses.
+
+====================================================================================================
+[6]
+  compiler_builtins (of the Rust standard library) 0.1.160, libm 0.2.16
+----------------------------------------------------------------------------------------------------
+rust-lang/libm as a whole is available for use under the MIT license:
+
+------------------------------------------------------------------------------
+[license-texts/MIT.txt]
+------------------------------------------------------------------------------
+
+As a contributor, you agree that your code can be used under either the MIT
+license or the Apache-2.0 license:
+
+------------------------------------------------------------------------------
+[license-texts/Apache-2.0.txt]
+------------------------------------------------------------------------------
+
+This Rust library contains the following copyrights:
+
+    Copyright (c) 2018 Jorge Aparicio
+
+Portions of this software are derived from third-party works licensed under
+terms compatible with the above MIT license:
+
+* musl libc https://www.musl-libc.org/. This library contains the following
+  copyright:
+
+      Copyright © 2005-2020 Rich Felker, et al.
+
+* The CORE-MATH project https://core-math.gitlabpages.inria.fr/. CORE-MATH
+  routines are available under the MIT license on a per-file basis.
+
+The musl libc COPYRIGHT file also includes the following notice relevant to
+math portions of the library:
+
+------------------------------------------------------------------------------
+Much of the math library code (src/math/* and src/complex/*) is
+Copyright © 1993,2004 Sun Microsystems or
+Copyright © 2003-2011 David Schultz or
+Copyright © 2003-2009 Steven G. Kargl or
+Copyright © 2003-2009 Bruce D. Evans or
+Copyright © 2008 Stephen L. Moshier or
+Copyright © 2017-2018 Arm Limited
+and labelled as such in comments in the individual source files. All
+have been licensed under extremely permissive terms.
+------------------------------------------------------------------------------
+
+Copyright notices are retained in src/* files where relevant.
+
+====================================================================================================
+[7]
+  glibc start files and libc_nonshared.a (as Zig builds them) Zig 0.16.0
+----------------------------------------------------------------------------------------------------
+Special .init and .fini section support.
+Copyright (C) 1997-2020 Free Software Foundation, Inc.
+This file is part of the GNU C Library.
+
+The GNU C Library is free software; you can redistribute it and/or
+modify it under the terms of the GNU Lesser General Public
+License as published by the Free Software Foundation; either
+version 2.1 of the License, or (at your option) any later version.
+
+In addition to the permissions in the GNU Lesser General Public
+License, the Free Software Foundation gives you unlimited
+permission to link the compiled version of this file with other
+programs, and to distribute those programs without any restriction
+coming from the use of this file.  (The Lesser General Public
+License restrictions do apply in other respects; for example, they
+cover modification of the file, and distribution when not linked
+into another program.)
+
+The GNU C Library is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public
+License along with the GNU C Library; if not, see
+<https://www.gnu.org/licenses/>.
+
+====================================================================================================
+[8]
+  glibc start files and libc_nonshared.a (as Zig builds them) Zig 0.16.0
+----------------------------------------------------------------------------------------------------
+Startup support for ELF initializers/finalizers in the main executable.
+Copyright (C) 2002-2020 Free Software Foundation, Inc.
+This file is part of the GNU C Library.
+
+The GNU C Library is free software; you can redistribute it and/or
+modify it under the terms of the GNU Lesser General Public
+License as published by the Free Software Foundation; either
+version 2.1 of the License, or (at your option) any later version.
+
+[license-texts/GCC-exception-2.0-note.txt]
+
+The GNU C Library is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public
+License along with the GNU C Library; if not, see
+<https://www.gnu.org/licenses/>.
+
+====================================================================================================
+[9]
+  glibc start files and libc_nonshared.a (as Zig builds them) Zig 0.16.0
+----------------------------------------------------------------------------------------------------
+Copyright (C) 1996-2020 Free Software Foundation, Inc.
+This file is part of the GNU C Library.
+
+The GNU C Library is free software; you can redistribute it and/or
+modify it under the terms of the GNU Lesser General Public
+License as published by the Free Software Foundation; either
+version 2.1 of the License, or (at your option) any later version.
+
+[license-texts/GCC-exception-2.0-note.txt]
+
+The GNU C Library is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public
+License along with the GNU C Library; if not, see
+<https://www.gnu.org/licenses/>.
+
+====================================================================================================
+[10]
+  glibc start files and libc_nonshared.a (as Zig builds them) Zig 0.16.0
+----------------------------------------------------------------------------------------------------
+Startup code compliant to the ELF x86-64 ABI.
+Copyright (C) 2001-2020 Free Software Foundation, Inc.
+This file is part of the GNU C Library.
+Contributed by Andreas Jaeger <aj@suse.de>, 2001.
+
+The GNU C Library is free software; you can redistribute it and/or
+modify it under the terms of the GNU Lesser General Public
+License as published by the Free Software Foundation; either
+version 2.1 of the License, or (at your option) any later version.
+
+[license-texts/GCC-exception-2.0-note.txt]
+
+The GNU C Library is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public
+License along with the GNU C Library; if not, see
+<https://www.gnu.org/licenses/>.
+
+====================================================================================================
+[11]
+  image 0.24.9
+----------------------------------------------------------------------------------------------------
+fdct is a Rust translation of jfdctint.c from the
+Independent JPEG Group's libjpeg version 9a
+obtained from http://www.ijg.org/files/jpegsr9a.zip
+It comes with the following conditions of distribution and use:
+
+    In plain English:
+
+    1. We don't promise that this software works.  (But if you find any bugs,
+        please let us know!)
+    2. You can use this software for whatever you want.  You don't have to pay us.
+    3. You may not pretend that you wrote this software.  If you use it in a
+       program, you must acknowledge somewhere in your documentation that
+       you've used the IJG code.
+
+    In legalese:
+
+    The authors make NO WARRANTY or representation, either express or implied,
+    with respect to this software, its quality, accuracy, merchantability, or
+    fitness for a particular purpose.  This software is provided "AS IS", and you,
+    its user, assume the entire risk as to its quality and accuracy.
+
+    This software is copyright (C) 1991-2014, Thomas G. Lane, Guido Vollbeding.
+    All Rights Reserved except as specified below.
+
+    Permission is hereby granted to use, copy, modify, and distribute this
+    software (or portions thereof) for any purpose, without fee, subject to these
+    conditions:
+    (1) If any part of the source code for this software is distributed, then this
+    README file must be included, with this copyright and no-warranty notice
+    unaltered; and any additions, deletions, or changes to the original files
+    must be clearly indicated in accompanying documentation.
+    (2) If only executable code is distributed, then the accompanying
+    documentation must state that "this software is based in part on the work of
+    the Independent JPEG Group".
+    (3) Permission for use of this software is granted only if the user accepts
+    full responsibility for any undesirable consequences; the authors accept
+    NO LIABILITY for damages of any kind.
+
+    These conditions apply to any software derived from or based on the IJG code,
+    not just to the unmodified library.  If you use our work, you ought to
+    acknowledge us.
+
+    Permission is NOT granted for the use of any IJG author's name or company name
+    in advertising or publicity relating to this software or products derived from
+    it.  This software may be referred to only as "the Independent JPEG Group's
+    software".
+
+    We specifically permit and encourage the use of this software as the basis of
+    commercial products, provided that all warranty or liability claims are
+    assumed by the product vendor.
+
+====================================================================================================
+[12]
+  LLVM libunwind Zig 0.16.0
+----------------------------------------------------------------------------------------------------
+==============================================================================
+The LLVM Project is under the Apache License v2.0 with LLVM Exceptions:
+==============================================================================
+
+[license-texts/Apache-2.0.txt]
+[license-texts/LLVM-exception.txt]
+
+==============================================================================
+Software from third parties included in the LLVM Project:
+==============================================================================
+The LLVM Project contains third party software which is under different license
+terms. All such code will be identified clearly using at least one of two
+mechanisms:
+1) It will be in a separate directory tree with its own `LICENSE.txt` or
+   `LICENSE` file at the top containing the specific license and restrictions
+   which apply to that software, or
+2) It will contain specific license and restriction terms at the top of every
+   file.
+
+==============================================================================
+Legacy LLVM License (https://llvm.org/docs/DeveloperPolicy.html#legacy):
+==============================================================================
+
+The libunwind library is dual licensed under both the University of Illinois
+"BSD-Like" license and the MIT license.  As a user of this code you may choose
+to use it under either license.  As a contributor, you agree to allow your code
+to be used under both.
+
+Full text of the relevant licenses is included below.
+
+==============================================================================
+
+University of Illinois/NCSA
+Open Source License
+
+Copyright (c) 2009-2019 by the contributors listed in CREDITS.TXT
+
+All rights reserved.
+
+Developed by:
+
+    LLVM Team
+
+    University of Illinois at Urbana-Champaign
+
+    http://llvm.org
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal with
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+    * Redistributions of source code must retain the above copyright notice,
+      this list of conditions and the following disclaimers.
+
+    * Redistributions in binary form must reproduce the above copyright notice,
+      this list of conditions and the following disclaimers in the
+      documentation and/or other materials provided with the distribution.
+
+    * Neither the names of the LLVM Team, University of Illinois at
+      Urbana-Champaign, nor the names of its contributors may be used to
+      endorse or promote products derived from this Software without specific
+      prior written permission.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
+CONTRIBUTORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS WITH THE
+SOFTWARE.
+
+==============================================================================
+
+Copyright (c) 2009-2014 by the contributors listed in CREDITS.TXT
+
+[license-texts/MIT.txt]
+
+====================================================================================================
+[13]
+  matrixmultiply 0.3.11
+----------------------------------------------------------------------------------------------------
+Copyright (c) 2016 - 2023 Ulrik Sverdrup "bluss"
+Copyirhgt (c) 2018 R. Janis Goldschmidt
+Copyright (c) 2021 DutchGhost [constparse.rs]
+
+[license-texts/MIT.txt]
+
+====================================================================================================
+[14]
+  md5 0.7.0
+----------------------------------------------------------------------------------------------------
+# License
+
+The project is dual licensed under the terms of the Apache License, Version 2.0,
+and the MIT License. You may obtain copies of the two licenses at
+
+* https://www.apache.org/licenses/LICENSE-2.0 and
+* https://opensource.org/licenses/MIT, respectively.
+
+The following two notices apply to every file of the project.
+
+## The Apache License
+
+```
+Copyright 2015–2019 The md5 Developers
+
+Licensed under the Apache License, Version 2.0 (the “License”); you may not use
+this file except in compliance with the License. You may obtain a copy of the
+License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed
+under the License is distributed on an “AS IS” BASIS, WITHOUT WARRANTIES OR
+CONDITIONS OF ANY KIND, either express or implied. See the License for the
+specific language governing permissions and limitations under the License.
+```
+
+Copyright 2015–2019 The md5 Developers
+[license-texts/MIT.txt]
+```
+
+====================================================================================================
+[15]
+  memchr (of the Rust standard library) 2.8.3
+----------------------------------------------------------------------------------------------------
+This project is dual-licensed under the Unlicense and MIT licenses.
+
+You may use this code under the terms of either license.
+
+====================================================================================================
+[16]
+  regex-syntax 0.8.12
+----------------------------------------------------------------------------------------------------
+UNICODE, INC. LICENSE AGREEMENT - DATA FILES AND SOFTWARE
+
+Unicode Data Files include all data files under the directories
+http://www.unicode.org/Public/, http://www.unicode.org/reports/,
+http://www.unicode.org/cldr/data/, http://source.icu-project.org/repos/icu/, and
+http://www.unicode.org/utility/trac/browser/.
+
+Unicode Data Files do not include PDF online code charts under the
+directory http://www.unicode.org/Public/.
+
+Software includes any source code published in the Unicode Standard
+or under the directories
+http://www.unicode.org/Public/, http://www.unicode.org/reports/,
+http://www.unicode.org/cldr/data/, http://source.icu-project.org/repos/icu/, and
+http://www.unicode.org/utility/trac/browser/.
+
+NOTICE TO USER: Carefully read the following legal agreement.
+BY DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING UNICODE INC.'S
+DATA FILES ("DATA FILES"), AND/OR SOFTWARE ("SOFTWARE"),
+YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT.
+IF YOU DO NOT AGREE, DO NOT DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE
+THE DATA FILES OR SOFTWARE.
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright © 1991-2018 Unicode, Inc. All rights reserved.
+Distributed under the Terms of Use in http://www.unicode.org/copyright.html.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Unicode data files and any associated documentation
+(the "Data Files") or Unicode software and any associated documentation
+(the "Software") to deal in the Data Files or Software
+without restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, and/or sell copies of
+the Data Files or Software, and to permit persons to whom the Data Files
+or Software are furnished to do so, provided that either
+(a) this copyright and permission notice appear with all copies
+of the Data Files or Software, or
+(b) this copyright and permission notice appear in associated
+Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT OF THIRD PARTY RIGHTS.
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS
+NOTICE BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL
+DAMAGES, OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE,
+DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THE DATA FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder
+shall not be used in advertising or otherwise to promote the sale,
+use or other dealings in these Data Files or Software without prior
+written authorization of the copyright holder.
+
+====================================================================================================
+[17]
+  Rust standard library 1.100.1
+----------------------------------------------------------------------------------------------------
+Short version for non-lawyers:
+
+The Rust Project is dual-licensed under Apache 2.0 and MIT
+terms.
+
+It is Copyright (c) The Rust Project Contributors.
+
+Longer version:
+
+Copyrights in the Rust project are retained by their contributors. No
+copyright assignment is required to contribute to the Rust project.
+
+Some files include explicit copyright notices and/or license notices.
+For full authorship information, see the version control history or
+<https://thanks.rust-lang.org>
+
+Except as otherwise noted, Rust is licensed under the Apache License, Version
+2.0 <LICENSE-APACHE> or <http://www.apache.org/licenses/LICENSE-2.0> or the MIT
+license <LICENSE-MIT> or <http://opensource.org/licenses/MIT>, at your option.
+
+We track licenses for third-party materials in two ways:
+
+* We use [REUSE](https://reuse.software) to track license information for
+  in-tree source files - both those authored by the Rust project and those
+  authored by third parties. See `REUSE.toml`, and our cached output of the
+  `reuse` tool which is committed to `license-metadata.json`.
+* We use `cargo` to track license information for out-of-tree dependencies.
+
+These two sources of information are collected by the tool `generate-copyright`
+into a file called `COPYRIGHT.html`, which is shipped with each binary release
+of Rust. Please refer to that file for detailed information as to the components of
+any given Rust release. We also produce a `COPYRIGHT-library.html` file which only
+covers the subset of source code used in the Rust Standard Library, as opposed
+to the toolchain as a whole.

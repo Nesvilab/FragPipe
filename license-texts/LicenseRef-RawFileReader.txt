@@ -1,0 +1,2 @@
+RawFileReader of Thermo Fisher Scientific comes under Thermo's Software License Agreement for RawFileReader:
+ext/thermo/License.doc in msfragger's folder, with a text copy in ext/thermo/RawFileReader-License.txt.

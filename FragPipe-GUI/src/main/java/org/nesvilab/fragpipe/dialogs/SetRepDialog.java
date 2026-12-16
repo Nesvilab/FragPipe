@@ -19,21 +19,15 @@ package org.nesvilab.fragpipe.dialogs;
 
 import org.nesvilab.fragpipe.cmd.ToolingUtils;
 import org.nesvilab.utils.swing.UiSpinnerInt;
-import java.awt.BorderLayout;
-import java.awt.Dimension;
 import java.awt.Frame;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import javax.swing.JButton;
 import javax.swing.JComponent;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
-import net.miginfocom.layout.CC;
-import net.miginfocom.layout.LC;
-import net.miginfocom.swing.MigLayout;
 
 public class SetRepDialog extends javax.swing.JDialog {
 
@@ -70,33 +64,22 @@ public class SetRepDialog extends javax.swing.JDialog {
     return uiSpinnerReplicate.getActualValue();
   }
 
+  /**
+   * The dialog: "Replicate" and its spinner, then Save and Cancel (Dialogs.content, through SetValueForm). It packs to
+   * its content and is not resizable.
+   */
   private void init() {
-    Dimension dim = new Dimension(450, 80);
-    this.setPreferredSize(dim);
-    this.setLayout(new BorderLayout());
-
-    p = new JPanel();
     buttonOK = new JButton("Save");
     buttonCancel = new JButton("Cancel");
 
     uiSpinnerReplicate = new UiSpinnerInt(1, 1, 99999, 1, 5);
 
-    JLabel jLabelRep = new JLabel("Set replicate:");
-    jLabelRep.setLabelFor(uiSpinnerReplicate);
-
-    MigLayout layout = new MigLayout(new LC().fillX());
-    p.setLayout(layout);
-
-    p.add(jLabelRep, new CC().alignX("right"));
-    p.add(uiSpinnerReplicate, new CC().pushX());
-
-    p.add(buttonOK, new CC().tag("ok").split());
-    p.add(buttonCancel, new CC().tag("cancel").wrap());
-
+    p = SetValueForm.content("Replicate", "Set replicate", uiSpinnerReplicate, buttonOK, buttonCancel);
     setContentPane(p);
+    setResizable(false);
     setModal(true);
     setModalityType(ModalityType.APPLICATION_MODAL);
-    setTitle("Set replicate:");
+    setTitle("Set replicate");
     setIconImages(ToolingUtils.loadIcon());
     getRootPane().setDefaultButton(buttonOK);
 

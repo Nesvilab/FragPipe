@@ -22,21 +22,15 @@ import static org.nesvilab.fragpipe.api.InputLcmsFile.disallowedExperimentPatter
 import org.nesvilab.fragpipe.cmd.ToolingUtils;
 import org.nesvilab.utils.swing.UiText;
 import org.nesvilab.utils.swing.UiUtils;
-import java.awt.BorderLayout;
-import java.awt.Dimension;
 import java.awt.Frame;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import javax.swing.JButton;
 import javax.swing.JComponent;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
-import net.miginfocom.layout.CC;
-import net.miginfocom.layout.LC;
-import net.miginfocom.swing.MigLayout;
 
 public class SetExpDialog extends javax.swing.JDialog {
 
@@ -73,33 +67,22 @@ public class SetExpDialog extends javax.swing.JDialog {
     return disallowedExperimentPattern.matcher(uiTextExp.getNonGhostText()).replaceAll("_");
   }
 
+  /**
+   * The dialog: "Experiment" and its field, then Save and Cancel (Dialogs.content, through SetValueForm). It packs to
+   * its content and is not resizable.
+   */
   private void init() {
-    Dimension dim = new Dimension(450, 80);
-    this.setPreferredSize(dim);
-    this.setLayout(new BorderLayout());
-
-    p = new JPanel();
     buttonOK = new JButton("Save");
     buttonCancel = new JButton("Cancel");
 
     uiTextExp = UiUtils.uiTextBuilder().cols(20).text("").create();
 
-    JLabel jLabelExp = new JLabel("Set experiment:");
-    jLabelExp.setLabelFor(uiTextExp);
-
-    MigLayout layout = new MigLayout(new LC().fillX());
-    p.setLayout(layout);
-
-    p.add(jLabelExp, new CC().alignX("right"));
-    p.add(uiTextExp, new CC().pushX());
-
-    p.add(buttonOK, new CC().tag("ok").split());
-    p.add(buttonCancel, new CC().tag("cancel").wrap());
-
+    p = SetValueForm.content("Experiment", "Set experiment", uiTextExp, buttonOK, buttonCancel);
     setContentPane(p);
+    setResizable(false);
     setModal(true);
     setModalityType(ModalityType.APPLICATION_MODAL);
-    setTitle("Set experiment:");
+    setTitle("Set experiment");
     setIconImages(ToolingUtils.loadIcon());
     getRootPane().setDefaultButton(buttonOK);
 

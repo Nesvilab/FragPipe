@@ -32,6 +32,8 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.ResourceBundle;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -41,7 +43,7 @@ import org.slf4j.LoggerFactory;
 public class Version {
 
   private static final Logger log = LoggerFactory.getLogger(Version.class);
-  public static final String PROGRAM_TITLE = "FragPipe";
+  public static final String PROGRAM_TITLE = Edition.CURRENT.programTitle();
   public static final String PROP_ANNOUNCE = "fragpipe.announcements";
   public static final String PROP_VER = "msfragger.gui.version";
   public static final String PROP_LAST_RELEASE_VER = "fragpipe.last.release.version";
@@ -56,6 +58,240 @@ public class Version {
       new VersionComparator());
 
   static {
+        CHANGELOG.put("25.0", Arrays.asList(
+        "FragPipe GUI:",
+        "Add FragDIA, the default engine for peptide identification and quantification in the built-in DIA workflows ('Quant' tab, 'DIA' sub-tab)",
+        "Add FragCast, the default prediction model of MSBooster and the engine of 'Transfer Learning' and 'Predicted Library' on the 'Library Builder' tab; it runs fast on the CPU, without a GPU or Python",
+        "Add FragNovo, a de novo peptide sequencing engine that supports LoRA fine-tuning, on the new 'De Novo' tab; it runs fast on the CPU, without a GPU or Python",
+        "Add FragViz, a viewer of FragPipe results, opened with 'Open FragViz' on the 'Downstream' tab",
+        "Add FragSpecLib to build empirical spectral libraries ('Empirical Library' on the 'Library Builder' tab)",
+        "Add PTMProphet-rs for 'PTM site localization' on the 'Validation' tab",
+        "Add GlycoShepherd for glycan composition assignment and FDR on the 'Glyco' tab",
+        "Add GlycoReporter and FPOP-Reporter on the new 'Special Reports' tab",
+        "Add FragDbSplitter for 'Split database' searches on the 'MSFragger' tab",
+        "Bundle MSFragger, IonQuant and diaTracer with FragPipe, so they are no longer downloaded, registered or updated separately; FragPipe is downloaded from https://fragpipe.info/fragpipe/",
+        "Remove Crystal-C, as MSFragger now removes open search artifacts itself",
+        "Merge the 'Quant (MS1)', 'Quant (Isobaric)' and 'Quant (DIA)' tabs into one 'Quant' tab; one quantification step runs at a time",
+        "Merge the 'Spec Lib' and 'Transfer Learning' tabs into one 'Library Builder' tab with 'Empirical Library', 'Transfer Learning' and 'Predicted Library'",
+        "Add the 'Special Reports' tab with 'Glyco', 'FPOP' and 'Open Search' sub-tabs; PTM-Shepherd moves there from the removed 'PTMs' tab",
+        "Replace the 'Batch' tab with a run queue on the 'Run' tab; a failed or stopped run can be resumed from its first unfinished step (--resume in headless mode)",
+        "Restyle the GUI (FlatLaf theme, one row of tabs, a compact layout that fits a 1280-pixel-wide screen), and rebuild the 'Config' tab with one tile per engine",
+        "Remove FreeQuant; workflows that selected it run IonQuant",
+        "Replace the MSFragger tab's mass offset list and 'Labile modification search mode' with a 'Mass offsets and labile modifications' group of per-offset sites, diagnostic ions and remainder ions; older workflows and .params files are converted on load",
+        "Support regex sequons such as `{N[^P][ST]}` as mass offset sites, now the default N-glycan site of the glycan database loader",
+        "Add the 'HTA' enzyme (cuts after E, L and F), and 'Add common mod...' and 'Add common offset(s)...' to the modification tables",
+        "Add 'PSM', 'Ion', 'Peptide' and 'Protein' FDR boxes, 'Method', 'Picked protein FDR', 'Group FDR' and presets (whole proteome, no filtering, purified protein) to 'FDR filter and report'",
+        "Add 'Hyperplexing' light, medium and heavy labels to TMT-Integrator, and check before a TMT run that MSFragger searches the TMT mass",
+        "Give mod tags and IonQuant labels on residues with a fixed modification as the whole site mass, e.g. K(343.2059) for GG on TMT-labelled K, and pick them with 'Choose mods...'; update custom workflows",
+        "Replace DIA-NN's 'FDR' and 'Apply run-specific protein FDR' with FragReporter's 'Q-value filters', add 'DIA-NN normalize intensity across runs', and extend DIA-NN support through version 2.7",
+        "Add 'Mass analyzer' and 'Run FragReporter to generate additional reports' to the 'Skyline' tab, and skip decoys and mProphet peak reintegration for DDA data",
+        "Add 'Custom modifications' with an 'Edit mods...' editor, 'Save model as (optional)' and 'Save library as (optional)' to the 'Library Builder' tab",
+        "Write predicted spectral libraries in parquet by default, and remove the .speclib format",
+        "Apply 'Keep decoys' to libraries predicted from 'All FASTA-derived peptides' too, and turn it on for 'MSFragger-screened peptides'",
+        "Name the spectral libraries EmpLib, PredLib and Screened PredLib throughout the GUI",
+        "Run diaTracer automatically on .d files typed DIA, GPF-DIA or DIA-Lib, and reuse the mzML it wrote in an earlier run",
+        "Detect the data type (DDA, DDA+ or DIA) of added LC-MS files from their contents; the 'Regular MS' and 'IM-MS' buttons are removed, and only Bruker .d input counts as ion mobility",
+        "Add 'Edit Glycan Definitions...' and 'Edit Glycan Types...' to the 'Glyco' tab, save glycan definitions in workflow files, and load glycan databases with fewer Y and oxonium ions by default",
+        "Add the human N-glycan reference database (144 glycans), used in the glyco-N-HCD, glyco-N-Hybrid, glyco-N-TMT and glyco-N-DIA workflows",
+        "Delete calibrated spectra and other temp files after every run; 'Delete temp files' now controls pepXML, pin and per-file .tsv files",
+        "Turn off the analytics of Percolator and the telemetry of the .NET CLI",
+        "Add the DIA-PredLib (recommended for tryptic DIA), DIA-TL-PredLib_Phospho, MultiplexedDIA-EmpLib, MultiplexedDIA-TL-PredLib, chemprot-ABPP-IADTB_DIA-TL-PredLib, chemprot-ABPP-isoDTB_DIA-EmpLib, chemprot-ABPP-isoDTB_DIA-TL-PredLib, Nonspecific-HLA_DIA, Nonspecific-HLA-denovo, TMT35-Astral-HR and HiP-Frag workflows",
+        "Rename the DIA_SpecLib_Quant workflows to DIA-EmpLib, DIA-EmpLib_Phospho and DIA-EmpLib_Ubiq, which also take diaPASEF data",
+        "Update the DIA workflows (peptides of up to 35 residues, precursor charges 1 to 4), the HLA workflows (7 to 15 residues), the TMT workflows (MSBooster on), glyco-O-open-HCD (now runs IonQuant), Mass-Offset-CommonPTMs, Open, and every workflow description",
+        "Remove the glyco-N-LFQ, glyco-O-open-Hybrid, Open-quickscan, TMT10-acetyl-noloc, TMT16-acetyl-noloc, TMT10-ubiquitin, TMT10-phospho-bridge and WWA workflows, and the old diaPASEF, DIA-Umpire and HLA DIA variants",
+
+        "MSFragger version 4.5 full changelog can be found at https://msfragger.nesvilab.org/CHANGELOG.html. Major changes:",
+        "Remove open search artifacts in DDA open searches, replacing Crystal-C",
+        "Support mass-offset searches with sites, diagnostic and remainder ions, and 'Localize mass shift (LOS)', on DIA, GPF-DIA and DDA+ data",
+        "Detect in-source fragments and report them in the tsv and pepXML output",
+        "Support regex sequons such as `{N[^P][ST]}` as sites of variable modifications and mass offsets",
+        "Add 'Precursor m/z (Th)' (default 300-1800), replacing 'Peptide mass range (Da)'",
+        "Add 'Combine MS3' to merge MS3 scans into the MS2 scan of their precursor, and 'Min intensity' to drop MS2 peaks below an absolute intensity",
+        "Support prm-PASEF .d files, and 'Activation type filter' for Bruker .d files (TDF 5.0 or newer)",
+        "Read Thermo .raw files with RawFileReader 8.0.42; Linux no longer needs Mono",
+
+        "IonQuant version 1.17.3 full changelog can be found at https://ionquant.nesvilab.org/CHANGELOG.html. Major changes:",
+        "Add 'MBR only within the same Experiment', which takes MBR donor runs only from runs of the same Experiment",
+        "Filter the combined tables at the peptide-level FDR across all experiments",
+        "Write all modification sites to one combined_site.tsv with a Modification column",
+        "Support TMT hyperplexing (light, medium and heavy labels)",
+        "Improve 'Labeling' quantification, which now quantifies more labeled pairs with fewer outliers",
+        "Fix several match-between-runs bugs (decoy handling, ion mobility checks, mass shift estimation)",
+
+        "diaTracer version 3.1.5 full changelog can be found at https://diatracer.nesvilab.org/CHANGELOG.html. Major changes:",
+        "Rewrite diaTracer in Rust as a native executable for Windows and Linux (glibc 2.28 or newer on Linux), ~5 times faster than the Java version",
+        "Improve precursor charge state determination, especially for singly charged precursors such as HLA class I peptides",
+
+        "FragDIA:",
+        "FragDIA searches DIA data (mzML, Thermo .raw and Bruker .d, including diaPASEF and FAIMS data) against empirical or predicted spectral libraries in TSV or parquet format",
+        "FragDIA calibrates retention time and precursor and fragment masses, narrows the mass tolerances after calibration ('Automatic mass tolerance'), and controls the run-specific and global precursor and protein FDR with target-decoy competition",
+        "FragDIA can generate decoys internally or use externally supplied decoys from the spectral library",
+        "FragDIA supports sequential FDR filtering at the precursor, peptide and protein levels",
+        "FragDIA's two-pass search builds an experiment-specific library from first-pass identifications and searches each run again against that library. DIA-Lib runs help build the library and are not reported",
+        "FragDIA can cache and reuse first-pass results for large-scale and distributed data processing",
+        "FragDIA infers proteins by parsimony with protein-level FDR",
+        "FragDIA quantifies each precursor from one set of fragments across runs, and reports precursor, peptide, protein and gene quantities, with MaxLFQ or top-N protein quantification and optional cross-run normalization",
+        "FragDIA localizes the sites of 'Target modifications' from the DIA data and writes site-level reports",
+        "FragDIA quantifies multiplexed DIA data (mTRAQ, dimethyl or SILAC channels) with 'Multiplexed DIA'",
+        "FragDIA writes MSstats input (msstats.csv, and msstats_ptm.csv for target modifications) and a per-run QC report (fragdia-report.pdf)",
+
+        "FragCast:",
+        "FragCast predicts retention time, ion mobility (1/K0) and MS2 b/y ion intensities",
+        "FragCast runs on the CPU, without a GPU or Python",
+        "FragCast fine-tunes its retention time, ion mobility and MS2 models on the user's data ('Transfer Learning'), leaving out in-source fragments and precursors with poorly localized sites",
+        "FragCast predicts spectral libraries (TSV or parquet) from the whole FASTA or from MSFragger-screened peptides ('Predicted Library'), within the precursor charges and m/z range set by the user",
+        "FragCast supports modifications defined in UniMod and custom modifications given by elemental composition ('Custom modifications')",
+        "MSBooster rescores PSMs with FragCast's predictions by default, or with a fine-tuned FragCast model ('Custom')",
+
+        "FragNovo:",
+        "FragNovo predicts peptide sequences from MS/MS spectra with beam search and precursor mass control (~600 spectra/s on 64 CPU threads)",
+        "FragNovo offers six models: tryptic Orbitrap DDA, Orbitrap DIA and timsTOF diaPASEF, and nonspecific (e.g. HLA) Orbitrap DDA, timsTOF ddaPASEF and timsTOF diaPASEF",
+        "FragNovo fine-tunes a model with LoRA on the run's database search results. In internal benchmarks, two epochs of fine-tuning on a few tens of thousands of spectra improved peptide precision by 3 to 6 percentage points",
+        "FragNovo can use the calibrated retention time as an additional input ('Use RT')",
+        "FragNovo merges its predictions into `psm.tsv` by default. For scans with a database PSM, it indicates whether the predicted sequence agrees with the database search. For scans without a database PSM, it appends only confident de novo predictions",
+        "FragNovo classifies each prediction against the proteome (database peptide, isobaric variant or novel), and writes a FASTA augmented with the de novo peptides for a second search",
+        "FragNovo runs on the CPU, or on a GPU server through FragNovo-client for selected collaborators",
+        "The new Nonspecific-HLA-denovo workflow runs FragNovo after a nonspecific HLA search, fine-tuning its model on the run's search results",
+
+        "FragViz:",
+        "FragViz opens a FragPipe result as linked protein, peptide and PSM tables, with a sites table for localization searches",
+        "FragViz shows each PSM's annotated MS2 spectrum (fragment ladder, ion table, mass errors, and glyco, TMT and labile-modification ions), mirror plots against predicted or library spectra, the sequence coverage, and MS1 and MS2 extracted-ion chromatograms",
+        "FragViz has tabs for GlycoReporter, FPOP-Reporter and FragDIA results, including ion mobility views of timsTOF DIA data",
+        "FragViz's 'Analyst' tab runs differential expression, QC and pathway enrichment on the quantitative reports",
+        "FragViz's 'Explore' tab checks named peptides or diagnostic ions in the raw files, and annotates any scan with any peptide",
+        "FragViz writes the summary report fragpipe-report.pdf after every run, also in headless mode, and annotates matched fragments in psm.tsv ('Export matched fragments')",
+        "FragViz packs a result, with links to its raw data or with the spectra embedded, into a .fragviz project that opens on another computer",
+
+        "FragSpecLib:",
+        "FragSpecLib builds an empirical spectral library from psm.tsv, peptide.tsv and the spectra of the search",
+        "FragSpecLib annotates fragments with the ion types, fragment charges and labile modification rules of the MSFragger search, so glyco and other labile-modification libraries need no extra settings",
+        "FragSpecLib aligns retention time and ion mobility across runs to a reference run, an iRT kit or a user file with a monotone spline, and writes the alignment figures",
+        "FragSpecLib forms one consensus spectrum per peptide ion from the best replicate of each run",
+        "FragSpecLib writes library.parquet, flagging in-source fragments and recording site localization probabilities for transfer learning; a library.tsv copy is written only when DIA-NN is selected for DIA quantification",
+        "FragSpecLib is multi-threaded, needs no Python, and is 26 times faster than EasyPQP (13 s versus 337 s on four ccRCC DIA files)",
+
+        "PTMProphet-rs:",
+        "PTMProphet-rs localizes variable modifications from MS/MS fragment-ion evidence: it enumerates the candidate sites, scores each with PTMProphet's O-score, and turns the scores into site probabilities with an EM mixture model",
+        "PTMProphet-rs writes the per-site probabilities to `interact-*.mod.pep.xml`, which Philosopher reports in psm.tsv",
+        "PTMProphet-rs is multi-threaded, gives the same output at any thread count, and is 40 times faster than PTMProphet (25 s versus 1,000 s on 13 ccRCC phospho DDA files)",
+        "By default, 'Mods affecting cleavage' places a modification that blocks cleavage, such as K-GG, on the cut residue only at probability 0.9 or more",
+        "FragPipe loads workflows saved by 24.0 or earlier with 'PTM site localization' off, and warns",
+
+        "GlycoShepherd:",
+        "GlycoShepherd assigns glycan compositions to glycopeptide PSMs of MSFragger glyco searches, for N-glycans ('N-Glycan mode') and O-glycans, from a built-in or custom glycan database",
+        "GlycoShepherd scores each candidate composition on fragment ions (Y and oxonium ions) and on MS1 precursor features from IonQuant, and estimates glycan q-values with decoy glycans ('Glycan FDR')",
+        "GlycoShepherd's two-pass mode scores a second pass against a glycan library built from the confident assignments of the first",
+        "GlycoShepherd chooses the precursor isotope errors from the data, and takes the mass tolerances from MSFragger and the feature detection settings from IonQuant",
+        "GlycoShepherd writes each PSM's glycan composition, score and q-value to psm.tsv, and moves PSMs failing the glycan FDR to the unfiltered psm.tsv unless 'Skip FDR Filtering' is checked",
+
+        "GlycoReporter:",
+        "GlycoReporter summarizes LFQ (IonQuant, with MBR), TMT (TMT-Integrator) and DIA (FragDIA) glyco results at the glycoform, glycosite, glycopeptide, glycoprotein, gene, glycan and glycan-type levels",
+        "GlycoReporter classifies glycans into types ('Edit Glycan Types...'), and reports glycan-type fractions and glycosite occupancy per experiment",
+        "GlycoReporter filters by glycan q-value and, for O-Pair searches, by localization confidence, and reports O-Pair site probabilities",
+        "GlycoReporter reports O-glycans not localized to a residue in separate glycosite tables",
+        "All glyco workflows run GlycoReporter",
+
+        "FPOP-Reporter:",
+        "FPOP-Reporter reports the FPOP extent of modification (modified intensity divided by modified plus unmodified intensity) at the peptide and site levels",
+        "FPOP-Reporter reads LFQ, TMT and DIA (FragDIA) results",
+        "FPOP-Reporter supports hydroxyl radical, trifluoromethyl and custom labels, and filters sites by localization probability",
+        "FPOP-Reporter subtracts the background of control samples ('Sample labels' and 'Background labels')",
+        "FPOP settings of 24.0 workflows do not carry over",
+
+        "FragDbSplitter:",
+        "FragDbSplitter splits the FASTA into parts with the same target-to-decoy ratio, searches each part with MSFragger, and merges the pepXML and pin files into one result per spectral file, for databases too large to search at once",
+        "FragDbSplitter recomputes the expectation values from the score histograms of all parts, so the merged result approximates an unsplit search",
+        "FragDbSplitter supports mass calibration, and searches that report more than one rank per spectrum (DIA, GPF-DIA, DIA-Lib and DDA+)",
+
+        "MSBooster:",
+        "Pick predictions with one 'Model' dropdown: FragCast (default), 'Custom' (a FragCast model fine-tuned in 'Transfer Learning') or 'Koina'",
+        "Add eight Koina models, including Chronologer RT, Prosit 2025 and Altimeter 2024",
+        "Fit RT and IM calibration curves with spline regression, and score in-source fragments against the parent peptide's RT",
+        "Make rescoring reproducible across runs and thread counts, and reduce memory use",
+        "Fix per-mass-offset RT and IM calibration, which ignored detailed mass offsets",
+        "Release MSBooster under the Apache License 2.0",
+
+        "Philosopher:",
+        "Rework group FDR ('Group FDR' on the 'Validation' tab) to group PSMs by enzymatic termini, protein evidence or modifications, at PSM, ion and peptide levels",
+        "Make the 'Sequential' filter keep only PSMs and ions whose peptide passes the peptide FDR, and write peptide_target_decoy.parquet for IonQuant",
+        "Add 'Protein Evidence Class', 'BCS', 'fI_nterm', 'Is In-Source Fragmented Peptide' and 'Parent Peptide' columns to psm.tsv",
+        "Give identical reports and q-values on every run of the same input",
+        "Fix razor peptide assignment, and proteins missing from reports when ProteinProphet picks a decoy as the group representative",
+        "Fix several q-value and filtering errors in peptide.tsv, ion.tsv and protein.tsv",
+
+        "PTM-Shepherd:",
+        "Remove glycan assignment, which moves to GlycoShepherd",
+        "Add 'Prepare PSM tables for IonQuant' to quantify mass-shifted PSMs",
+        "Add the disulfide (-116.0586 Da) and Mass-Offset-CommonPTMs offsets to the 'Common mass shifts' annotations",
+
+        "MBG:",
+        "Write the retention time and ion mobility shifts between glycoforms to rt_shifts.csv and im_shifts.csv",
+
+        "O-Pair:",
+        "Detect the paired scan order automatically, and pair scans of Bruker .d files (TDF 5.1 or newer)",
+        "Fix scan pairing on Orbitrap Ascend data, and glycan site results changing between multi-threaded runs",
+
+        "Isobaric Quantification:",
+        "Support hyperplexing (light, medium and heavy labels combined with TMT) from IonQuant's psm_pair.tsv",
+        "Replace `channel_num`, `ref_tag`, `ref_d_tag` and `is_tmt_35` with `light_subplex`, `medium_subplex` and `heavy_subplex`. TMT-Integrator reports an error if a parameter file uses the old settings",
+        "Count only the filtered PSMs in Spectrum Number, and a site at exactly 'Min site probability' as localized",
+        "Fix a channel named NA before the reference channel dropping most PSMs, and several modified-peptide report errors",
+
+        "FragReporter:",
+        "Add 'Q-value filters' for run-specific and global precursor and protein q-values, and 'Re-calculate q-values (if the results have decoys)'",
+        "Add 'Use MaxLFQ', and write reports from normalized or raw intensities as 'Use normalized intensities across runs' sets",
+        "Take protein information from the FASTA file, and support 'Mod tag' reports for DIA-NN with a predicted library",
+        "Add a 'Probability' column to the peptide reports, and replace the protein probabilities with 'Global PG Q-value'",
+        "Fix repeated modified-peptide rows and wrong candidate sites",
+
+        "FragMeta:",
+        "Rename FP-Meta to FragMeta, and reimplement it in Rust as a native Windows and Linux program; it no longer runs on macOS",
+        "Support MGnify and custom databases with a 'Taxonomy file'",
+        "Add 'Min dominance ratio' to remove shadow species and weak higher taxa; 'Q-value', 'Delta hyperscore' and the peptide minimums are removed",
+        "Append the UniProt proteome of 'Host name' to the refined database (needs internet)",
+
+        "DIA-Umpire:",
+        "Fix wrong MS2 scans with empty spectra (some SCIEX data), mzML files larger than 2 GB, and results differing between multi-threaded runs",
+
+        "Various bug fixes and improvements",
+
+        "Miscellaneous:",
+        "Require Java 17+",
+        "Require glibc 2.28+ on Linux",
+        "Python and Mono (Linux) are no longer required",
+        "Thermo .raw files are not supported on macOS; convert them to mzML",
+        "Upgrade MSFragger to 4.5",
+        "Upgrade IonQuant to 1.17.3",
+        "Upgrade diaTracer to 3.1.5",
+        "Upgrade MSBooster to 1.18.0",
+        "Upgrade Philosopher to 5.2.0-RC6",
+        "Upgrade PTM-Shepherd to 3.2.1",
+        "Upgrade TMT-Integrator to 6.4.2",
+        "Upgrade FragReporter to 1.2.1",
+        "Upgrade DIA-Umpire to 2.4.0",
+        "Upgrade MBG to 0.4.0",
+        "Upgrade O-Pair to 1.2.1",
+        "Upgrade Batmass-IO to 1.39.2",
+        "Upgrade FP-Meta to FragMeta 1.1.4",
+        "Upgrade FragMeta Taxonomy to 2026-12",
+        "Upgrade the Windows Java runtime to the Microsoft Build of OpenJDK 17.0.21.1",
+        "Add FragDIA 0.13.0",
+        "Add FragCast 0.11.1",
+        "Add FragNovo 0.10.0",
+        "Add FragNovo-client 2.3.0",
+        "Add FragNovo models 2026-12-04",
+        "Add GlycoShepherd 0.3.3",
+        "Add GlycoReporter 0.3.2",
+        "Add FPOP-Reporter 0.3.1",
+        "Add FragDbSplitter 1.0.12",
+        "Add FragViz 0.6.10",
+        "Replace PTMProphet with PTMProphet-rs 0.2.3",
+        "Replace FragPipe-SpecLib with FragSpecLib 0.8.1",
+        "Remove Crystal-C",
+        "Remove FragPipe-PDV",
+        "Remove FragAnnotator"
+    ));
+
         CHANGELOG.put("24.0", Arrays.asList(
         "FragPipe GUI:",
         "Add MSBooster transfer learning module for building in silico libraries. Requires setting up a GPU server or access to the server hosted by the Nesvizhskii lab (currently available to collaborators only)",
@@ -772,12 +1008,98 @@ public class Version {
   }
 
   /**
-   * To print changelog using just the jar file use:<br/>
-   * <code>java -cp ./build/install/fragpipe-" + Version.version() + "/lib/* org.nesvilab.fragpipe.Version true 2</code>
+   * The release highlights and upgrade notes that open the GitHub release body of the version being
+   * released. Rewrite them for each release.
+   */
+  private static final String RELEASE_HIGHLIGHTS = """
+      ## FragPipe 25.0 — Release highlights
+
+      The **Nesvizhskii Lab at the University of Michigan** is pleased to announce **FragPipe 25.0**, a major update to its computational platform for mass spectrometry-based proteomics. Four new tools developed in the lab — FragDIA, FragCast, FragNovo and FragViz — expand FragPipe's DIA capabilities and integrate deep learning, de novo peptide sequencing and interactive data visualization into the platform. The release also includes major improvements to existing tools, a redesigned user interface and simplified installation.
+
+      ### Introducing new tools in FragPipe
+
+      **FragDIA** is a new DIA peptide identification and quantification engine developed from the ground up for FragPipe. It is now the default engine for all built-in DIA workflows. FragDIA was designed with advanced applications such as chemoproteomics, glycoproteomics, labile PTM analysis and immunopeptidomics in mind. FragDIA complements FragPipe's existing spectrum-centric tools, providing a unified computational framework spanning spectrum-centric, hybrid and fully peptide-centric approaches.
+
+      FragDIA supports mzML, Thermo .raw and Bruker .d data, including diaPASEF and FAIMS, and three complementary spectral library strategies.
+
+      - **EmpLib** — Empirical libraries generated from DDA, DIA or combined DDA and DIA data.
+      - **PredLib** — Fully predicted libraries generated by FragCast, with or without transfer learning.
+      - **Screened PredLib** — Libraries predicted by FragCast after MSFragger screening, particularly useful for large search spaces such as immunopeptidomics.
+
+      A two-pass search builds an experiment-specific library from first-pass identifications across runs. First-pass results can be cached and reused for large-scale and distributed processing. FragDIA supports internally generated and externally supplied decoys, run-specific and global FDR control, and sequential FDR filtering at the precursor, peptide and protein levels. It performs PTM site localization directly from DIA data, generates site-level quantitative reports, and supports multiplexed DIA (mTRAQ, dimethyl and SILAC). Results can be inspected in FragViz and exported for statistical analysis with MSstats.
+
+      **FragCast** is a new deep learning engine for predicting retention time, ion mobility (1/K0) and MS2 fragment intensities. It is now the default prediction model for MSBooster rescoring and powers the 'Transfer Learning' and 'Predicted Library' functions on the new 'Library Builder' tab.
+
+      Both prediction and transfer learning run efficiently on the CPU, without requiring a GPU or Python. FragCast can fine-tune its models on your own data, and the resulting models can be used for both MSBooster rescoring and spectral library prediction. FragCast supports modifications defined in UniMod, as well as custom modifications specified by elemental composition.
+
+      **FragNovo** brings de novo peptide sequencing to FragPipe through the new 'De Novo' tab. Its integration with MSFragger allows users to discover potentially novel peptides alongside conventional database search identifications. FragNovo can fine-tune its models on the database search results from the same experiment, adapting them to the instrument and samples for improved prediction accuracy.
+
+      FragNovo predictions are integrated into `psm.tsv`, indicating whether they agree with the database search. Confident predictions are also reported for previously unidentified spectra. Each prediction is classified relative to the reference proteome as a database peptide, an isobaric variant or a novel sequence. FragNovo generates an augmented FASTA database for further evaluation of novel candidates in a second database search.
+
+      FragNovo runs efficiently on the CPU without requiring a GPU and comes with six pretrained models.
+
+      - **Tryptic** — Orbitrap DDA, Orbitrap DIA and timsTOF diaPASEF.
+      - **Nonspecific (e.g., HLA)** — Orbitrap DDA, timsTOF ddaPASEF and timsTOF diaPASEF.
+
+      For DIA data, FragNovo operates on pseudo-MS/MS spectra generated by diaTracer for diaPASEF data and DIA-Umpire for Orbitrap DIA data.
+
+      **FragViz** is a new integrated viewer for exploring, validating and sharing FragPipe results, accessible through 'Open FragViz' on the 'Downstream' tab. It links protein, peptide, PSM and modification site tables to the underlying experimental evidence, including:
+
+      - Annotated MS2 spectra
+      - Mirror plots against predicted or library spectra
+      - Protein sequence coverage
+      - MS1 and MS2 extracted-ion chromatograms
+
+      FragViz also provides dedicated views for FragDIA, GlycoReporter and FPOP-Reporter results, including ion mobility visualization for timsTOF DIA data. The 'Analyst' tab supports differential expression analysis, QC and pathway enrichment. The 'Explore' tab allows users to search raw data for specific peptides or diagnostic ions and annotate any spectrum with any peptide sequence.
+
+      FragViz automatically generates a summary report (`fragpipe-report.pdf`) after each run. Results can also be packaged into portable `.fragviz` projects for sharing with collaborators.
+
+      ### Citing FragPipe 25.0
+
+      Manuscripts describing FragDIA, FragCast, FragNovo, FragViz and other new tools introduced in this release are in preparation. Until these manuscripts are published, please cite [FragPipe 25.0](https://fragpipe.nesvilab.org/).
+
+      ## Upgrading from FragPipe 24.0
+
+      - **System requirements.** Linux requires Java 17 or newer and glibc 2.28 or newer. The Windows installer includes the Java runtime. Python and Mono are no longer required.
+      - **DIA workflows.** FragDIA is now the default engine for all built-in DIA workflows. When loading a saved DIA workflow, check the selected engine under **Quant > DIA**.
+      - **DIA-NN** remains supported as an optional external tool. FragPipe no longer bundles it. Versions from 1.8.2 beta 8 (previously bundled with FragPipe) through 2.7 are supported, although PDF reports may not be generated with some versions. To use DIA-NN, specify the path to the executable under **Quant > DIA > DIA-NN executable**.
+      - **Workflow changes.** The former `DIA_SpecLib_Quant` workflows are now `DIA-EmpLib`, `DIA-EmpLib_Phospho` and `DIA-EmpLib_Ubiq`. See the FragPipe GUI changelog for other renamed, consolidated and removed workflows.
+      - **Predicted libraries.** FragPipe now writes predicted spectral libraries in Parquet format by default. If your downstream scripts expect `.speclib` files, update them to use Parquet or TSV.
+      - **PTM site localization.** FragPipe loads workflows saved in 24.0 or earlier with **PTM site localization** turned off. Re-enable it on the **Validation** tab if needed.
+      - **FPOP.** FPOP settings from 24.0 workflows do not carry over. Re-enter them under **Special Reports > FPOP**.
+      - **TMT-Integrator.** The parameter file format has changed to support hyperplexing. If you supply a custom TMT-Integrator parameter file, update its channel and reference settings to use the new subplex parameters.
+      - **Custom workflows.** If you use mod tags or IonQuant labels on residues with a fixed modification, update them to include the fixed modification mass. For example, use `K(343.2059)` for GG on TMT-labelled K.
+      - **Calibrated spectra.** FragPipe now deletes calibrated spectra and certain other intermediate files after every run, even when **Delete temp files** is unchecked.
+      """;
+
+  /** A changelog line that points to a tool's own changelog, e.g. "MSFragger version 4.4 full changelog can be found at URL. Major changes:". */
+  private static final Pattern TOOL_CHANGELOG_LINK = Pattern.compile(
+      "(\\S+) version (\\S+) (?:full )?changelog can be found (?:at|in) (\\S+?)\\.?(?: Major changes:)?");
+
+  /** Turns a CHANGELOG entry into Markdown: a line ending with ':' starts a section, the others are list items. */
+  private static String changelogMarkdown(String change) {
+    Matcher m = TOOL_CHANGELOG_LINK.matcher(change);
+    if (m.matches()) {
+      return "\n### " + m.group(1) + " version " + m.group(2) + "\n\n"
+          + "[Full " + m.group(1) + " changelog](" + m.group(3) + ")\n\n";
+    }
+    if (change.endsWith(":")) {
+      return "\n### " + change.substring(0, change.length() - 1) + "\n\n";
+    }
+    if (change.equals("Various bug fixes and improvements")) {
+      return "\n" + change + "\n";
+    }
+    return "- " + change + "\n";
+  }
+
+  /**
+   * Prints the GitHub release body in Markdown. To print it using just the jar file use:<br/>
+   * <code>java -cp ./build/install/fragpipe-" + Version.version() + "/lib/* org.nesvilab.fragpipe.Version true 1</code>
    *
-   * @param args The 1st param is a boolean whether to print GitHub release info preamble or not.
-   *             Use true, to indicate "yes", any other string for "no". The 2nd parameter is an
-   *             integer how many versions back worth of changelog to print.
+   * @param args The 1st param is a boolean whether to print the release highlights, download and
+   *             run instructions before the changelog. Use true, to indicate "yes", any other
+   *             string for "no". The 2nd parameter is an integer how many versions back worth of
+   *             changelog to print.
    */
   public static void main(String[] args) {
     Locale.setDefault(Locale.US);
@@ -798,54 +1120,38 @@ public class Version {
       }
     }
 
-    Properties props = loadPropertiesWithIdeDebugHack();
-
-    if (!props.containsKey(PROP_DOWNLOAD_URL)) {
-      throw new IllegalStateException(String.format("Didn't find '%s' in "
-          + "FragPipe Bundle file", PROP_DOWNLOAD_URL));
-    }
-    String url = props.getProperty(PROP_DOWNLOAD_URL);
-    String latest = "latest";
-    url = chop(url, "/");
-    url = chop(url, latest);
-    url = chop(url, "/");
-
     final String version = version();
     if (printGihubPreamble) {
       final String zipFn = String.format("%s-%s-linux.zip", PROGRAM_TITLE, version);
-      final String zipUrl = String.format("%s/download/%s/%s", url, version, zipFn);
       final String installerFn = String.format("%s-%s-installer.exe", PROGRAM_TITLE, version);
-      final String installerUrl = String.format("%s/download/%s/%s", url, version, installerFn);
-      String githubReleaseMessage =
-          "## Downloading\n"
-          + "- The <a href='" + installerUrl + "' target='_blank'>" + installerFn + "</a> is for Windows. You will need to install it. Java runtime is bundled and Python will be installed automatically.\n"
-          + "- The <a href='" + zipUrl + "' target='_blank'>" + zipFn + "</a> is for Linux. You will need Java 11+ to run.\n"
-          + "- The docker image is available at <a href='https://hub.docker.com/r/fcyucn/fragpipe' target='_blank'>https://hub.docker.com/r/fcyucn/fragpipe</a>\n"
-          + "- **NOTE:** Non-academic users (including those with an existing commercial license from the University of Michigan) must visit Fragmatics at [www.fragmatics.com](https://www.fragmatics.com) or email [info@fragmatics.com](mailto:info@fragmatics.com) to purchase or confirm their license and access the tools.\n"
-          + "## Running\n"
-          + "- In Windows, install FragPipe using the installer. Then double-click the `FragPipe-" + version + ".exe` file.\n"
-          + "- In Linux, unzip the file. In `bin` subdirectory you will find a `shell script for Linux`\n";
+      String githubReleaseMessage = RELEASE_HIGHLIGHTS
+          + "\n## Downloading\n\n"
+          + "- Download FragPipe " + version + " from [https://fragpipe.info/fragpipe/](https://fragpipe.info/fragpipe/). Eligible academic users register with an institutional email address, accept the University of Michigan Academic License Agreement and the Thermo RawFileReader and Bruker TDF-SDK license agreements, and verify the email address. License keys are available for Bioconda users and web-server administrators.\n"
+          + "- " + installerFn + " is for Windows. You will need to install it. Java runtime is bundled.\n"
+          + "- " + zipFn + " is for Linux. You will need Java 17+ and glibc 2.28+ to run.\n"
+          + "- **Commercial licensing and access.** Non-academic users must contact Fragmatics at [info@fragmatics.com](mailto:info@fragmatics.com) to purchase or confirm their license and access the tools.\n"
+          + "\n## Running\n\n"
+          + "- On Windows, install FragPipe using the installer. Then double-click the `FragPipe " + version + "` shortcut in the Start menu or on the desktop.\n"
+          + "- On Linux, unzip the file and run the shell script in the `bin` subdirectory.\n";
 
       System.out.println(githubReleaseMessage);
-      System.out.println();
-      System.out.println();
-
     }
 
     StringBuilder sb = new StringBuilder();
-    sb.append("### ").append("Changelog:\n");
+    sb.append("## Changelog\n");
     int cnt = 0;
     for (Map.Entry<String, List<String>> e : CHANGELOG.descendingMap().entrySet()) {
       if (maxVersionsToPrint > 0 && ++cnt > maxVersionsToPrint) {
         break;
       }
-      String ver = e.getKey();
-      sb.append("\nv").append(ver).append(":\n");
+      if (maxVersionsToPrint != 1) {
+        sb.append("\n**v").append(e.getKey()).append("**\n");
+      }
       for (String change : e.getValue()) {
-        sb.append(" - ").append(change).append("\n");
+        sb.append(changelogMarkdown(change));
       }
     }
-    System.out.println(sb.toString());
+    System.out.print(sb);
   }
 
   private static Properties loadPropertiesWithIdeDebugHack() {

@@ -19,13 +19,13 @@ package org.nesvilab.fragpipe.api;
 
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.disposables.Disposable;
-import java.awt.Dimension;
 import java.util.concurrent.TimeUnit;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.SwingUtilities;
+import net.miginfocom.layout.AC;
 import net.miginfocom.layout.CC;
 import net.miginfocom.layout.LC;
 import net.miginfocom.swing.MigLayout;
@@ -33,61 +33,79 @@ import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 import org.nesvilab.fragpipe.Fragpipe;
 import org.nesvilab.fragpipe.messages.MessageDlProgress;
+import org.nesvilab.fragpipe.tools.FileDownload;
 import org.nesvilab.utils.FileUtils;
 import org.nesvilab.utils.SwingUtils;
+import org.nesvilab.utils.swing.Dialogs;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class DownloadProgress {
+/** The progress window of an update package download, showing the progress posted on its bus topic. */
+public class DownloadProgress implements FileDownload.Window {
   private static final Logger log = LoggerFactory.getLogger(DownloadProgress.class);
   private final JProgressBar progress;
   private final JFrame frame;
-  public boolean isCancel = false;
-  private On<MessageDlProgress> onEvent;
+  private boolean isCancel = false;
+  /** Nulled by close() on the download's thread while other threads may be posting here. */
+  private volatile On<MessageDlProgress> onEvent;
   private Observable<MessageDlProgress> obs;
-  private Disposable sub;
+  /** The sampling of the progress messages. Package-private so a test can see close() stop it. */
+  Disposable sub;
   private final String busTopic;
 
   public DownloadProgress(String downloadName, String busTopic) {
     this.busTopic = busTopic;
     init();
-    frame = new JFrame();
+    progress = new JProgressBar();
+    frame = createFrame(downloadName, progress, () -> setCancel(true));
+    SwingUtils.centerFrame(frame);
+    frame.setVisible(true);
+  }
+
+  /**
+   * The window, packed, not resizable and not shown: inside the page insets, a label over {@code progress}, which is as
+   * wide as a message ({@link Dialogs#MESSAGE_CHARS}) and which it sets up as a download starts (busy, "?"). Closing
+   * the window runs {@code onClosing}.
+   */
+  static JFrame createFrame(String downloadName, JProgressBar progress, Runnable onClosing) {
+    JFrame frame = new JFrame();
     Fragpipe.decorateFrame(frame);
     frame.setTitle("Downloading " + downloadName);
     frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
     frame.addWindowListener(new java.awt.event.WindowAdapter() {
       @Override
       public void windowClosing(java.awt.event.WindowEvent windowEvent) {
-        setCancel(true);
+        onClosing.run();
       }
     });
-    frame.setLayout(new MigLayout(new LC().fill()));
 
-    JPanel content = new JPanel(new MigLayout(new LC().fillX()));
+    JPanel content = new JPanel(new MigLayout(new LC().insets("0").fillX().wrapAfter(1), new AC().grow().fill()));
+    content.setOpaque(false);
 
     JLabel label = new JLabel("Download progress");
-    progress = new JProgressBar();
     progress.setIndeterminate(true);
     progress.setStringPainted(true);
     progress.setString("?");
 
-    content.add(label, new CC().alignX("center").spanX().growX().wrap());
-    content.add(progress, new CC().alignX("center").spanX().growX().wrap());
+    content.add(label);
+    content.add(progress, new CC().growX().width(Dialogs.width(label, Dialogs.MESSAGE_CHARS) + "px"));
 
-    frame.add(content, new CC().growX());
-    frame.setMinimumSize(new Dimension(400, 50));
+    frame.setContentPane(Dialogs.content(content));
+    frame.setResizable(false); // a small window: it packs
     frame.pack();
-    SwingUtils.centerFrame(frame);
-    frame.setVisible(true);
+    return frame;
   }
 
+  @Override
   public void close() {
+    sub.dispose(); // stops the sampling timer, which otherwise outlives the window
     if (frame != null) {
       frame.setVisible(false);
       frame.dispose();
     }
   }
 
+  @Override
   public synchronized boolean isCancel() {
     return isCancel;
   }
@@ -132,8 +150,9 @@ public class DownloadProgress {
 
   @Subscribe(threadMode = ThreadMode.MAIN_ORDERED)
   public void on(MessageDlProgress m) {
-    if (onEvent != null && busTopic.equals(m.busTopic)) {
-      onEvent.on(m);
+    final On<MessageDlProgress> on = onEvent; // read once: close() may null it in between
+    if (on != null && busTopic.equals(m.busTopic)) {
+      on.on(m);
     }
   }
 }

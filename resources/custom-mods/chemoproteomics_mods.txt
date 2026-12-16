@@ -1,0 +1,11 @@
+# FragPipe custom modifications for FragCast, one per line: name@sites,composition,loss_composition,mass
+# Sites: residue letters, n or c for the peptide N- or C-terminus, * for all 20 residues. Lines starting with # are comments.
+SEE-CITE-C3-L@*,C(20)H(32)N(6)O(3)S(1),,436.22565
+SEE-CITE-C3-H@*,C(20)H(26)2H(6)N(6)O(3)S(1),,442.26332
+SEE-CITE-C4-L@*,C(21)H(34)N(6)O(3)S(1),,450.24131
+IA-alkyne-C3-biotin-L@C,C(21)H(33)N(7)O(3)S(1),,463.23656
+IA-alkyne-C3-biotin-H@C,C(21)H(27)2H(6)N(7)O(3)S(1),,469.27422
+IA-alkyne-isoDTB-L@C,C(28)H(46)N(10)O(6),,618.36018
+IA-alkyne-isoDTB-H@C,C(24)13C(4)H(46)N(8)15N(2)O(6),,624.36767
+IA-alkyne-isoTOP-TEV-L@C,C(23)H(39)N(9)O(5),,521.30742
+IA-alkyne-isoTOP-TEV-H@C,C(18)13C(5)H(39)N(8)15N(1)O(5),,527.32122

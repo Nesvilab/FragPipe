@@ -30,7 +30,9 @@ import org.nesvilab.fragpipe.util.RewritePepxml;
 import org.nesvilab.utils.FileDelete;
 import org.nesvilab.utils.StringUtils;
 import org.nesvilab.utils.UsageTrigger;
-import java.awt.BorderLayout;
+import org.nesvilab.utils.swing.Dialogs;
+import org.nesvilab.utils.swing.FormGroup;
+import org.nesvilab.utils.swing.WorkArea;
 import java.awt.Component;
 import java.io.IOException;
 import java.nio.file.FileAlreadyExistsException;
@@ -50,8 +52,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import javax.swing.Box;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -78,7 +78,7 @@ public class CmdPeptideProphet extends CmdBase {
   }
 
   /**
-   * @param inputs Either pepxml files after search or after Crystal-C.
+   * @param inputs The pepxml files MSFragger writes.
    */
   public Map<InputLcmsFile, List<Path>> outputs(Map<InputLcmsFile, List<Path>> inputs, String pepxmlExt, boolean combine) {
     Map<InputLcmsFile, List<Path>> m = new HashMap<>();
@@ -116,10 +116,14 @@ public class CmdPeptideProphet extends CmdBase {
     return m;
   }
 
+  /** The interact-*.pep.xml files an earlier run left in {@code wd}: none in a folder that does not exist yet, as a dry run leaves it. */
   public static Set<Path> findOldFilesForDeletion(Path wd) {
     Set<Path> pepxmlsToDelete = new HashSet<>();
-    try {
-      pepxmlsToDelete = Files.walk(wd).filter(p -> p.getFileName().toString().startsWith("interact-") && p.getFileName().toString().endsWith(".pep.xml")).collect(Collectors.toSet());
+    if (!Files.isDirectory(wd)) {
+      return pepxmlsToDelete;
+    }
+    try (java.util.stream.Stream<Path> files = Files.walk(wd)) {
+      pepxmlsToDelete = files.filter(p -> p.getFileName().toString().startsWith("interact-") && p.getFileName().toString().endsWith(".pep.xml")).collect(Collectors.toSet());
     } catch (Exception ex) {
       ex.printStackTrace();
     }
@@ -134,29 +138,11 @@ public class CmdPeptideProphet extends CmdBase {
     if (forDeletion == null || forDeletion.isEmpty())
       return true;
 
-    String[][] data = new String[forDeletion.size()][1];
-    int index = -1;
-    for (Path path : forDeletion) {
-      data[++index][0] = path.toString();
-    }
-
-    DefaultTableModel model = new DefaultTableModel(data, new String[] {"To be deleted"});
-    JTable table = new JTable(model);
-    table.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
-    JPanel panel = new JPanel(new BorderLayout());
-    panel.add(new JLabel("<html>Found " + forDeletion.size() + " old " + tool + " files.<br/>"
-        + "This might cause problems depending on the selected options.<br/>"
-        + "It's recommended to delete the files first.<br/><br/>"
-        + "<ul><li><b>Yes</b> - delete files now</li>"
-        + "<li><b>No</b> - continue without deleting files</li>"
-        + "<li><b>Cancel</b> - stop and don't run anything</li></ul>"
-        ), BorderLayout.NORTH);
-    panel.add(Box.createVerticalStrut(100), BorderLayout.CENTER);
-    panel.add(new JScrollPane(table), BorderLayout.CENTER);
-
-    String[] options = {"Yes - Delete now", "No - Continue as is", "Cancel"};
+    JPanel panel = createDeleteFilesPanel(forDeletion, tool);
+    String[] options = deleteFilesOptions();
     if (Fragpipe.headless)
       return true;
+    Dialogs.resizable(panel); // the table of files takes the room the window gains
     final int confirmation = JOptionPane
             .showOptionDialog(comp, panel, "Delete the files?",
                     JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE, null, options, options[0]);
@@ -179,11 +165,46 @@ public class CmdPeptideProphet extends CmdBase {
   }
 
   /**
-   * @param pepxmlFiles Either pepxml files after search or after Crystal-C.
+   * The panel "Delete the files?" shows: what each button does, wrapped at a message's width, then the old
+   * {@code tool} files {@code forDeletion} in a table of up to {@value #DELETE_FILES_ROWS} rows, which scrolls, is
+   * capped to the screen's work area and takes the room the window gains.
+   */
+  static JPanel createDeleteFilesPanel(Collection<Path> forDeletion, String tool) {
+    String[][] data = new String[forDeletion.size()][1];
+    int index = -1;
+    for (Path path : forDeletion) {
+      data[++index][0] = path.toString();
+    }
+
+    DefaultTableModel model = new DefaultTableModel(data, new String[] {"To be deleted"});
+    JTable table = new JTable(model);
+    table.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+    final FormGroup panel = new FormGroup(1);
+    panel.span(Dialogs.message("Found " + forDeletion.size() + " old " + tool + " files.<br/>"
+        + "This might cause problems depending on the selected options.<br/>"
+        + "It's recommended to delete the files first.<br/><br/>"
+        + "<ul><li><b>Yes</b> - delete files now</li>"
+        + "<li><b>No</b> - continue without deleting files</li>"
+        + "<li><b>Cancel</b> - stop and don't run anything</li></ul>"), false);
+    panel.unrel().spanToBottom(WorkArea.capScroll(new JScrollPane(
+        Dialogs.visibleRows(table, Math.min(forDeletion.size(), DELETE_FILES_ROWS)))));
+    return panel;
+  }
+
+  /** The most rows of files "Delete the files?" shows before its table scrolls. */
+  static final int DELETE_FILES_ROWS = 10;
+
+  /** The buttons of "Delete the files?": delete, continue, cancel. */
+  static String[] deleteFilesOptions() {
+    return new String[] {"Yes - Delete now", "No - Continue as is", "Cancel"};
+  }
+
+  /**
+   * @param pepxmlFiles The pepxml files MSFragger writes.
    */
   public boolean configure(Component comp, UsageTrigger phi, Path jarFragpipe, boolean isDryRun,
       String fastaPath, String decoyTag, String textPepProphCmd, boolean combine, String enzymeName,
-      Map<InputLcmsFile, List<Path>> pepxmlFiles, boolean hasCalibratedMzml, int threads) {
+      Map<InputLcmsFile, List<Path>> pepxmlFiles, boolean hasCalibratedMzml, int threads, String updatedFastaPath) {
 
     initPreConfig();
 
@@ -348,7 +369,7 @@ public class CmdPeptideProphet extends CmdBase {
 
     for (Entry<Path, List<InputLcmsFile>> kv : pepxmlToLcms.entrySet()) {
       List<Path> lcmsPaths = Seq.seq(kv.getValue()).map(InputLcmsFile::getPath).distinct().toList();
-      ProcessBuilder pbRewrite = pbRewritePepxml(jarFragpipe, kv.getKey(), lcmsPaths, hasCalibratedMzml);
+      ProcessBuilder pbRewrite = pbRewritePepxml(jarFragpipe, kv.getKey(), lcmsPaths, hasCalibratedMzml, updatedFastaPath);
       pbRewrite.directory(kv.getValue().get(0).outputDir(wd).toFile());
       pbis.add(new PbiBuilder().setName("Rewrite pepxml")
           .setPb(pbRewrite).setParallelGroup(ProcessBuilderInfo.GROUP_SEQUENTIAL).create());
@@ -423,12 +444,12 @@ public class CmdPeptideProphet extends CmdBase {
     return true;
   }
 
-  private static ProcessBuilder pbRewritePepxml(Path jarFragpipe, Path pepxml, List<Path> lcmsPaths, boolean hasCalibratedMzml) {
+  private static ProcessBuilder pbRewritePepxml(Path jarFragpipe, Path pepxml, List<Path> lcmsPaths, boolean hasCalibratedMzml, String updatedFastaPath) {
     if (jarFragpipe == null) {
       throw new IllegalArgumentException("jar can't be null");
     }
     List<String> cmd = new ArrayList<>();
-    cmd.add(Fragpipe.getBinJava());
+    cmd.addAll(Fragpipe.getJavaCmd());
     cmd.add("-cp");
     Path root = FragpipeLocations.get().getDirFragpipeRoot();
     String libsDir = root.resolve("lib").toAbsolutePath().normalize() + "/*";
@@ -446,6 +467,9 @@ public class CmdPeptideProphet extends CmdBase {
         lcmsPath = StringUtils.upToLastDot(lcmsPath) + "_uncalibrated.mzML";
       }
       cmd.add(lcmsPath);
+    }
+    if (updatedFastaPath != null && !updatedFastaPath.isEmpty()) {
+      cmd.add(RewritePepxml.FASTA_FLAG_PREFIX + updatedFastaPath);
     }
     return new ProcessBuilder(cmd);
   }

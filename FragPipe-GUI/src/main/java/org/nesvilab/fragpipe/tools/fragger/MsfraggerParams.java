@@ -92,7 +92,6 @@ public class MsfraggerParams extends AbstractParams {
     public static final String PROP_write_uncalibrated_mzml = "write_uncalibrated_mzml";
     public static final String PROP_write_mzbin_all = "write_mzbin_all";
     public static final String PROP_mass_diff_to_variable_mod = "mass_diff_to_variable_mod";
-    public static final String PROP_group_variable = "group_variable";
     public static final String PROP_calibrate_mass = "calibrate_mass";
     public static final String PROP_use_all_mods_in_first_search = "use_all_mods_in_first_search";
     public static final String PROP_isotope_error = "isotope_error";
@@ -101,6 +100,7 @@ public class MsfraggerParams extends AbstractParams {
     public static final String PROP_mass_offsets = "mass_offsets";
     public static final String PROP_mass_offsets_detailed = "mass_offsets_detailed";
     public static final String PROP_use_detailed_offsets = "use_detailed_offsets";
+    public static final String PROP_extended_aas = "extended_amino_acids";
     public static final String PROP_precursor_mass_mode = "precursor_mass_mode";
     public static final String PROP_search_enzyme_name_1 = "search_enzyme_name_1";
     public static final String PROP_search_enzyme_name_2 = "search_enzyme_name_2";
@@ -128,10 +128,10 @@ public class MsfraggerParams extends AbstractParams {
     public static final String PROP_output_max_expect = "output_max_expect";
     public static final String PROP_precursor_charge = "precursor_charge";
     public static final String PROP_override_charge = "override_charge";
+    public static final String PROP_precursor_mz_range = "precursor_mz_range";
     public static final String PROP_ms_level = "ms_level";
     public static final String PROP_digest_min_length = "digest_min_length";
     public static final String PROP_digest_max_length = "digest_max_length";
-    public static final String PROP_digest_mass_range = "digest_mass_range";
     public static final String PROP_max_fragment_charge = "max_fragment_charge";
     public static final String PROP_fragment_ion_series = "fragment_ion_series";
     public static final String PROP_labile_fragment_ion_series = "labile_fragment_ion_series";
@@ -153,18 +153,15 @@ public class MsfraggerParams extends AbstractParams {
     public static final String PROP_min_fragments_modelling = "min_fragments_modelling";
     public static final String PROP_min_matched_fragments = "min_matched_fragments";
     public static final String PROP_minimum_ratio = "minimum_ratio";
+    public static final String PROP_minimum_absolute_intensity = "minimum_absolute_intensity";
     public static final String PROP_clear_mz_range = "clear_mz_range";
+    public static final String PROP_combine_ms3 = "combine_ms3";
     public static final String PROP_add = "add";
     public static final String PROP_add_enabled = "add_enabled";
 
 
     public static final String[] PROP_NAMES = {
-        PROP_labile_search_mode,
-        PROP_restrict_deltamass_to,
         PROP_diagnostic_intensity_filter,
-        PROP_Y_type_masses,
-        PROP_diagnostic_fragments,
-        PROP_remainder_masses,
         PROP_min_sequence_matches,
         PROP_database_name,
         PROP_decoy_prefix,
@@ -189,15 +186,13 @@ public class MsfraggerParams extends AbstractParams {
         PROP_write_uncalibrated_mzml,
         PROP_write_mzbin_all,
         PROP_mass_diff_to_variable_mod,
-        PROP_group_variable,
         PROP_calibrate_mass,
         PROP_use_all_mods_in_first_search,
         PROP_isotope_error,
         PROP_deisotope,
         PROP_deneutralloss,
-        PROP_mass_offsets,
         PROP_mass_offsets_detailed,
-        PROP_use_detailed_offsets,
+        PROP_extended_aas,
         PROP_precursor_mass_mode,
         PROP_search_enzyme_name_1,
         PROP_search_enzyme_name_2,
@@ -220,10 +215,10 @@ public class MsfraggerParams extends AbstractParams {
         PROP_output_max_expect,
         PROP_precursor_charge,
         PROP_override_charge,
+        PROP_precursor_mz_range,
         PROP_ms_level,
         PROP_digest_min_length,
         PROP_digest_max_length,
-        PROP_digest_mass_range,
         PROP_max_fragment_charge,
         PROP_fragment_ion_series,
         PROP_labile_fragment_ion_series,
@@ -238,7 +233,9 @@ public class MsfraggerParams extends AbstractParams {
         PROP_min_fragments_modelling,
         PROP_min_matched_fragments,
         PROP_minimum_ratio,
+        PROP_minimum_absolute_intensity,
         PROP_clear_mz_range,
+        PROP_combine_ms3,
         PROP_add,
         PROP_add_enabled,
         PROP_activation_filter,
@@ -264,11 +261,6 @@ public class MsfraggerParams extends AbstractParams {
         "B ", "J", "O", "U", "X", "Z", };
 
 
-    public static final String GLYCO_OPTION_off = "off";
-    public static final String GLYCO_OPTION_nglycan = "nglycan";
-    public static final String GLYCO_OPTION_labile = "labile";
-    public static final List<String> GLYCO_OPTIONS = Arrays
-        .asList(GLYCO_OPTION_off, GLYCO_OPTION_nglycan, GLYCO_OPTION_labile);
     public static final String ACTIVATION_TYPE_ALL = "all";
     public static final String ACTIVATION_TYPE_HCD = "HCD";
     public static final String ACTIVATION_TYPE_ETD = "ETD";
@@ -360,15 +352,12 @@ public class MsfraggerParams extends AbstractParams {
         c.put(PROP_decoy_prefix, "Prefix of the decoy protein entries. Used for parameter optimization only.");
         c.put(PROP_keep_decoys, "");
         c.put(PROP_isotope_error, "Also search for MS/MS events triggered on specified isotopic peaks.");
-        c.put(PROP_mass_offsets, "Creates multiple precursor tolerance windows with specified mass offsets.");
-        c.put(PROP_mass_offsets_detailed, "Optional detailed mass offset list. Overrides mass_offsets if use_detailed_offsets = 1.");
-        c.put(PROP_use_detailed_offsets, "Whether to use the regular (0) or detailed (1) mass offset list.");
-        c.put(PROP_restrict_deltamass_to, "Specify amino acids on which delta masses (mass offsets or search modifications) can occur. Allowed values are single letter codes (e.g. ACD) and '-', must be capitalized. Use 'all' to allow any amino acid.");
-        c.put(PROP_labile_search_mode, "type of search (nglycan, labile, or off). Off means non-labile/typical search.");
+        c.put(PROP_mass_offsets_detailed, "Mass offsets: mass(aa=sites_d=diagnostic ions_p=peptide remainders_f=fragment remainders), separated by ';'. Offsets with ions are labile, and their peptide remainders are searched as Y ions. In an open search, the zero offset's sites and ions apply to the delta mass.");
+        c.put(PROP_extended_aas, "User-defined extended amino acids. Format: name:mass, name2:mass2 (e.g. oxM:147.0354).");
         c.put(PROP_precursor_mass_mode, "One of isolated/selected/corrected.");
         c.put(PROP_localize_delta_mass, "Include fragment ions mass-shifted by unknown modifications (recommended for open and mass offset searches) (0 for OFF, 1 for ON).");
         c.put(PROP_delta_mass_exclude_ranges, "Exclude mass range for shifted ions searching.");
-        c.put(PROP_fragment_ion_series, "Ion series used in search, specify any of a,b,c,x,y,z,Y,b-18,y-18 (comma separated).");
+        c.put(PROP_fragment_ion_series, "Ion series used in search, specify any of a,b,c,x,y,z,b-18,y-18 (comma separated). Y ions are searched for the mass offsets with peptide remainders (_p=), whether or not Y is listed here.");
         c.put(PROP_labile_fragment_ion_series, "Labile ion series used in labile search, specify any of a,b,c,x,y,z (comma separated). Replaces intact mods with labile ion(s) for each specified ion type.");
         c.put(PROP_ion_series_definitions, "User defined ion series. Example: \"b* N -17.026548;b0 N -18.010565\".");
         c.put(PROP_search_enzyme_name_1, "Name of the first enzyme.");
@@ -386,16 +375,15 @@ public class MsfraggerParams extends AbstractParams {
         c.put(PROP_max_variable_mods_per_peptide, "Maximum total number of variable modifications per peptide.");
         c.put(PROP_max_variable_mods_combinations, "Maximum number of modified forms allowed for each peptide (up to 65534).");
         c.put(PROP_mass_diff_to_variable_mod, "Put mass diff as a variable modification. 0 for no; 1 for yes and remove delta mass; 2 for yes and keep delta mass.");
-        c.put(PROP_group_variable, "Specify the variable used to decide the PSM group in the group FDR estimation. 0 = no group FDR; 1 = num_enzyme_termini; 2 = PE from protein header.");
         c.put(PROP_output_format, "File format of output files (tsv, pin, pepxml, tsv_pin, tsv_pepxml, pepxml_pin, or tsv_pepxml_pin).");
         c.put(PROP_output_report_topN, "Reports top N PSMs per input spectrum.");
         c.put(PROP_output_max_expect, "Suppresses reporting of PSM if top hit has expectation value greater than this threshold.");
         c.put(PROP_report_alternative_proteins, "Report alternative proteins for peptides that are found in multiple proteins (0 for no, 1 for yes).");
         c.put(PROP_precursor_charge, "Assumed range of potential precursor charge states. Only relevant when override_charge is set to 1.");
         c.put(PROP_override_charge, "Ignores precursor charge and uses charge state specified in precursor_charge range (0 or 1).");
+        c.put(PROP_precursor_mz_range, "Observed precursor m/z range to search. With data_type 0 (DDA), spectra outside it are not searched; with data_type 1, 2 or 3 (DIA, DDA+), isolation windows are narrowed to it.");
         c.put(PROP_digest_min_length, "Minimum length of peptides to be generated during in-silico digestion.");
         c.put(PROP_digest_max_length, "Maximum length of peptides to be generated during in-silico digestion.");
-        c.put(PROP_digest_mass_range, "Mass range of peptides to be generated during in-silico digestion in Daltons.");
         c.put(PROP_max_fragment_charge, "Maximum charge state for theoretical fragments to match (1-4).");
         c.put(PROP_track_zero_topN, "Track top N unmodified peptide results separately from main results internally for boosting features.");
         c.put(PROP_zero_bin_accept_expect, "Ranks a zero-bin hit above all non-zero-bin hit if it has expectation less than this value.");
@@ -407,16 +395,15 @@ public class MsfraggerParams extends AbstractParams {
         c.put(PROP_min_fragments_modelling, "Minimum number of matched peaks in PSM for inclusion in statistical modeling.");
         c.put(PROP_min_matched_fragments, "Minimum number of matched peaks for PSM to be reported.");
         c.put(PROP_minimum_ratio, "Filters out all peaks in experimental spectrum less intense than this multiple of the base peak intensity.");
+        c.put(PROP_minimum_absolute_intensity, "Filters out all peaks in experimental spectrum with absolute intensity less than this value. 0 disables this filter.");
         c.put(PROP_clear_mz_range, "Removes peaks in this m/z range prior to matching.");
+        c.put(PROP_combine_ms3, "Combine MS2 and MS3 spectra from the same precursor prior to searching (0 for no, 1 for yes).");
         c.put(PROP_remove_precursor_peak, " Remove precursor peaks from tandem mass spectra. 0 = not remove; 1 = remove the peak with precursor charge; 2 = remove the peaks with all charge states (only for DDA mode).");
         c.put(PROP_remove_precursor_range, "m/z range in removing precursor peaks. Only for DDA mode. Unit: Th.");
         c.put(PROP_intensity_transform, "Transform peaks intensities with sqrt root. 0 = not transform; 1 = transform using sqrt root.");
         c.put(PROP_check_spectral_files, "Checking spectral files before searching.");
         c.put(PROP_reuse_dia_fragment_peaks, "Allow the same peak matches to multiple peptides. For DIA data type only. 0 = no, 1 = yes.");
         c.put(PROP_require_precursor, "If required, PSMs with no precursor peaks will be discarded. For DIA data type only. 0 = no, 1 = yes.");
-        c.put(PROP_Y_type_masses, " [nglycan/labile search_mode only]. Specify fragments of labile mods that are commonly retained on intact peptides (e.g. Y ions for glycans). Only used if 'Y' is included in fragment_ion_series.");
-        c.put(PROP_diagnostic_fragments, "[nglycan/labile search_mode only]. Specify diagnostic fragments of labile mods that appear in the low m/z region. Only used if diagnostic_intensity_filter > 0.");
-        c.put(PROP_remainder_masses, "[labile search_mode only] List of possible remainder fragment ions to consider. Remainder masses are partial modification masses left on b/y ions after fragmentation.");
         c.put(PROP_min_sequence_matches, "[nglycan/labile search_mode only] Minimum number of sequence-specific (not Y) ions to record a match.");
         c.put(PROP_diagnostic_intensity_filter, "[nglycan/labile search_mode only]. Minimum relative intensity for SUM of all detected oxonium ions to achieve for spectrum to contain diagnostic fragment evidence. Calculated relative to spectrum base peak. 0 <= value.");
         c.put(PROP_activation_filter, "Filter to only search scans of provided activation type(s). Allowed: All, HCD, CID, ETD, ECD.");
@@ -457,41 +444,13 @@ public class MsfraggerParams extends AbstractParams {
         }
     }
 
-    public String getLabileSearchMode() {
-        return props.getProp(PROP_labile_search_mode, "none").value;
-    }
-    public String getDeltamassAllowedResidues() {
-        return props.getProp(PROP_restrict_deltamass_to, "all").value;
-    }
     public String getDiagnosticIntensityFilter() {
         return props.getProp(PROP_diagnostic_intensity_filter, "0").value;
     }
-    public String getYTypeMasses() {
-        return props.getProp(PROP_Y_type_masses, "").value;
-    }
-    public String getDiagnosticFragments() {
-        return props.getProp(PROP_diagnostic_fragments, "").value;
-    }
-    public String getRemainderMasses() { return props.getProp(PROP_remainder_masses, "").value; }
     public String getMinSequenceMatches() { return props.getProp(PROP_min_sequence_matches, "2").value; }
 
-    public void setLabileSearchMode(String v) {
-        props.setProp(PROP_labile_search_mode, v);
-    }
-    public void setDeltamassAllowedResidues(String v) {
-        props.setProp(PROP_restrict_deltamass_to, v);
-    }
     public void setDiagnosticIntensityFilter(String v) {
         props.setProp(PROP_diagnostic_intensity_filter, v);
-    }
-    public void setYTypeMasses(String v) {
-        props.setProp(PROP_Y_type_masses, v);
-    }
-    public void setDiagnosticFragments(String v) {
-        props.setProp(PROP_diagnostic_fragments, v);
-    }
-    public void setRemainderMasses(String v) {
-        props.setProp(PROP_remainder_masses, v);
     }
     public void setMinSequenceMatches(String v){ props.setProp(PROP_min_sequence_matches, v); }
 
@@ -553,14 +512,6 @@ public class MsfraggerParams extends AbstractParams {
 
     public int getMassDiffToVariableMod() {
         return getInt(PROP_mass_diff_to_variable_mod, "0");
-    }
-
-    public int getGroupVariable() {
-        return getInt(PROP_group_variable, "0");
-    }
-
-    public void setGroupVariable(int v) {
-        setInt(PROP_group_variable, v);
     }
 
     public void setMassDiffToVariableMod(int v) {
@@ -683,22 +634,32 @@ public class MsfraggerParams extends AbstractParams {
         props.setProp(PROP_isotope_error, v);
     }
     
-    public String getMassOffsets() {
-        return props.getProp(PROP_mass_offsets, "0").value;
-    }
-    
-    public void setMassOffsets(String v) {
-        props.setProp(PROP_mass_offsets, v);
+    /** The detailed offset list as written to the params file (empty when unset). */
+    public String getMassOffsetsDetailed() {
+        return props.getProp(PROP_mass_offsets_detailed, "").value;
     }
 
     public List<MassOffsetUtils.MassOffset> getDetailedMassOffsets() {
-        String offsetStr = props.getProp(PROP_mass_offsets_detailed, "").value;
-        String[] offsets = offsetStr.split(MassOffsetUtils.DELIMITER);
-        List<MassOffsetUtils.MassOffset> massOffsets = new ArrayList<>();
-        for (String offset : offsets) {
-            massOffsets.add(new MassOffsetUtils.MassOffset(offset));
-        }
-        return massOffsets;
+        return MassOffsetUtils.parseList(props.getProp(PROP_mass_offsets_detailed, "").value);
+    }
+
+    /** True if the precursor window is an open search, as MSFragger defines it */
+    public boolean isOpenSearch() {
+        return LegacyMassOffsets.isOpenSearch(props.getProp(PROP_precursor_mass_units, "1").value,
+            props.getProp(PROP_precursor_mass_lower, "-20").value, props.getProp(PROP_precursor_mass_upper, "20").value);
+    }
+
+    /** The detailed offsets that carry the observed delta mass: the non-zero ones, and the zero offset in an open search */
+    private List<MassOffsetUtils.MassOffset> detailedOffsetsWithDeltaMass() {
+        return MassOffsetSearch.withDeltaMass(getDetailedMassOffsets(), isOpenSearch());
+    }
+
+    /**
+     * Whether MSFragger searches fragment remainder ion types, which need {@code localize_delta_mass}: fragment
+     * remainders other than 0 (a lone 0 only marks an offset labile) of the detailed offsets that carry a delta mass.
+     */
+    public boolean hasSearchedFragmentRemainders() {
+        return detailedOffsetsWithDeltaMass().stream().anyMatch(MassOffsetUtils.MassOffset::hasSearchedFragmentRemainders);
     }
 
     public void setDetailedMassOffsets(List<MassOffsetUtils.MassOffset> massOffsets) {
@@ -710,6 +671,16 @@ public class MsfraggerParams extends AbstractParams {
             sb.append(offset.toString());
         }
         props.setProp(PROP_mass_offsets_detailed, sb.toString());
+    }
+
+    /**
+     * Whether the search matches intact-peptide Y ions: a mass offset that carries a delta mass has peptide remainders
+     * ({@code _p}), in a labile search (which such an offset makes it). Y in the fragment ion series does not matter.
+     */
+    public boolean isYIonSearch() {
+        List<MassOffsetUtils.MassOffset> offsets = detailedOffsetsWithDeltaMass();
+        return MassOffsetSearch.labileMode(offsets) != MassOffsetSearch.LabileMode.OFF
+            && offsets.stream().anyMatch(o -> o.peptideRemainderIons.length > 0);
     }
 
     public void setPrecursorMassMode(FraggerPrecursorMassMode v) {
@@ -837,30 +808,44 @@ public class MsfraggerParams extends AbstractParams {
         props.setProp(PROP_digest_max_length, Integer.toString(v));
     }
     
-    public double[] getDigestMassRange() {
-        String str = props.getProp(PROP_digest_mass_range, "500.0 7000.0").value;
-        String[] split = str.split("\\s+");
-        if (split.length != 2)
-            throw new IllegalStateException(String.format(
-                    "The string parsed from properties could not be interpreted as two doubles (property '%s')", PROP_digest_mass_range));
-        
-        
-        double m0 = Double.parseDouble(split[0]);
-        double m1 = Double.parseDouble(split[1]);
+    /**
+     * The observed precursor m/z range MSFragger searches, low and high end: 300-1800, MSFragger's own default, when
+     * the parameter is absent.
+     */
+    public double[] getPrecursorMzRange() {
+        String str = props.getProp(PROP_precursor_mz_range, "300.0 1800.0").value;
+        String[] split = str.trim().split("\\s+");
         try {
-            return new double[] {m0, m1};
+            if (split.length != 2) {
+                throw new NumberFormatException(str);
+            }
+            return new double[] {Double.parseDouble(split[0]), Double.parseDouble(split[1])};
         } catch (NumberFormatException nfe) {
             throw new IllegalStateException(String.format(
-                    "The string parsed from properties could not be interpreted as two doubles (property '%s')", PROP_digest_mass_range), nfe);
+                    "The string parsed from properties could not be interpreted as two doubles (property '%s')", PROP_precursor_mz_range), nfe);
         }
     }
-    
-    public void setDigestMassRange(double[] v) {
-        if (v.length != 2)
-            throw new IllegalArgumentException("Array length must be 2 for property '" + PROP_digest_mass_range + "'");
-        props.setProp(PROP_digest_mass_range, Double.toString(v[0]) + " " + Double.toString(v[1]));
+
+    public void setPrecursorMzRange(double[] v) {
+        if (v == null || v.length != 2)
+            throw new IllegalArgumentException("Array length must be 2 for property '" + PROP_precursor_mz_range + "'");
+        props.setProp(PROP_precursor_mz_range, v[0] + " " + v[1]);
     }
-    
+
+    /**
+     * Why a run that starts MSFragger with these parameters is refused for the precursor m/z range, or null when
+     * MSFragger takes it: MSFragger stops on a range whose low end is negative or not below its high end. The spinners
+     * offer neither, but a workflow can load one, as a spinner takes a loaded value as it is.
+     */
+    public String precursorMzRangeProblem() {
+        final double[] range = getPrecursorMzRange();
+        if (range[0] >= 0 && range[0] < range[1]) {
+            return null;
+        }
+        return "The precursor m/z range on the MSFragger tab is " + DF.format(range[0]) + "-" + DF.format(range[1])
+            + " Th. Its low end must be at least 0 and below its high end.";
+    }
+
     public int getMaxFragmentCharge() {
         return Integer.parseInt(props.getProp(PROP_max_fragment_charge, "2").value);
     }
@@ -951,7 +936,15 @@ public class MsfraggerParams extends AbstractParams {
     public void setMinimumRatio(double v) {
         props.setProp(PROP_minimum_ratio, Double.toString(v));
     }
-    
+
+    public double getMinimumAbsoluteIntensity() {
+        return Double.parseDouble(props.getProp(PROP_minimum_absolute_intensity, "0.0").value);
+    }
+
+    public void setMinimumAbsoluteIntensity(double v) {
+        props.setProp(PROP_minimum_absolute_intensity, Double.toString(v));
+    }
+
     public double[] getClearMzRange() {
         String str = props.getProp(PROP_clear_mz_range, "0.0 0.0").value;
         String[] split = str.split("\\s+");

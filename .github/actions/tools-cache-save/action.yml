@@ -1,0 +1,48 @@
+# Saves .tools-cache after a job's last fetchTools (see ./.github/actions/tools-setup). Only the zips
+# that components.json names, for any platform or edition, are kept, so the cache does not grow with
+# every tool bump. The cache is saved when it differs from what was restored: a zip was added, or one
+# components.json no longer names was dropped. An empty cache, while no tool is pinned, is not saved.
+name: Save tools cache
+description: Prunes .tools-cache to the zips components.json names and saves it when it changed.
+inputs:
+  cache-key:
+    description: The cache-key output of tools-setup.
+    required: true
+  restored:
+    description: The restored output of tools-setup.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Prune tools cache
+      if: runner.os == 'Windows'
+      working-directory: FragPipe-GUI
+      shell: pwsh
+      run: ./gradlew.bat pruneToolsCache
+    - name: Prune tools cache
+      if: runner.os != 'Windows'
+      working-directory: FragPipe-GUI
+      shell: bash
+      run: sh gradlew pruneToolsCache
+
+    - name: Compare with the restored cache
+      id: compare
+      shell: bash
+      env:
+        RESTORED: ${{ inputs.restored }}
+      run: |
+        now=$(if [ -d .tools-cache ]; then ls -1 .tools-cache; fi | sort)
+        if [ -z "$now" ]; then
+          echo "No tool is pinned, so there is no cache to save."
+        elif [ "$now" = "$(cat "$RESTORED")" ]; then
+          echo "The cache holds what was restored, so it is not saved again."
+        else
+          echo "save=true" >> "$GITHUB_OUTPUT"
+        fi
+    - name: Save tools cache
+      if: steps.compare.outputs.save == 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: .tools-cache
+        key: ${{ inputs.cache-key }}
+        enableCrossOsArchive: true

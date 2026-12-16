@@ -25,7 +25,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Pattern;
+import org.nesvilab.fragpipe.Features;
 import org.nesvilab.fragpipe.Fragpipe;
 import org.nesvilab.fragpipe.FragpipeLocations;
 import org.nesvilab.fragpipe.tools.fragger.Mod;
@@ -39,7 +39,6 @@ import org.slf4j.LoggerFactory;
 public class CmdMsfraggerDigest extends CmdBase {
 
   private static final Logger log = LoggerFactory.getLogger(CmdMsfraggerDigest.class);
-  private static final Pattern pattern = Pattern.compile("[A-Znc\\[\\]\\^\\*]+");
   public static final String NAME = "MSFragger Digest";
 
   public CmdMsfraggerDigest(boolean isRun, Path workDir) {
@@ -64,10 +63,17 @@ public class CmdMsfraggerDigest extends CmdBase {
     initPreConfig();
 
     for (Mod mod : params.getVariableMods()) {
-      if (mod.isEnabled && !pattern.matcher(mod.sites).matches()) {
+      if (mod.isEnabled && !CmdMsfragger.validVariableModSites(mod.sites, Features.EXTENDED_AMINO_ACIDS)) {
         SwingUtils.showErrorDialog(null, "Invalid variable modification sites: " + mod.sites + ".\nPlease check the tooltip or documentations.", "Variable modification sites error");
         return false;
       }
+    }
+
+    // The digest does not filter by m/z, but MSFragger reads the whole parameter file and stops on a bad range.
+    final String mzRangeProblem = params.precursorMzRangeProblem();
+    if (mzRangeProblem != null) {
+      SwingUtils.showErrorDialog(comp, mzRangeProblem, "Precursor m/z range");
+      return false;
     }
 
     if (StringUtils.isNullOrWhitespace(binFragger.getBin())) {
@@ -100,7 +106,7 @@ public class CmdMsfraggerDigest extends CmdBase {
     }
 
     List<String> cmd = new ArrayList<>();
-    cmd.add(Fragpipe.getBinJava());
+    cmd.addAll(Fragpipe.getJavaCmd());
     if (Fragpipe.headless) {
       cmd.add("-Djava.awt.headless=true");
     }

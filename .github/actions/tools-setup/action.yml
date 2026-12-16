@@ -1,0 +1,78 @@
+# Sets up a job that runs fetchTools: restores .tools-cache, the tool zips that fetchTools downloads,
+# named by sha256, and makes a token of the packager GitHub App for the FragPipe-tools releases. The
+# job runs ./.github/actions/tools-cache-save after its last fetchTools.
+#
+# Each run saves the cache under its own key, tools-<hash of components.json>-<run>, whenever it
+# changed what was restored. So a run that fetches more than an earlier one saved still saves:
+# verify-components.yml fetches every platform and edition, release.yml one edition. The newest cache
+# of this components.json is restored, else the newest cache. verify-components.yml saves on Linux
+# what the Windows job of release.yml restores, which enableCrossOsArchive allows.
+#
+# While the App's secrets are not set, no token is made, and fetchTools works only when the restored
+# cache holds every zip it needs.
+name: Set up fetchTools
+description: Restores .tools-cache and makes a token of the packager GitHub App for the FragPipe-tools releases.
+inputs:
+  client-id:
+    description: The packager App's client ID, secrets.PACKAGER_APP_CLIENT_ID.
+    required: false
+    default: ''
+  private-key:
+    description: The packager App's private key, secrets.PACKAGER_APP_PRIVATE_KEY.
+    required: false
+    default: ''
+outputs:
+  token:
+    description: The token for fetchTools (GITHUB_TOKEN); empty while the App's secrets are not set.
+    value: ${{ steps.token.outputs.token }}
+  cache-key:
+    description: The key that tools-cache-save saves .tools-cache under.
+    value: ${{ steps.restore.outputs.cache-primary-key }}
+  restored:
+    description: The file that lists the zips restored into .tools-cache, for tools-cache-save.
+    value: ${{ steps.list.outputs.file }}
+runs:
+  using: composite
+  steps:
+    - name: Restore tools cache
+      id: restore
+      uses: actions/cache/restore@v6
+      with:
+        path: .tools-cache
+        key: tools-${{ hashFiles('components.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: |
+          tools-${{ hashFiles('components.json') }}-
+          tools-
+        enableCrossOsArchive: true
+    - name: List restored tools
+      id: list
+      shell: bash
+      run: |
+        file="$RUNNER_TEMP/tools-cache-restored.txt"
+        if [ -d .tools-cache ]; then
+          ls -1 .tools-cache
+        fi | sort > "$file"
+        echo "Restored $(wc -l < "$file") file(s) into .tools-cache."
+        echo "file=$file" >> "$GITHUB_OUTPUT"
+
+    - name: Check packager App secrets
+      id: secrets
+      shell: bash
+      env:
+        CLIENT_ID: ${{ inputs.client-id }}
+        PRIVATE_KEY: ${{ inputs.private-key }}
+      run: |
+        if [ -n "$CLIENT_ID" ] && [ -n "$PRIVATE_KEY" ]; then
+          echo "set=true" >> "$GITHUB_OUTPUT"
+        elif [ -n "$CLIENT_ID" ] || [ -n "$PRIVATE_KEY" ]; then
+          echo "::warning::Only one of the secrets PACKAGER_APP_CLIENT_ID and PACKAGER_APP_PRIVATE_KEY is set, so there is no token for FragPipe-tools."
+        fi
+    - name: Make packager token
+      id: token
+      if: steps.secrets.outputs.set == 'true'
+      uses: actions/create-github-app-token@v3
+      with:
+        client-id: ${{ inputs.client-id }}
+        private-key: ${{ inputs.private-key }}
+        owner: Nesvilab
+        repositories: FragPipe-tools

@@ -1,0 +1,7 @@
+GlycoShepherd 0.3.3: third-party notices
+
+Its jar holds the classes of Isotope 1.1.2 (io.github.fcyu:Isotope, packages precise and utils), a library of Nesvilab.
+Their precise.IsotopeDistribution and utils.Utils hold code of src/main/java/ProteomicsLibrary/IsotopeDistribution.java
+and src/main/java/ProteomicsLibrary/Statistics.java of github.com/fcyu/ProteomicsLibrary (commit 7258d67759a8), under
+the Apache License 2.0 (license-texts/Apache-2.0.txt). utils.Utils.getIsotopeCharge adapts
+IsotopeDistribution.getIsotopeCorrectionNum, and holds a modified copy of Statistics.calPearsonCorrelationCoefficient.

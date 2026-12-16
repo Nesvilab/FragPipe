@@ -19,8 +19,9 @@ package org.nesvilab.fragpipe.cmd;
 
 import org.nesvilab.fragpipe.Fragpipe;
 import org.nesvilab.fragpipe.FragpipeLocations;
+import org.nesvilab.fragpipe.PlatformBinary;
 import org.nesvilab.fragpipe.tabs.TabDownstream.Mode;
-import org.nesvilab.utils.OsUtils;
+import org.nesvilab.utils.StringUtils;
 import java.awt.Component;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -31,7 +32,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
+import java.util.stream.Stream;
 import javax.swing.JOptionPane;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,8 +42,11 @@ public class CmdSaintExpress extends CmdBase {
   private static final Logger log = LoggerFactory.getLogger(CmdSaintExpress.class);
   public static final String NAME = "SaintExpress";
 
-  public static final String SAINT_EXPRESS_SPECTRAL_COUNTS = "SAINTexpress/SAINTexpress-spc" + (OsUtils.isUnix() ? "" : ".exe");
-  public static final String SAINT_EXPRESS_INTENSITY = "SAINTexpress/SAINTexpress-int" + (OsUtils.isUnix() ? "" : ".exe");
+  /** SAINTexpress's binaries for a mode. */
+  public static PlatformBinary bin(Mode mode) {
+    final String linux = "tools/third-party/saintexpress/SAINTexpress-" + mode;
+    return new PlatformBinary(linux + ".exe", linux);
+  }
 
   public CmdSaintExpress(boolean isRun, Path workDir) {
     super(isRun, workDir);
@@ -58,7 +62,10 @@ public class CmdSaintExpress extends CmdBase {
 
     final Path inputPath = wd.resolve("reprint." + mode + ".tsv");
     final Path outputPath = wd.resolve("saintexpress-" + mode);
-    final Path saintExpressBin = FragpipeLocations.get().getDirTools().resolve(Map.of(Mode.SPECTRAL_COUNT, SAINT_EXPRESS_SPECTRAL_COUNTS, Mode.INTENSITY, SAINT_EXPRESS_INTENSITY).get(mode));
+    final List<Path> saintExpressBin = FragpipeLocations.checkMissing(Stream.of(bin(mode).forThisPlatform()));
+    if (saintExpressBin == null) {
+      return false;
+    }
 
     if (!Files.exists(wd) || !Files.isReadable(wd) || !Files.isDirectory(wd)) {
       if (Fragpipe.headless) {
@@ -81,11 +88,13 @@ public class CmdSaintExpress extends CmdBase {
     reprintTsvToSaintInput(inputPath, outputPath);
 
     List<String> cmd = new ArrayList<>();
-    cmd.add(saintExpressBin.toAbsolutePath().normalize().toString());
+    cmd.add(saintExpressBin.get(0).toString());
     cmd.add("-R" + maxReplicates);
     cmd.add("-L" + virtualControls);
     if (!cmdOpts.isEmpty()) {
-      cmd.add(cmdOpts);
+      // Split into separate argv entries; see the note in CmdDiann for why one element does
+      // not work.
+      cmd.addAll(StringUtils.splitCommandLine(cmdOpts));
     }
     ProcessBuilder pb = new ProcessBuilder(cmd);
     pb.directory(outputPath.toFile());

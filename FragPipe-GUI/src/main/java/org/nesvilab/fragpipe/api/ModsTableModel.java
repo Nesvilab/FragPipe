@@ -69,6 +69,17 @@ public class ModsTableModel extends DefaultTableModel {
     public boolean isCellEditable(int rowIndex, int columnIndex) {
         return canEdit [columnIndex];
     }
+
+    /** A copy of the table's values, of the same columns, to try changes on without making them. */
+    public ModsTableModel copy() {
+        Object[][] data = new Object[getRowCount()][getColumnCount()];
+        for (int row = 0; row < data.length; row++) {
+            for (int col = 0; col < data[row].length; col++) {
+                data[row][col] = getValueAt(row, col);
+            }
+        }
+        return new ModsTableModel(colNames, classes, canEdit, modMapping, data);
+    }
     
     public List<Mod> getModifications() {
         ArrayList<Mod> list = new ArrayList<>(dataVector.size());

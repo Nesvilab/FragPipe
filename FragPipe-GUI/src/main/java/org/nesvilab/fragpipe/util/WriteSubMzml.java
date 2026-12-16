@@ -57,6 +57,12 @@ public class WriteSubMzml {
 
   private static final Pattern pattern = Pattern.compile("^(.+)\\.(\\d+)\\.(\\d+)\\.(\\d+)");
 
+  /** Whether it reads the LC-MS file {@code path}: mzML, mzXML or Thermo .raw, as removeScans does; not .d nor MGF. */
+  public static boolean canRead(Path path) {
+    final String name = path.getFileName().toString().toLowerCase(Locale.ROOT);
+    return name.endsWith(".mzml") || name.endsWith(".mzxml") || name.endsWith(".raw");
+  }
+
   public static void main(String[] args) {
     Locale.setDefault(Locale.US);
     long time = System.nanoTime();

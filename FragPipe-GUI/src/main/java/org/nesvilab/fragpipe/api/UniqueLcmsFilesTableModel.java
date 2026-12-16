@@ -23,6 +23,7 @@ import org.slf4j.LoggerFactory;
 
 public class UniqueLcmsFilesTableModel extends SimpleUniqueTableModel<InputLcmsFile> {
   private static final Logger log = LoggerFactory.getLogger(UniqueLcmsFilesTableModel.class);
+  public static final int COL_DATA_TYPE = 3;
 
   public UniqueLcmsFilesTableModel(
       List<TableModelColumn<InputLcmsFile, ?>> cols, int initSize) {
@@ -39,8 +40,13 @@ public class UniqueLcmsFilesTableModel extends SimpleUniqueTableModel<InputLcmsF
     }
     String exp = columnIndex == 1 ? (String) aValue : orig.getExperiment();
     Integer rep = columnIndex == 2 ? (Integer) aValue : orig.getReplicate();
-    String dataType = columnIndex == 3 ? (String) aValue : orig.getDataType();
-    InputLcmsFile fnew = new InputLcmsFile(orig.getPath(), exp, rep, dataType);
+    // A data type set here is given, so it has no source; another edit keeps how FragPipe chose it.
+    InputLcmsFile fnew = columnIndex == COL_DATA_TYPE
+        ? new InputLcmsFile(orig.getPath(), exp, rep, (String) aValue)
+        : orig.withGroup(exp, rep);
     dataSet(i, fnew);
+    if (!fnew.equals(orig)) {
+      fireTableCellUpdated(i, columnIndex); // tells listeners which column was edited
+    }
   }
 }

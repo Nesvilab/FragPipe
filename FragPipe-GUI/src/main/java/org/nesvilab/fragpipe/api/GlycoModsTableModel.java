@@ -19,8 +19,13 @@ package org.nesvilab.fragpipe.api;
 
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Vector;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.swing.table.DefaultTableModel;
 import org.nesvilab.fragpipe.tools.glyco.GlycoMassLoader;
 import org.nesvilab.utils.StringUtils;
@@ -67,6 +72,20 @@ public class GlycoModsTableModel extends DefaultTableModel {
         return canEdit [columnIndex];
     }
 
+    @Override
+    public void setValueAt(Object aValue, int row, int column) {
+        super.setValueAt(aValue, row, column);
+        // enabling a mod with max occurrences of 0 would have no effect, so default it to 1; the MBG table
+        // (MBGchooseResiduesDialog) has no max occurrences column
+        if (column == COL_ENABLED && Boolean.TRUE.equals(aValue) && getColumnCount() > COL_MAX_OCCURS
+                && getValueAt(row, COL_NAME) != null) {
+            Object maxOccurs = getValueAt(row, COL_MAX_OCCURS);
+            if (maxOccurs == null || (Integer) maxOccurs == 0) {
+                super.setValueAt(1, row, COL_MAX_OCCURS);
+            }
+        }
+    }
+
     public List<GlycanMod> getModifications(GlycoMassLoader glycoLoader) {
         ArrayList<GlycanMod> list = new ArrayList<>();
         for (Vector<?> row : dataVector) {
@@ -108,6 +127,49 @@ public class GlycoModsTableModel extends DefaultTableModel {
             }
         }
         return list;
+    }
+
+    /**
+     * The user-editable settings of each mod (enabled, sites, variable, max occurrences), keyed by mod name, for restoring
+     * in a later table with {@link #applyModSettings(String)}. One mod per line, tab-separated: the mod definitions file
+     * is tab-delimited, so names and sites cannot contain either separator.
+     */
+    public String getModSettings() {
+        List<String> lines = new ArrayList<>();
+        for (int row = 0; row < getRowCount(); row++) {
+            if (getValueAt(row, COL_NAME) != null) {
+                lines.add(Stream.of(getValueAt(row, COL_NAME), getValueAt(row, COL_ENABLED), getValueAt(row, COL_SITES),
+                                getValueAt(row, COL_VARIABLE), getValueAt(row, COL_MAX_OCCURS))
+                        .map(v -> Objects.toString(v, "")).collect(Collectors.joining("\t")));
+            }
+        }
+        return String.join("\n", lines);
+    }
+
+    /**
+     * Apply settings from {@link #getModSettings()} to the rows of mods with the same name. Mods without saved settings
+     * keep their current values, and saved settings for mods no longer in the table are ignored.
+     * @throws NumberFormatException if a saved max occurrences is not an integer
+     */
+    public void applyModSettings(String settings) {
+        Map<String, String[]> settingsByName = new HashMap<>();
+        for (String line : settings.split("\n")) {
+            String[] fields = line.split("\t", -1);
+            if (fields.length == 5) {
+                settingsByName.put(fields[0], fields);
+            }
+        }
+        for (int row = 0; row < getRowCount(); row++) {
+            String[] fields = settingsByName.get((String) getValueAt(row, COL_NAME));
+            if (fields != null) {
+                Integer maxOccurs = fields[4].isEmpty() ? null : Integer.valueOf(fields[4]);
+                // super: restore max occurrences as saved, without the defaulting done when enabling a mod
+                super.setValueAt(Boolean.parseBoolean(fields[1]), row, COL_ENABLED);
+                super.setValueAt(fields[2], row, COL_SITES);
+                super.setValueAt(Boolean.parseBoolean(fields[3]), row, COL_VARIABLE);
+                super.setValueAt(maxOccurs, row, COL_MAX_OCCURS);
+            }
+        }
     }
 
     public String getMBGresidues() {

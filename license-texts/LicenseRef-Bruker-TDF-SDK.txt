@@ -1,0 +1,3 @@
+The TDF Software Development Kit of Bruker Daltonics GmbH & Co. KG comes under Bruker's Software License
+Agreement for it: ext/bruker/EULA TDF-SDK.pdf in msfragger's folder, with a text copy in
+ext/bruker/EULA TDF-SDK.txt.

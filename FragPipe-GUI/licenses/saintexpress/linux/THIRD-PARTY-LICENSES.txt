@@ -1,0 +1,222 @@
+Third-party licenses of saintexpress 3.6.1
+For FragPipe's Linux package.
+
+Packages by license
+[BSL-1.0]
+  Boost (program_options, and header-only libraries) 1.57.0
+[GPL-3.0-or-later WITH GCC-exception-3.1]
+  GNU C++ library and GCC runtime (libstdc++, libgcc; Linux) 4.4.7
+[LGPL-2.1-or-later AND MIT AND BSD-3-Clause]
+  NLopt 2.3:
+    Copyright (c) 1992, Michael J. D. Powell (M.J.D.Powell@damtp.cam.ac.uk)
+    Copyright (c) 2004, Jean-Sebastien Roy (js@jeannot.org)
+    Copyright (c) 2008, Steven G. Johnson (stevenj@alum.mit.edu)
+    Copyright (c) 2004 M. J. D. Powell (mjdp@cam.ac.uk)
+    Copyright (c) 2007-2011 Massachusetts Institute of Technology
+
+Source code of the packages under CDDL, EPL, GPL, LGPL or MPL only
+  NLopt 2.3: https://sourceforge.net/projects/saint-apms/files/SAINTexpress_v3.6.1__2015-05-03.zip (the source archive), folder nloptsrc
+
+Statements their licenses require
+  SAINTexpress 3.6.1: Copyright (C) <2011> <Hyungwon Choi, Damian Fermin>
+
+Standard license texts, in license-texts/ at the top of FragPipe: BSD-3-Clause, BSL-1.0, GCC-exception-3.1, GPL-3.0-or-later, LGPL-2.1-or-later, MIT
+
+Other license texts
+
+====================================================================================================
+[1]
+  NLopt 2.3
+----------------------------------------------------------------------------------------------------
+NLopt combines several free/open-source nonlinear optimization
+libraries by various authors.  See the COPYING, COPYRIGHT, and README
+files in the subdirectories for the original copyright and licensing
+information of these packages.
+
+The compiled NLopt library, i.e. the combined work of all of the
+included optimization routines, is licensed under the conjunction of
+all of these licensing terms.  Currently, the most restrictive terms
+are for the code in the "luksan" directory, which is licensed under
+the GNU Lesser General Public License (GNU LGPL), version 2.1 or
+later (see luksan/COPYRIGHT).
+
+That means that the compiled NLopt library is governed by the terms of
+the LGPL.
+
+---------------------------------------------------------------------------
+
+Other portions of NLopt, including any modifications to the abovementioned
+packages, are licensed under the standard "MIT License:"
+
+Copyright (c) 2007-2011 Massachusetts Institute of Technology
+
+[license-texts/MIT.txt]
+
+====================================================================================================
+[2]
+  NLopt 2.3
+----------------------------------------------------------------------------------------------------
+This code is based on the DIRECT 2.0.4 Fortran code by Gablonsky et al. at
+	http://www4.ncsu.edu/~ctk/SOFTWARE/DIRECTv204.tar.gz
+The C version was initially converted via f2c and then cleaned up and
+reorganized by Steven G. Johnson (stevenj@alum.mit.edu), August 2007.
+
+******** Copyright and license for the original Fortran DIRECT code ********
+Copyright (c) 1999, 2000, 2001 North Carolina State University
+
+This program is distributed under the MIT License (see
+http://www.opensource.org/licenses/mit-license.php):
+
+[license-texts/MIT.txt]
+
+====================================================================================================
+[3]
+  NLopt 2.3
+----------------------------------------------------------------------------------------------------
+/* Copyright (c) 2009 M. J. D. Powell (mjdp@cam.ac.uk)
+ * Modifications Copyright (c) 2010 Massachusetts Institute of Technology
+ *
+[license-texts/MIT.txt]
+ */
+
+====================================================================================================
+[4]
+  NLopt 2.3
+----------------------------------------------------------------------------------------------------
+Copyright (c) 1988 Dieter Kraft
+
+Copyright (c) 1994 Association for Computing Machinery
+
+Copyright (c) 2001, 2002 Enthought, Inc.
+All rights reserved.
+
+Copyright (c) 2003-2009 SciPy Developers.
+All rights reserved.
+
+Copyright (c) 2010 Massachusetts Institute of Technology
+All rights reserved.
+
+[license-texts/BSD-3-Clause.txt]
+
+C      http://permalink.gmane.org/gmane.comp.python.scientific.devel/6725
+C      ------
+C      From: Deborah Cotton <cotton@hq.acm.org>
+C      Date: Fri, 14 Sep 2007 12:35:55 -0500
+C      Subject: RE: Algorithm License requested
+C      To: Alan Isaac
+C
+C      Prof. Issac,
+C
+C      In that case, then because the author consents to [the ACM] releasing
+C      the code currently archived at http://www.netlib.org/toms/733 under the
+C      BSD license, the ACM hereby releases this code under the BSD license.
+C
+C      Regards,
+C
+C      Deborah Cotton, Copyright & Permissions
+C      ACM Publications
+C      2 Penn Plaza, Suite 701**
+C      New York, NY 10121-0701
+C      permissions@acm.org
+C      212.869.7440 ext. 652
+C      Fax. 212.869.0481
+C      ------
+
+====================================================================================================
+[5]
+  NLopt 2.3
+----------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------
+
+Copyright:
+
+    Subroutines PBUN, PNEW, PVAR, PSEN, Copyright ACM, 2001. The original
+    versions were published in Transactions on Mathematical Software,
+    Vol.27, 2001, pp.193-213. Here are the author's modifications. They
+    are posted here by permission of ACM for your personal use. Not for
+    redistribution. Subroutines PLIP, PSEN, Copyright Jan Vlcek, 2007.
+    The remaining subroutines, Copyright Ladislav Luksan, 2007. Many of
+    sparse matrix modules were prepared by Miroslav Tuma.
+
+License:
+
+    This library (with exception of PBUN, PNEW, PVAR, PSEN) is a free
+    software; you can redistribute it and/or modify it under the terms
+    of the GNU Lesser General Public License as published by the Free
+    Software Foundation; either version 2.1 of the License, or (at your
+    option) any later version (see http://www.gnu.org/copyleft/gpl.html).
+
+    This library is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+    Lesser General Public License for more details.
+
+    Permission is hereby granted to use or copy this program under the
+    terms of the GNU LGPL, provided that the Copyright, this License,
+    and the Availability of the original version is retained on all copies.
+    User documentation of any code that uses this code or any modified
+    version of this code must cite the Copyright, this License, the
+    Availability note, and "Used by permission." Permission to modify
+    the code and to distribute modified code is granted, provided the
+    Copyright, this License, and the Availability note are retained,
+    and a notice that the code was modified is included.
+
+Availability:
+
+    http://www.cs.cas.cz/~luksan/subroutines.html
+
+Acknowledgements:
+
+    This work was supported by the Grant Agency of the Czech Academy of
+    Sciences, under grant IAA1030405.
+
+====================================================================================================
+[6]
+  NLopt 2.3
+----------------------------------------------------------------------------------------------------
+A C-program for MT19937, with initialization improved 2002/1/26.
+Coded by Takuji Nishimura and Makoto Matsumoto.
+
+Before using, initialize the state by using init_genrand(seed)
+or init_by_array(init_key, key_length).
+
+Copyright (C) 1997 - 2002, Makoto Matsumoto and Takuji Nishimura,
+All rights reserved.
+
+Modified 2007 by Steven G. Johnson for use with NLopt (to avoid
+namespace pollution, use uint32_t instead of unsigned long,
+and add the urand function).  Modified 2009 to add normal-distributed
+random numbers.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+1. Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+3. The names of its contributors may not be used to endorse or promote
+products derived from this software without specific prior written
+permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+FOR A PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE
+COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+Any feedback is very welcome.
+http://www.math.sci.hiroshima-u.ac.jp/~m-mat/MT/emt.html
+email: m-mat @ math.sci.hiroshima-u.ac.jp (remove space)

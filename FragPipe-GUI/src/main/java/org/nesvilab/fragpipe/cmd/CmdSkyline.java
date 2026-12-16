@@ -18,7 +18,6 @@
 package org.nesvilab.fragpipe.cmd;
 
 import static org.nesvilab.fragpipe.cmd.ToolingUtils.BATMASS_IO_JAR;
-import static org.nesvilab.fragpipe.tabs.TabWorkflow.manifestExt;
 import static org.nesvilab.fragpipe.cmd.ToolingUtils.generateLFQExperimentAnnotation;
 import static org.nesvilab.utils.SwingUtils.showErrorDialogWithStacktrace;
 
@@ -37,7 +36,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import javax.swing.JOptionPane;
 import org.jooq.lambda.Seq;
@@ -48,6 +46,10 @@ public class CmdSkyline extends CmdBase {
 
   private static final Logger log = LoggerFactory.getLogger(CmdSkyline.class);
   public static String NAME = "Skyline";
+  /** Folder Skyline writes into, and where {@link CmdFragReporter} then reads its export from. */
+  public static final String OUTPUT_DIR = "skyline_files";
+  /** The report FragPipe adds to the Skyline document for the quant table, by its path in the installation. */
+  public static final String REPORT_TEMPLATE = "tools/third-party/skyline/fragpipe_report.skyr";
 
 
   public CmdSkyline(boolean isRun, Path workDir) {
@@ -65,15 +67,14 @@ public class CmdSkyline extends CmdBase {
       Path jarFragpipe,
       int ramGb,
       int modsMode,
-      int precursorTolerance,
-      int fragmentTolerance,
+      String precursorMassAnalyzer,
+      double precursorTolerance,
+      String productMassAnalyzer,
+      double fragmentTolerance,
       double rtTolerance,
       int libraryProductIons,
       boolean runSkylineQuant,
       boolean skipSkylineDocumentGeneration,
-      String modTag,
-      float siteProb,
-      float qValue,
       boolean isDryRun) {
     initPreConfig();
 
@@ -89,7 +90,7 @@ public class CmdSkyline extends CmdBase {
     }
 
     if (!skipSkylineDocumentGeneration) {
-      final List<Path> classpathJars = FragpipeLocations.checkToolsMissing(Seq.of(BATMASS_IO_JAR));
+      final List<Path> classpathJars = FragpipeLocations.checkMissing(Seq.of(BATMASS_IO_JAR));
       if (classpathJars == null) {
         return false;
       }
@@ -105,7 +106,7 @@ public class CmdSkyline extends CmdBase {
       final String classpath = OsUtils.asSingleArgument(String.join(System.getProperties().getProperty("path.separator"), toJoin));
   
       List<String> cmd = new ArrayList<>();
-      cmd.add(Fragpipe.getBinJava());
+      cmd.addAll(Fragpipe.getJavaCmd());
       if (Fragpipe.headless) {
         cmd.add("-Djava.awt.headless=true");
       }
@@ -117,7 +118,9 @@ public class CmdSkyline extends CmdBase {
       cmd.add(wd.toAbsolutePath().normalize().toString());
       cmd.add(skylineVersion);
       cmd.add(String.valueOf(modsMode));
+      cmd.add(precursorMassAnalyzer);
       cmd.add(String.valueOf(precursorTolerance));
+      cmd.add(productMassAnalyzer);
       cmd.add(String.valueOf(fragmentTolerance));
       cmd.add(String.valueOf(rtTolerance));
       cmd.add(String.valueOf(libraryProductIons));
@@ -128,7 +131,7 @@ public class CmdSkyline extends CmdBase {
     }
 
     if (runSkylineQuant) {
-      List<Path> tt = FragpipeLocations.checkToolsMissing(Seq.of("Skyline/fragpipe_report.skyr"));
+      List<Path> tt = FragpipeLocations.checkMissing(Seq.of(REPORT_TEMPLATE));
       if (tt == null || tt.isEmpty()) {
         SwingUtils.showErrorDialog(comp, "Could not find Skyline quant report tempolate file.", "Error");
         return false;
@@ -136,40 +139,16 @@ public class CmdSkyline extends CmdBase {
 
       List<String> cmd = new ArrayList<>();
       cmd.add(skylinePath);
-      cmd.add("--in=\"" + wd.resolve("skyline_files").resolve("fragpipe.sky").toAbsolutePath().normalize() + "\"");
+      cmd.add("--in=\"" + wd.resolve(OUTPUT_DIR).resolve("fragpipe.sky").toAbsolutePath().normalize() + "\"");
       cmd.add("--report-add=\"" + tt.get(0).toAbsolutePath().normalize() + "\"");
       cmd.add("--report-conflict-resolution=overwrite");
       cmd.add("--report-name=\"FragPipe_Skyline_quant\"");
-      cmd.add("--report-file=\"" + wd.resolve("skyline_files").resolve("fragpipe_skyline_quant.csv").toAbsolutePath().normalize() + "\"");
+      cmd.add("--report-file=\"" + wd.resolve(OUTPUT_DIR).resolve("fragpipe_skyline_quant.csv").toAbsolutePath().normalize() + "\"");
       ProcessBuilder pb2 = new ProcessBuilder(cmd);
-      pb2.directory(wd.resolve("skyline_files").toFile());
+      pb2.directory(wd.resolve(OUTPUT_DIR).toFile());
       pbis.add(new PbiBuilder().setPb(pb2).setName(getCmdName() + " export quant result").create());
 
-      List<Path> classpathJars = FragpipeLocations.checkToolsMissing(Stream.of(CmdDiann.FRAG_REPORTER));
-      if (classpathJars == null) {
-        System.err.println("Could not find " + CmdDiann.FRAG_REPORTER);
-      } else {
-        List<String> cmd2 = new ArrayList<>();
-        cmd2.add(Fragpipe.getBinJava());
-        cmd2.add("-Xmx" + ramGb + "G");
-        cmd2.add("-jar");
-        cmd2.add(constructClasspathString(classpathJars));
-        cmd2.add("--pr");
-        cmd2.add(wd.resolve("skyline_files").resolve("fragpipe_skyline_quant.csv").toAbsolutePath().normalize().toString());
-        cmd2.add("--exp-ann");
-        cmd2.add(wd.resolve("fragpipe-files" + manifestExt).toAbsolutePath().normalize().toString());
-        cmd2.add("--out-dir");
-        cmd2.add(wd.resolve("skyline_files").toAbsolutePath().normalize().toString());
-        cmd2.add("--qvalue");
-        cmd2.add(String.valueOf(qValue));
-        cmd2.add("--mod-tag");
-        cmd2.add(modTag);
-        cmd2.add("--min-site-prob");
-        cmd2.add(String.valueOf(siteProb));
-        ProcessBuilder pb = new ProcessBuilder(cmd2);
-        pb.directory(wd.resolve("skyline_files").toFile());
-        pbis.add(new PbiBuilder().setPb(pb).setName(getCmdName() + " generate site reports").create());
-      }
+      // Reporting over the exported CSV is CmdFragReporter's own node, downstream of this one.
 
       if (!isDryRun) {
         try {

@@ -1,0 +1,65 @@
+# The custom-modification syntax every FragPipe tool reads, as test cases. The original is FragCast's
+# src/testdata/custom_mods_conformance.tsv. MSBooster, FPOP-Reporter, the prediction server
+# (FragPipe_transfer_learn) and FragPipe keep byte-identical copies, and each repo's tests run every
+# row and check the file's SHA-256 (taken with CRLF line endings read as LF). Change all five copies
+# and the five hashes together.
+#
+# input: a custom-modification string, ';'-separated entries of name@sites,composition,loss,mass.
+# expected: what it stands for, one entry per name@site with each value trimmed, in the order
+# written, joined by ';' (empty when there is none); or "error: " and the message every reader gives.
+# scope all: every reader. scope composition: only the readers that parse compositions (FragCast,
+# FPOP-Reporter, the prediction server); MSBooster and FragPipe pass a composition on unread.
+scope	input	expected
+all	SEE-CITE@STY,C(20)H(32)N(6)O(3)S(1),,436.22565	SEE-CITE@S,C(20)H(32)N(6)O(3)S(1),,436.22565;SEE-CITE@T,C(20)H(32)N(6)O(3)S(1),,436.22565;SEE-CITE@Y,C(20)H(32)N(6)O(3)S(1),,436.22565
+all	SEE-CITE@*,C(20)H(32)N(6)O(3)S(1),,436.22565	SEE-CITE@A,C(20)H(32)N(6)O(3)S(1),,436.22565;SEE-CITE@C,C(20)H(32)N(6)O(3)S(1),,436.22565;SEE-CITE@D,C(20)H(32)N(6)O(3)S(1),,436.22565;SEE-CITE@E,C(20)H(32)N(6)O(3)S(1),,436.22565;SEE-CITE@F,C(20)H(32)N(6)O(3)S(1),,436.22565;SEE-CITE@G,C(20)H(32)N(6)O(3)S(1),,436.22565;SEE-CITE@H,C(20)H(32)N(6)O(3)S(1),,436.22565;SEE-CITE@I,C(20)H(32)N(6)O(3)S(1),,436.22565;SEE-CITE@K,C(20)H(32)N(6)O(3)S(1),,436.22565;SEE-CITE@L,C(20)H(32)N(6)O(3)S(1),,436.22565;SEE-CITE@M,C(20)H(32)N(6)O(3)S(1),,436.22565;SEE-CITE@N,C(20)H(32)N(6)O(3)S(1),,436.22565;SEE-CITE@P,C(20)H(32)N(6)O(3)S(1),,436.22565;SEE-CITE@Q,C(20)H(32)N(6)O(3)S(1),,436.22565;SEE-CITE@R,C(20)H(32)N(6)O(3)S(1),,436.22565;SEE-CITE@S,C(20)H(32)N(6)O(3)S(1),,436.22565;SEE-CITE@T,C(20)H(32)N(6)O(3)S(1),,436.22565;SEE-CITE@V,C(20)H(32)N(6)O(3)S(1),,436.22565;SEE-CITE@W,C(20)H(32)N(6)O(3)S(1),,436.22565;SEE-CITE@Y,C(20)H(32)N(6)O(3)S(1),,436.22565
+all	X@nK,C(1),,12.0	X@n,C(1),,12.0;X@K,C(1),,12.0
+all	X@c*,H(2),,2.0	X@c,H(2),,2.0;X@A,H(2),,2.0;X@C,H(2),,2.0;X@D,H(2),,2.0;X@E,H(2),,2.0;X@F,H(2),,2.0;X@G,H(2),,2.0;X@H,H(2),,2.0;X@I,H(2),,2.0;X@K,H(2),,2.0;X@L,H(2),,2.0;X@M,H(2),,2.0;X@N,H(2),,2.0;X@P,H(2),,2.0;X@Q,H(2),,2.0;X@R,H(2),,2.0;X@S,H(2),,2.0;X@T,H(2),,2.0;X@V,H(2),,2.0;X@W,H(2),,2.0;X@Y,H(2),,2.0
+all	X@S*,H(2),,2.0	X@S,H(2),,2.0;X@A,H(2),,2.0;X@C,H(2),,2.0;X@D,H(2),,2.0;X@E,H(2),,2.0;X@F,H(2),,2.0;X@G,H(2),,2.0;X@H,H(2),,2.0;X@I,H(2),,2.0;X@K,H(2),,2.0;X@L,H(2),,2.0;X@M,H(2),,2.0;X@N,H(2),,2.0;X@P,H(2),,2.0;X@Q,H(2),,2.0;X@R,H(2),,2.0;X@T,H(2),,2.0;X@V,H(2),,2.0;X@W,H(2),,2.0;X@Y,H(2),,2.0
+all	X@SS,H(2),,2.0	X@S,H(2),,2.0
+all	Glycan@N,C(88)H(146)N(2)O(70),,2026.68700;D_to_pyrogluE@n,C(1)O(-1),,-3.9949;MyPTM@A,H(2)O(2)S(2),H(1)O(1),97.94962	Glycan@N,C(88)H(146)N(2)O(70),,2026.68700;D_to_pyrogluE@n,C(1)O(-1),,-3.9949;MyPTM@A,H(2)O(2)S(2),H(1)O(1),97.94962
+all	BiotinTagH@C,C(21)H(27)2H(6)N(7)O(3)S(1),,469.27423	BiotinTagH@C,C(21)H(27)2H(6)N(7)O(3)S(1),,469.27423
+all	  X @ STY , C(1) , , 12.0 , ;; 	X@S,C(1),,12.0;X@T,C(1),,12.0;X@Y,C(1),,12.0
+all	X@K,,,0.5	X@K,,,0.5
+all		
+all	;; ;	
+all	A@B@K,H(2),,2.0	A@B@K,H(2),,2.0
+all	A=B@K,H(2),,2.0	A=B@K,H(2),,2.0
+all	X@K,C(1),,1e3	X@K,C(1),,1e3
+all	X@K,C(1),,+.5	X@K,C(1),,+.5
+all	X@K,C(1),,-5.	X@K,C(1),,-5.
+all	X@K,C(1),,abc	error: custom mod 'X@K': bad mass 'abc'
+all	X@K,C(1),,	error: custom mod 'X@K': bad mass ''
+all	X@K,C(1),,NaN	error: custom mod 'X@K': bad mass 'NaN'
+all	X@K,C(1),,inf	error: custom mod 'X@K': bad mass 'inf'
+all	X@K,C(1),,0x10	error: custom mod 'X@K': bad mass '0x10'
+all	X@K,C(1),,1_000	error: custom mod 'X@K': bad mass '1_000'
+all	X@K,C(1),,1e	error: custom mod 'X@K': bad mass '1e'
+all	X@K,C(1),,.	error: custom mod 'X@K': bad mass '.'
+all	X@ST,C(1),,12.0;X@S,C(1),,12.0	X@S,C(1),,12.0;X@T,C(1),,12.0
+all	X@S,C(1),,12.0;Y@S,C(1),,12.0	X@S,C(1),,12.0;Y@S,C(1),,12.0
+all	X@ST,C(1),,12.0;X@S,C(2),,12.0	error: custom mod 'X@S' is defined twice with different values: 'X@ST,C(1),,12.0' and 'X@S,C(2),,12.0'
+all	X@*,C(1),,12.0;X@K,C(1),H(1),12.0	error: custom mod 'X@K' is defined twice with different values: 'X@*,C(1),,12.0' and 'X@K,C(1),H(1),12.0'
+all	X@S,C(1),,12.0;X@S,C(1),,12.00	error: custom mod 'X@S' is defined twice with different values: 'X@S,C(1),,12.0' and 'X@S,C(1),,12.00'
+all	X@K,C(1)	error: custom mod 'X@K,C(1)' must have 4 comma-separated fields, name@site,composition,loss_composition,mass (the loss composition may be blank, and a trailing comma is ignored)
+all	X@K,C(1),,12.0,extra	error: custom mod 'X@K,C(1),,12.0,extra' must have 4 comma-separated fields, name@site,composition,loss_composition,mass (the loss composition may be blank, and a trailing comma is ignored)
+all	XK,C(1),,12.0	error: custom mod 'XK' has no '@' between its name and its site, as in MyMod@STY
+all	@STY,C(1),,12.0	error: custom mod '@STY' has no name before its '@'
+all	 @K,C(1),,12.0	error: custom mod '@K' has no name before its '@'
+all	X@,C(1),,12.0	error: custom mod 'X@' has no site after its '@'
+all	X@k,C(1),,12.0	error: custom mod 'X@k': site 'k' may hold only the residue letters ACDEFGHIKLMNPQRSTVWY, n for the peptide N-terminus, c for the C-terminus and * for all 20 residues
+all	X@N-term,C(1),,12.0	error: custom mod 'X@N-term': site 'N-term' may hold only the residue letters ACDEFGHIKLMNPQRSTVWY, n for the peptide N-terminus, c for the C-terminus and * for all 20 residues
+all	X@Any_N-term,C(1),,12.0	error: custom mod 'X@Any_N-term': site 'Any_N-term' may hold only the residue letters ACDEFGHIKLMNPQRSTVWY, n for the peptide N-terminus, c for the C-terminus and * for all 20 residues
+all	X@S T,C(1),,12.0	error: custom mod 'X@S T': site 'S T' may hold only the residue letters ACDEFGHIKLMNPQRSTVWY, n for the peptide N-terminus, c for the C-terminus and * for all 20 residues
+all	X@B,C(1),,12.0	error: custom mod 'X@B': site 'B' may hold only the residue letters ACDEFGHIKLMNPQRSTVWY, n for the peptide N-terminus, c for the C-terminus and * for all 20 residues
+all	X@k,C1,,12.0	error: custom mod 'X@k': site 'k' may hold only the residue letters ACDEFGHIKLMNPQRSTVWY, n for the peptide N-terminus, c for the C-terminus and * for all 20 residues
+all	X@S,C(1),,12.0;Y@q,C(1),,12.0	error: custom mod 'Y@q': site 'q' may hold only the residue letters ACDEFGHIKLMNPQRSTVWY, n for the peptide N-terminus, c for the C-terminus and * for all 20 residues
+composition	X@K,C(2)H(3)NO,,12.0	X@K,C(2)H(3)NO,,12.0
+composition	X@K,H(-1) 2H(3) C,,17.03448	X@K,H(-1) 2H(3) C,,17.03448
+composition	X@K,D(6)13C(2),,12.0	X@K,D(6)13C(2),,12.0
+composition	X@K,C1,,12.0	error: custom mod 'X@K': composition: element 'C' is followed by '1' where a (count), a space or the next element belongs
+composition	X@K,HexNAc,,203.07937	error: custom mod 'X@K': composition: 'Hex' is not followed by a (count) and is not an element symbol
+composition	X@K,C(x),,12.0	error: custom mod 'X@K': composition: bad count 'x' for element 'C'
+composition	X@K,C(1,,12.0	error: custom mod 'X@K': composition: unterminated '(' after element 'C'
+composition	X@K,13(6),,12.0	error: custom mod 'X@K': composition: mass number '13' at '13(6)' is not followed by an element symbol
+composition	X@K,C(1),H2O,12.0	error: custom mod 'X@K': loss composition: element 'H' is followed by '2O' where a (count), a space or the next element belongs
+composition	X@K,C(1),,12.0;Y@K,(1),,12.0	error: custom mod 'Y@K': composition: expected an element symbol at '(1)'

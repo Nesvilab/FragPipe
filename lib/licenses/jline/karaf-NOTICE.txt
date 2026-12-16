@@ -1,0 +1,14 @@
+jline's org.jline.builtins.ScreenTerminal comes from the Gogo plugin of the Apache Karaf WebConsole. The notices
+of its NOTICE file (https://github.com/apache/karaf/blob/karaf-4.0.x/webconsole/gogo/NOTICE) that pertain to
+that code:
+
+Apache Karaf
+Copyright 2010-2014 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+Licensed under the Apache License 2.0.
+
+This product includes software written by
+Antony Lesuisse.
+Licensed under Public Domain.

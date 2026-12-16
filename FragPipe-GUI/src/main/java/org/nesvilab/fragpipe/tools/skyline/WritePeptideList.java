@@ -1,3 +1,20 @@
+/*
+ * This file is part of FragPipe.
+ *
+ * FragPipe is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * FragPipe is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with FragPipe. If not, see <https://www.gnu.org/licenses/>.
+ */
+
 package org.nesvilab.fragpipe.tools.skyline;
 
 import java.io.*;
@@ -17,6 +34,11 @@ public class WritePeptideList {
     public static final String COL_PEPTIDE = "Peptide";
     public static final String COL_CHARGE = "Charge";
     public static final String COL_PROTEIN = "Protein";
+    public static final String COL_HYPERSCORE = "Hyperscore";
+    public static final String COL_PROBABILITY = "Probability";
+    public static final String COL_PROBABILITY_2 = "PeptideProphet Probability";
+    /** The verdict column FragNovo's merge adds to psm.tsv, DB vs FragNovo (see CmdDeNovoMerge). */
+    public static final String COL_DB_VS_DE_NOVO = "DB vs FragNovo";
 
 
     public Map<Float, Set<String>> writePeptideList(Set<Path> psmtsvFiles, Path outputPath) throws IOException {
@@ -25,11 +47,20 @@ public class WritePeptideList {
 
         for (Path psmtsv: psmtsvFiles) {
             BufferedReader reader = new BufferedReader(new FileReader(psmtsv.toFile()));
-            String header = initHeader(reader.readLine());
+            String headerLine = reader.readLine();
+            if (headerLine == null) {
+                // an empty file has no PSMs to list; WriteSSL says it skipped it
+                reader.close();
+                continue;
+            }
+            initHeader(headerLine);
 
             String line;
             while ((line = reader.readLine()) != null) {
                 String[] splits = line.split("\t");
+                if (isDeNovoRow(splits, columns)) {
+                    continue;
+                }
                 String protein = splits[columns.get(COL_PROTEIN)];
                 String modpep = generateModifiedPeptide(splits, columns, true, additiveMods);
                 if (proteinMap.containsKey(protein)) {
@@ -47,7 +78,10 @@ public class WritePeptideList {
 
         // write output
         BufferedWriter writer = new BufferedWriter(new FileWriter(outputPath.toFile()));
-        for (Map.Entry<String, Set<String>> entry : proteinMap.entrySet()) {
+        // list proteins by most to least peptides to make the skyline document easier to read
+        List<Map.Entry<String, Set<String>>> sortedEntries = new ArrayList<>(proteinMap.entrySet());
+        sortedEntries.sort((a, b) -> b.getValue().size() - a.getValue().size());
+        for (Map.Entry<String, Set<String>> entry : sortedEntries) {
             writer.write(String.format(">>%s\n", entry.getKey()));
             List<String> sortedPeptides = new ArrayList<>(entry.getValue());
             Collections.sort(sortedPeptides);   // sort alphabetically so the skyline document is easier to read
@@ -57,6 +91,37 @@ public class WritePeptideList {
         }
         writer.close();
         return additiveMods;
+    }
+
+    /**
+     * Whether the row is one FragNovo's merge appended to psm.tsv: the best de novo candidate of a run, scan and
+     * charge without a database PSM, with placeholder search scores, which no FDR control validated, so Skyline does
+     * not take it. As CmdDeNovoMerge describes, such a row is denovo_only, or agree_different_scan with Probability
+     * and Hyperscore both 0; a database PSM keeps its search scores whatever its verdict. A psm.tsv without the
+     * DB vs FragNovo column has no such row.
+     */
+    static boolean isDeNovoRow(String[] splits, Map<String, Integer> columns) {
+        Integer verdictColumn = columns.get(COL_DB_VS_DE_NOVO);
+        if (verdictColumn == null || verdictColumn >= splits.length) {
+            return false;
+        }
+        String verdict = splits[verdictColumn].trim();
+        if (verdict.equals("denovo_only")) {
+            return true;
+        }
+        Integer probabilityColumn = columns.containsKey(COL_PROBABILITY) ? columns.get(COL_PROBABILITY) : columns.get(COL_PROBABILITY_2);
+        return verdict.equals("agree_different_scan") && isZero(splits, probabilityColumn) && isZero(splits, columns.get(COL_HYPERSCORE));
+    }
+
+    private static boolean isZero(String[] splits, Integer column) {
+        if (column == null || column >= splits.length) {
+            return false;
+        }
+        try {
+            return Double.parseDouble(splits[column].trim()) == 0;
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     /**

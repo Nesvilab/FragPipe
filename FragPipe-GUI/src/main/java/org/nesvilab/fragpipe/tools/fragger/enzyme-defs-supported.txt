@@ -29,3 +29,5 @@ trypsin_k : cut(K) nocuts(P) sense(C)
 trypsin_r : cut(R) nocuts(P) sense(C)
 
 thermolysin : cut(ALIVFM) nocuts(DE) sense(N)
+
+HTA : cut(ELF) sense(C)

@@ -22,6 +22,7 @@ import static org.nesvilab.fragpipe.cmd.CmdPeptideProphet.findOldFilesForDeletio
 
 import org.nesvilab.fragpipe.Fragpipe;
 import org.nesvilab.fragpipe.FragpipeLocations;
+import org.nesvilab.fragpipe.PlatformBinary;
 import org.nesvilab.fragpipe.Version;
 import org.nesvilab.fragpipe.api.InputLcmsFile;
 import org.nesvilab.fragpipe.tabs.TabWorkflow;
@@ -29,7 +30,6 @@ import org.nesvilab.fragpipe.tools.msbooster.MSBoosterPanel;
 import org.nesvilab.fragpipe.tools.pepproph.PeptideProphetParams;
 import org.nesvilab.fragpipe.tools.percolator.PercolatorOutputToPepXML;
 import org.nesvilab.fragpipe.tools.percolator.PercolatorPanel;
-import org.nesvilab.utils.OsUtils;
 import org.nesvilab.utils.StringUtils;
 import java.awt.Component;
 import java.nio.file.Files;
@@ -55,7 +55,16 @@ public class CmdPercolator extends CmdBase {
   private static final Logger log = LoggerFactory.getLogger(CmdPercolator.class);
 
   public static final String NAME = "Percolator";
-  public static final String PERCOLATOR_VERSION = "3.7.1";
+  /**
+   * The name components.json gives Percolator, under which it names the version the log shows: its
+   * folder, tools/third-party/percolator, carries none.
+   */
+  public static final String COMPONENT = "percolator";
+  /** Percolator's binary for each platform, by its path in the installation. */
+  public static final PlatformBinary BIN = new PlatformBinary("tools/third-party/percolator/windows/percolator.exe",
+      "tools/third-party/percolator/linux/percolator");
+  /** Percolator's switch against reporting usage analytics; see {@link #freeOptions(String)}. */
+  static final String OPT_NO_ANALYTICS = "--no-analytics";
 
   public CmdPercolator(boolean isRun, Path workDir) {
     super(isRun, workDir);
@@ -67,7 +76,7 @@ public class CmdPercolator extends CmdBase {
   }
 
   /**
-   * @param inputs Either pepxml files after search or after Crystal-C.
+   * @param inputs The pepxml files MSFragger writes.
    */
   public Map<InputLcmsFile, List<Path>> outputs(Map<InputLcmsFile, List<Path>> inputs, String pepxmlExt, boolean combine) {
     Map<InputLcmsFile, List<Path>> m = new HashMap<>();
@@ -113,7 +122,7 @@ public class CmdPercolator extends CmdBase {
     return s;
   }
 
-  public boolean configure(Component comp, Path jarFragpipe, String percolatorCmd, boolean combine, Map<InputLcmsFile, List<Path>> pepxmlFiles, boolean hasCrystalC, double minProb, String decoyTag, boolean hasCalibratedMzml, boolean writeSubMzml, boolean isRunMetaproteomics) {
+  public boolean configure(Component comp, Path jarFragpipe, String percolatorCmd, boolean combine, Map<InputLcmsFile, List<Path>> pepxmlFiles, double minProb, String decoyTag, boolean hasCalibratedMzml, boolean writeSubMzml, boolean isRunFragMeta, String updatedFastaPath) {
     PeptideProphetParams percolatorParams = new PeptideProphetParams();
     percolatorParams.setCmdLineParams(percolatorCmd);
 
@@ -138,18 +147,13 @@ public class CmdPercolator extends CmdBase {
           continue;
         // Percolator
         List<String> cmdPp = new ArrayList<>();
-        final String percolator_bin = OsUtils.isUnix() ? "percolator_" + PERCOLATOR_VERSION.replace(".", "_") + "/linux/percolator" :
-                OsUtils.isWindows() ? "percolator_" + PERCOLATOR_VERSION.replace(".", "_") + "/windows/percolator.exe" : null;
-        cmdPp.add(FragpipeLocations.checkToolsMissing(Seq.of(percolator_bin)).get(0).toString());
-
-        String strippedBaseName;
-        if (hasCrystalC) {
-          strippedBaseName = basename.replaceFirst("_c$", "");
-        } else {
-          strippedBaseName = basename;
+        final List<Path> percolatorBin = FragpipeLocations.checkMissing(Seq.of(BIN.forThisPlatform()));
+        if (percolatorBin == null) {
+          return false;
         }
+        cmdPp.add(percolatorBin.get(0).toString());
 
-        addFreeCommandLineParams(percolatorParams, cmdPp);
+        cmdPp.addAll(freeOptions(percolatorParams.getCmdLineParams()));
         TabWorkflow tabWorkflow = Fragpipe.getStickyStrict(TabWorkflow.class);
         cmdPp.add("--num-threads");
         cmdPp.add("" + tabWorkflow.getThreads());
@@ -164,14 +168,14 @@ public class CmdPercolator extends CmdBase {
 
         if (onlyPsms) {
           cmdPp.add("--results-psms");
-          cmdPp.add(strippedBaseName + "_percolator_target_psms.tsv");
+          cmdPp.add(basename + "_percolator_target_psms.tsv");
           cmdPp.add("--decoy-results-psms");
-          cmdPp.add(strippedBaseName + "_percolator_decoy_psms.tsv");
+          cmdPp.add(basename + "_percolator_decoy_psms.tsv");
         } else {
           cmdPp.add("--results-peptides");
-          cmdPp.add(strippedBaseName + "_percolator_target_psms.tsv");
+          cmdPp.add(basename + "_percolator_target_psms.tsv");
           cmdPp.add("--decoy-results-peptides");
-          cmdPp.add(strippedBaseName + "_percolator_decoy_psms.tsv");
+          cmdPp.add(basename + "_percolator_decoy_psms.tsv");
         }
 
         cmdPp.add("--protein-decoy-pattern");
@@ -179,7 +183,7 @@ public class CmdPercolator extends CmdBase {
 
         if (writeSubMzml) { // This is the first-pass and there will be a second-pass. Let Percolator save the weights for the second-pass.
           cmdPp.add("--weights");
-          cmdPp.add(strippedBaseName + "_percolator.weights");
+          cmdPp.add(basename + "_percolator.weights");
         }
 
         if (inputLcmsFile.getPath().getFileName().toString().endsWith("_sub.mzML")) { // It is likely to be the sub mzML file from the first-pass. Find the weights file.
@@ -205,9 +209,9 @@ public class CmdPercolator extends CmdBase {
         }
 
         if (msboosterPanel.isRun()) {
-          cmdPp.add(Paths.get(strippedBaseName + "_edited.pin").toString());
+          cmdPp.add(Paths.get(basename + "_edited.pin").toString());
         } else {
-          cmdPp.add(Paths.get(strippedBaseName + ".pin").toString());
+          cmdPp.add(Paths.get(basename + ".pin").toString());
         }
 
         ProcessBuilder pbPp = new ProcessBuilder(cmdPp);
@@ -224,7 +228,7 @@ public class CmdPercolator extends CmdBase {
         }
 
         // convert the percolator output tsv to PeptideProphet's pep.xml format
-        ProcessBuilder pbRewrite = pbConvertToPepxml(jarFragpipe, "interact-" + basename, strippedBaseName, basename, e.getKey().getDataType().contentEquals("DDA"), minProb, lcmsPath);
+        ProcessBuilder pbRewrite = pbConvertToPepxml(jarFragpipe, "interact-" + basename, basename, e.getKey().getDataType().contentEquals("DDA"), minProb, lcmsPath, updatedFastaPath);
         pbRewrite.directory(pepxmlPath.toAbsolutePath().getParent().toFile());
         pbisPostParallel.add(new PbiBuilder().setName("Percolator: Convert to pepxml").setPb(pbRewrite).setParallelGroup(ProcessBuilderInfo.GROUP_SEQUENTIAL).create());
 
@@ -232,10 +236,10 @@ public class CmdPercolator extends CmdBase {
         PercolatorPanel percolatorPanel = Fragpipe.getStickyStrict(PercolatorPanel.class);
         if (!percolatorPanel.isKeepTsvFiles()) {
           final List<Path> temp = new ArrayList<>();
-          if (!isRunMetaproteomics) {
-            temp.add(pepxmlDir.resolve(strippedBaseName + "_percolator_target_psms.tsv"));
+          if (!isRunFragMeta) {
+            temp.add(pepxmlDir.resolve(basename + "_percolator_target_psms.tsv"));
           }
-          temp.add(pepxmlDir.resolve(strippedBaseName + "_percolator_decoy_psms.tsv"));
+          temp.add(pepxmlDir.resolve(basename + "_percolator_decoy_psms.tsv"));
           List<ProcessBuilder> pbsDeleteTemp = ToolingUtils
                   .pbsDeleteFiles(jarFragpipe, temp);
           pbisPostParallel.addAll(pbsDeleteTemp.stream()
@@ -260,12 +264,20 @@ public class CmdPercolator extends CmdBase {
     // return pb;
   }
 
-  private void addFreeCommandLineParams(PeptideProphetParams peptideProphetParams,
-      List<String> cmd) {
-    if (!peptideProphetParams.getCmdLineParams().isEmpty()) {
-      String cmdOpts = peptideProphetParams.getCmdLineParams();
-      cmd.addAll(asParts(cmdOpts));
+  /**
+   * The user's free-text options as Percolator receives them, followed by {@code --no-analytics}:
+   * Percolator reports usage analytics to its developers unless told not to, and FragPipe never
+   * lets it, in any edition. A user who already typed the switch keeps the one copy.
+   */
+  static List<String> freeOptions(String cmdOpts) {
+    List<String> opts = new ArrayList<>();
+    if (!StringUtils.isBlank(cmdOpts)) {
+      opts.addAll(asParts(cmdOpts));
     }
+    if (!opts.contains(OPT_NO_ANALYTICS)) {
+      opts.add(OPT_NO_ANALYTICS);
+    }
+    return opts;
   }
 
   @Override
@@ -275,12 +287,12 @@ public class CmdPercolator extends CmdBase {
     return b;
   }
 
-  private static ProcessBuilder pbConvertToPepxml(Path jarFragpipe, String outBaseName, String stripedBasename, String basename, boolean isDDA, double minProb, String lcmsPath) {
+  private static ProcessBuilder pbConvertToPepxml(Path jarFragpipe, String outBaseName, String basename, boolean isDDA, double minProb, String lcmsPath, String updatedFastaPath) {
     if (jarFragpipe == null) {
       throw new IllegalArgumentException("jar can't be null");
     }
     final List<String> cmd = new ArrayList<>();
-    cmd.add(Fragpipe.getBinJava());
+    cmd.addAll(Fragpipe.getJavaCmd());
     cmd.add("-cp");
     Path root = FragpipeLocations.get().getDirFragpipeRoot();
     String libsDir = root.resolve("lib").toAbsolutePath().normalize() + "/*";
@@ -289,14 +301,16 @@ public class CmdPercolator extends CmdBase {
     }
     cmd.add(libsDir);
     cmd.add(PercolatorOutputToPepXML.class.getCanonicalName());
-    cmd.add(stripedBasename + ".pin");
-    cmd.add(basename);
-    cmd.add(stripedBasename + "_percolator_target_psms.tsv");
-    cmd.add(stripedBasename + "_percolator_decoy_psms.tsv");
+    cmd.add(basename + ".pin");
+    cmd.add(basename + "_percolator_target_psms.tsv");
+    cmd.add(basename + "_percolator_decoy_psms.tsv");
     cmd.add(outBaseName);
     cmd.add(isDDA ? "DDA" : "DIA");
     cmd.add(minProb + "");
     cmd.add(lcmsPath);
+    if (updatedFastaPath != null && !updatedFastaPath.isEmpty()) {
+      cmd.add(updatedFastaPath);
+    }
     return new ProcessBuilder(cmd);
   }
 

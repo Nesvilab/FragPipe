@@ -17,6 +17,7 @@
 
 package org.nesvilab.utils.swing;
 
+import org.nesvilab.fragpipe.theme.FragPipeTheme;
 import org.nesvilab.utils.swing.FormEntry.Builder;
 
 import java.awt.*;
@@ -68,13 +69,20 @@ public class MigUtils {
     return comp;
   }
 
+  /** Gives {@code comp} a titled border with its title in bold: for the outermost box on a page ({@link BoldTitledBorder}). */
+  public JComponent boldBorder(JComponent comp, String borderText) {
+    comp.setBorder(new BoldTitledBorder(borderText));
+    return comp;
+  }
+
   public JComponent border(JComponent comp, Border border) {
     comp.setBorder(border);
     return comp;
   }
 
+  /** Gives {@code comp} a thin, light outline: the theme's line color ({@link FragPipeTheme#borderColor}). */
   public JComponent border(JComponent comp, int thickness) {
-    comp.setBorder(new LineBorder(Color.LIGHT_GRAY, 1));
+    comp.setBorder(new LineBorder(FragPipeTheme.borderColor(Color.LIGHT_GRAY), 1));
     return comp;
   }
 
@@ -108,6 +116,20 @@ public class MigUtils {
       p.setBorder(new TitledBorder(borderTitle));
     if (layoutConstraints != null)
       p.setLayout(new MigLayout(layoutConstraints));
+    return p;
+  }
+
+  /** A panel like {@link #newPanel(String, boolean)}, whose title is in bold: the outermost box on a page ({@link BoldTitledBorder}). */
+  public JPanel newBoldPanel(String borderTitle, boolean setLayout) {
+    final JPanel p = newPanel(null, setLayout);
+    p.setBorder(new BoldTitledBorder(borderTitle));
+    return p;
+  }
+
+  /** A panel like {@link #newPanel(String, LC)}, whose title is in bold: the outermost box on a page ({@link BoldTitledBorder}). */
+  public JPanel newBoldPanel(String borderTitle, LC layoutConstraints) {
+    final JPanel p = newPanel(null, layoutConstraints);
+    p.setBorder(new BoldTitledBorder(borderTitle));
     return p;
   }
 

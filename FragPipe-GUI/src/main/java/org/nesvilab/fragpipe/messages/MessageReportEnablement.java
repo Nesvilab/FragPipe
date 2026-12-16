@@ -17,6 +17,11 @@
 
 package org.nesvilab.fragpipe.messages;
 
+/**
+ * Whether Philosopher's report runs, so this run writes psm.tsv: "FDR filter and report" is checked and
+ * the Validation tab is on ({@code ReportPanel.isRun()}). The report panel posts it sticky whenever
+ * that changes, so a panel built before or after it gets the current state.
+ */
 public class MessageReportEnablement {
   public final boolean isReportEnabled;
 

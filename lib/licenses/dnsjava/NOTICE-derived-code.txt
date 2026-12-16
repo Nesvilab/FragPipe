@@ -1,0 +1,49 @@
+Code of other projects in dnsjava 3.6.1; the rest of each file is under dnsjava's license, LICENSE
+beside this file.
+
+org/xbill/DNS/ZoneTransferIn.java:
+
+// Parts of this are derived from lib/dns/xfrin.c from BIND 9; its copyright
+// notice follows.
+
+/*
+ * Copyright (C) 1999-2001  Internet Software Consortium.
+ *
+ * Permission to use, copy, modify, and distribute this software for any
+ * purpose with or without fee is hereby granted, provided that the above
+ * copyright notice and this permission notice appear in all copies.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS" AND INTERNET SOFTWARE CONSORTIUM
+ * DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL
+ * INTERNET SOFTWARE CONSORTIUM BE LIABLE FOR ANY SPECIAL, DIRECT,
+ * INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING
+ * FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT,
+ * NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION
+ * WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+ */
+
+org/xbill/DNS/Tokenizer.java:
+
+// Copyright (C) 2003-2004 Nominum, Inc.
+//
+// Permission to use, copy, modify, and distribute this software for any
+// purpose with or without fee is hereby granted, provided that the above
+// copyright notice and this permission notice appear in all copies.
+//
+// THE SOFTWARE IS PROVIDED "AS IS" AND NOMINUM DISCLAIMS ALL WARRANTIES
+// WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+// MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL NOMINUM BE LIABLE FOR ANY
+// SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+// WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+// ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
+// OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+NLnet Labs, in files under dnsjava's license (SPDX-License-Identifier: BSD-3-Clause):
+
+org/xbill/DNS/Message.java: Copyright (c) 2007-2023 NLnet Labs
+org/xbill/DNS/dnssec/AlgorithmRequirements.java: Copyright (c) 2007-2024 NLnet Labs
+org/xbill/DNS/dnssec/DnsSecVerifier.java: Copyright (c) 2007-2024 NLnet Labs
+org/xbill/DNS/dnssec/NSEC3ValUtils.java: Copyright (c) 2007-2024 NLnet Labs
+org/xbill/DNS/dnssec/ValUtils.java: Copyright (c) 2007-2024 NLnet Labs
+org/xbill/DNS/dnssec/ValidatingResolver.java: Copyright (c) 2007-2024 NLnet Labs

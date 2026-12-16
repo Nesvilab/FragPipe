@@ -28,6 +28,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -105,15 +106,56 @@ public class SDRFtable {
 
     // init Unimod DB for mod matching
     public static ArrayList<String> unimodList;
+    // Parsed once and sorted by mass so matchUnimod() can binary-search the tiny mass window rather
+    // than rescanning (and re-splitting + re-parsing) the whole Unimod DB on every call. For a large
+    // glyco search matchUnimod is called once per mass offset (thousands of them), so the old
+    // O(offsets * unimodDB) string-splitting scan was pure waste; this makes it O(offsets * log(DB)).
+    private static UnimodEntry[] unimodEntries;
     static {
         try {
             Path unimodPath = getUnimodOboPath(UNIMOD_OBO);
             UnimodOboReader unimodOboReader = new UnimodOboReader(unimodPath);
             unimodList = unimodOboReader.unimodDB;
+            ArrayList<UnimodEntry> parsed = new ArrayList<>(unimodList.size());
+            for (String entry : unimodList) {
+                String[] splits = entry.split(";");
+                if (splits.length < 4) {
+                    continue;   // skip malformed lines defensively
+                }
+                parsed.add(new UnimodEntry(Float.parseFloat(splits[0]), splits[2], splits[3]));
+            }
+            parsed.sort(Comparator.comparingDouble(e -> e.mass));
+            unimodEntries = parsed.toArray(new UnimodEntry[0]);
         } catch (Exception ex) {
             ex.printStackTrace();
             System.exit(1);
         }
+    }
+
+    /** A single Unimod modification: monoisotopic mass, name, and the concatenated site string. */
+    private static final class UnimodEntry {
+        final float mass;
+        final String name;
+        final String sites;
+        UnimodEntry(float mass, String name, String sites) {
+            this.mass = mass;
+            this.name = name;
+            this.sites = sites;
+        }
+    }
+
+    /** First index into the mass-sorted {@link #unimodEntries} whose mass is >= target. */
+    private static int lowerBound(double target) {
+        int lo = 0, hi = unimodEntries.length;
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (unimodEntries[mid].mass < target) {
+                lo = mid + 1;
+            } else {
+                hi = mid;
+            }
+        }
+        return lo;
     }
 
     public SDRFtable(SDRFtypes type, int numEnzymes, int numMods, List<String> proteinHeaders) {
@@ -171,13 +213,16 @@ public class SDRFtable {
                 header.add(COL_stage);
                 header.add(COL_sex);
                 header.add(COL_indvidual);
+                break;
             case Plants:
                 header.add(COL_cultivar);
                 header.add(COL_age);
                 header.add(COL_stage);
                 header.add(COL_indvidual);
+                break;
             case CellLines:
                 header.add(COL_cellLine);
+                break;
         }
         header.add(COL_disease);
         header.add(COL_part);
@@ -294,6 +339,24 @@ public class SDRFtable {
     }
 
     /**
+     * The name of the Unimod modification closest in mass to {@code mass} within {@code tolerance} Da, whatever its
+     * sites; null when none is that close. FragCast resolves a mass shift to the closest Unimod entry within 0.003 Da.
+     */
+    public static String closestUnimod(double mass, double tolerance) {
+        String best = null;
+        double bestDiff = Double.MAX_VALUE;
+        for (int i = lowerBound(mass - tolerance - 0.001); i < unimodEntries.length
+                && unimodEntries[i].mass <= mass + tolerance + 0.001; i++) {
+            final double diff = Math.abs(mass - unimodEntries[i].mass);
+            if (diff < tolerance && diff < bestDiff) {
+                best = unimodEntries[i].name;
+                bestDiff = diff;
+            }
+        }
+        return best;
+    }
+
+    /**
      * Match a modification against internal Unimod reference, returning the single match if there is exactly one
      * or null if there are either 0 or >1 matches.
      * @param mass
@@ -301,14 +364,18 @@ public class SDRFtable {
      * @return
      */
     public static String matchUnimod(double mass, ArrayList<String> sitesWithTermini) {
-        ArrayList<String> matches = new ArrayList<>();
-        for (String unimodEntry : unimodList) {
-            String[] splits = unimodEntry.split(";");
-            float unimodMass = Float.parseFloat(splits[0]); // 0 = mass
-            if (Math.abs(mass - unimodMass) < 0.0001) {
+        // Binary-search the mass-sorted DB for the small window around the query mass instead of
+        // scanning every entry. The window is padded slightly beyond the 0.0001 match tolerance so
+        // float rounding can never exclude a boundary entry; the abs() check below is the true
+        // filter, so results are identical to the old full scan.
+        final double window = 0.001;
+        String match = null;
+        int count = 0;
+        for (int i = lowerBound(mass - window); i < unimodEntries.length && unimodEntries[i].mass <= mass + window; i++) {
+            UnimodEntry entry = unimodEntries[i];
+            if (Math.abs(mass - entry.mass) < 0.0001) {
                 // check if site definitions match
                 boolean allSitesMatched = true;
-                String unimodSites = splits[3];                   // 3 = site list
                 for (String site : sitesWithTermini) {
                     // harmonize terminal sites to the unimod definitions
                     if (site.equals("N-term")) {
@@ -316,21 +383,20 @@ public class SDRFtable {
                     } else if (site.equals("C-term")) {
                         site = "c";
                     }
-                    if (!unimodSites.contains(site)) {
+                    if (!entry.sites.contains(site)) {
                         allSitesMatched = false;
                         break;
                     }
                 }
                 if (allSitesMatched) {
-                    matches.add(splits[2]);                 // 2 = name
+                    match = entry.name;
+                    if (++count > 1) {
+                        return null;   // ambiguous (>1 match): same as the old size()!=1 -> null
+                    }
                 }
             }
         }
-        if (matches.size() == 1) {
-            return matches.get(0);
-        } else {
-            return null;
-        }
+        return count == 1 ? match : null;
     }
 
 }

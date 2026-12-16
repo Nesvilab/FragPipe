@@ -1,0 +1,30 @@
+The Microsoft runtime files in this package come unmodified, as part of the programs that need
+them. Microsoft permits their redistribution as "Distributable Code" under the Microsoft Software
+License Terms of the product each comes from, and they are subject to those terms; all rights in
+them that those terms do not expressly grant are reserved. Each product's list of redistributable
+files names the files. This text names the product and where its terms and its list are; it does
+not reproduce the terms.
+
+The Visual C++ runtime of Visual Studio 2022 (version 14.44): msvcp140.dll, vcruntime140.dll and
+vcruntime140_1.dll in jre/bin/.
+  List:  https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution
+  Terms: those of Visual Studio 2022, https://visualstudio.microsoft.com/license-terms/
+         Community: https://visualstudio.microsoft.com/license-terms/vs2022-ga-community/
+         Professional and Enterprise:
+         https://visualstudio.microsoft.com/license-terms/vs2022-ga-proenterprise/
+
+The Visual C++ runtime of Visual Studio 2019 (version 14.29): the concrt140.dll, msvcp140*.dll,
+vcomp140.dll and vcruntime140*.dll files of percolator (tools/third-party/percolator/).
+  List:  https://learn.microsoft.com/en-us/visualstudio/releases/2019/redistribution
+  Terms: those of Visual Studio 2019, https://visualstudio.microsoft.com/license-terms/
+         Community: https://visualstudio.microsoft.com/license-terms/mlt031819/
+
+The Visual C++ runtime of Visual Studio 2010 (version 10.0.40219): msvcr100.dll of percolator.
+  List and terms: Redist.txt and Eula.txt of Visual Studio 2010, as this page says:
+  https://learn.microsoft.com/en-us/previous-versions/visualstudio/visual-studio-2010/ms235299(v=vs.100)
+
+The Universal C Runtime (version 10.0.22621): ucrtbase.dll and the api-ms-win-*.dll files in
+jre/bin/, a component of Microsoft Windows, redistributable from the Windows SDK
+(Windows Kits\10\Redist\ucrt).
+  List:  https://learn.microsoft.com/en-us/legal/windows-sdk/redist
+  Terms: https://learn.microsoft.com/en-us/legal/windows-sdk/license

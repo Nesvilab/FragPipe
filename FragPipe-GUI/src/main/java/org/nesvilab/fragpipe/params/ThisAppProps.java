@@ -18,6 +18,7 @@ package org.nesvilab.fragpipe.params;
 
 import org.nesvilab.fragpipe.Fragpipe;
 import org.nesvilab.fragpipe.FragpipeRun;
+import org.nesvilab.fragpipe.NetworkFlags;
 import org.nesvilab.fragpipe.messages.NoteConfigDiaTracer;
 import org.nesvilab.fragpipe.messages.NoteConfigIonQuant;
 import org.nesvilab.fragpipe.messages.NoteConfigMsfragger;
@@ -53,8 +54,6 @@ public class ThisAppProps extends Properties {
 
   public static final String PROP_LAB_SITE_URL = "lab.site.url";
   public static final String PROP_SETUP_TUTORIAL_URL = "fragpipe.setup-tutorial.url";
-  public static final String PROP_PYTHON_DOWNLOAD_URL = "python.url.download";
-  public static final String LAST_RECURSIVE_FOLDER_ADDED = "path.recursive-add-folder.last";
   public static final String CONFIG_SAVE_LOCATION = "path.store.configs";
   private static final Logger log = LoggerFactory.getLogger(ThisAppProps.class);
   public static final String PROP_DB_FILE_IN = "path.db.file.in";
@@ -69,6 +68,8 @@ public class ThisAppProps extends Properties {
   public static final String PROP_DB_SAVE_PATH = "db.save.path";
   public static final String PROP_TEXT_CMD_PROTEIN_PROPHET = "proteinprophet.cmd.line.opts";
   public static final String PROP_MGF_WARNING = "warn.mgf";
+  /** Whether files added in the GUI get their data types from their contents: "false" when unchecked on this computer. */
+  public static final String PROP_DETECT_DATA_TYPES = "lcms.detect-data-types";
   public static final String DEFAULT_LCMS_EXP_NAME = "";
   public static final String LOCAL_PATH_BUNDLE = "org/nesvilab/fragpipe/Bundle";
   public static final List<String> PROPERTIES_URLS = Arrays.asList(
@@ -99,6 +100,9 @@ public class ThisAppProps extends Properties {
   }
 
   public static Properties getRemoteProperties() {
+    if (!NetworkFlags.ENABLE_NETWORK) {
+      return null;
+    }
     return HolderRemote.getRemoteProperties();
   }
 

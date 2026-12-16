@@ -157,7 +157,7 @@ public class IOUtilsTest {
         + "      <parameter name=\"protein, modified residue mass file\" value=\"\"/>\n"
         + "      <parameter name=\"protein, quick acetyl\" value=\"no\"/>\n"
         + "      <parameter name=\"protein, quick pyrolidone\" value=\"no\"/>\n"
-        + "      <parameter name=\"protein, taxon\" value=\"python\"/>\n"
+        + "      <parameter name=\"protein, taxon\" value=\"human\"/>\n"
         + "      <parameter name=\"refine\" value=\"no\"/>\n"
         + "      <parameter name=\"refine, maximum valid expectation value\" value=\"0.1\"/>\n"
         + "      <parameter name=\"refine, sequence path\" value=\"\"/>\n"

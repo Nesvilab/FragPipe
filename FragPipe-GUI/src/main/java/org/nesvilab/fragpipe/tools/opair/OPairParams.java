@@ -24,7 +24,6 @@ public class OPairParams {
     private int maxNumGlycans;
     private int minIsotope;
     private int maxIsotope;
-    private boolean reverseScanOrder;
     private boolean singleScanType;
     private String activation1;
     private String activation2;
@@ -95,14 +94,6 @@ public class OPairParams {
 
     public void setActivation2(String activation2) {
         this.activation2 = activation2;
-    }
-
-    public boolean isReverseScanOrder() {
-        return reverseScanOrder;
-    }
-
-    public void setReverseScanOrder(boolean reverseScanOrder) {
-        this.reverseScanOrder = reverseScanOrder;
     }
 
     public boolean isFilterOxonium() { return filterOxonium; }

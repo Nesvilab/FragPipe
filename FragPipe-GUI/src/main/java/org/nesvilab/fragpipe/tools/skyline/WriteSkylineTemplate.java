@@ -42,6 +42,11 @@ import java.util.stream.Collectors;
 import org.jooq.lambda.Seq;
 import org.nesvilab.fragpipe.FragpipeLocations;
 import org.nesvilab.fragpipe.api.PropsFile;
+import org.nesvilab.fragpipe.tools.fragger.MassOffsetSearch;
+import org.nesvilab.fragpipe.tools.fragger.OffsetSites;
+import org.nesvilab.fragpipe.util.MassOffsetUtils;
+import org.nesvilab.fragpipe.util.MassOffsetUtils.MassOffset;
+import org.nesvilab.utils.PropertiesUtils;
 import umich.ms.glyco.Glycan;
 import umich.ms.glyco.GlycanMod;
 import umich.ms.glyco.GlycanParser;
@@ -53,7 +58,6 @@ public class WriteSkylineTemplate {
   private static final Pattern p = Pattern.compile("([\\d.-]+),([^,]+),(true),[\\d-]+;");
   private static final Pattern p1 = Pattern.compile("[n\\[](.)");
   private static final Pattern p2 = Pattern.compile("[c\\]](.)");
-  private static final Pattern p3 = Pattern.compile("([\\d.-]+)\\((aa\\\\=([^=_();]+)?)?(_d\\\\=([\\d., -]+))?(_p\\\\=([\\d., -]+))?(_f\\\\=([\\d., -]+))?\\)");
   private static final ArrayList<String> allAAs = new ArrayList<>(Arrays.asList("A", "C", "D", "E", "F", "G", "H", "I", "K", "L", "M", "N", "P", "Q", "R", "S", "T", "V", "W", "Y"));
   private static final float smallFloat = 0.001f;
   private static List<UnimodData> defaultUnimods;
@@ -66,9 +70,9 @@ public class WriteSkylineTemplate {
   public boolean needTemplate = false;
 
   static {
-    final List<Path> tt = FragpipeLocations.checkToolsMissing(Seq.of("UniModData.tsv"));
+    final List<Path> tt = FragpipeLocations.checkMissing(Seq.of("resources/unimod/UniModData.tsv"));
     if (tt == null || tt.size() != 1) {
-      System.err.println("Could not find UniModData.tsv from " + FragpipeLocations.get().getDirTools());
+      System.err.println("Could not find UniModData.tsv in " + FragpipeLocations.get().getDirResources().resolve("unimod"));
       System.exit(1);
     }
 
@@ -83,16 +87,14 @@ public class WriteSkylineTemplate {
     }
   }
 
-  public WriteSkylineTemplate(Path path, PropsFile pf, int modsMode, boolean matchUnimod, boolean isSSL, Map<Float, Set<String>> addedMods, boolean hasCv, String mbgGlycans) throws Exception {
+  public WriteSkylineTemplate(Path path, PropsFile pf, int modsMode, boolean matchUnimod, Map<Float, Set<String>> addedMods, boolean hasCv, String mbgGlycans, String precursorAnalyzerArg, int precursorIsotopeCount, double precursorTolerance) throws Exception {
     String fixModStr = pf.getProperty("msfragger.table.fix-mods");
     String varModStr = pf.getProperty("msfragger.table.var-mods");
-    String massOffsetStr = pf.getProperty("msfragger.mass_offsets");
-    String massOffsetSites = pf.getProperty("msfragger.restrict_deltamass_to");
-    String massOffsetRemainders = pf.getProperty("msfragger.remainder_fragment_masses");
-    String detailedMassOffsetStr = pf.getProperty("msfragger.mass_offsets_detailed");
-    boolean useDetailedMassOffsets = pf.containsKey("msfragger.use_detailed_offsets") && Boolean.parseBoolean(pf.getProperty("msfragger.use_detailed_offsets"));
-    String labileMode = pf.getProperty("msfragger.labile_search_mode");
-    boolean isLabile = labileMode.equals("labile") || labileMode.equals("nglycan");
+    // the mass offsets as MSFragger searched them (workflows of earlier versions are converted)
+    MassOffsetSearch offsetSearch = MassOffsetSearch.fromWorkflow(PropertiesUtils.toMap(pf));
+    List<MassOffset> searchedOffsets = offsetSearch.getSearched();
+    // glycans go on the sites of the offsets that carry the delta mass: in an open search, the zero offset's
+    String massOffsetSites = glycoSites(offsetSearch.getSearchedWithDeltaMass());
     boolean isOglyco = modsMode == 1;
     boolean isNglyco = modsMode == 2;
 
@@ -138,63 +140,19 @@ public class WriteSkylineTemplate {
       }
       generateGlycoMods(massOffsetSites, oglycoList, 0, new ElementalComposition(""), false, unimodMods, nonUnimodMods);
     } else if (isNglyco) {
-      String nglycoList = pf.getProperty("ptmshepherd.glycodatabase");
+      String nglycoList = pf.getProperty("glycoshepherd.glycodatabase");
         if (mbgGlycans != null && !mbgGlycans.isEmpty()) {
             nglycoList += "," + mbgGlycans;
         }
       generateGlycoMods(massOffsetSites, nglycoList, (float) 203.07937, new ElementalComposition("C8H13N1O5"), false, unimodMods, nonUnimodMods);   // hardcoded N-glycan remainder
     } else {
-      // non-glyco - use regular method for mass offsets conversion
-      if (!useDetailedMassOffsets && massOffsetStr != null && !massOffsetStr.isEmpty()) {
-        String[] ss = massOffsetStr.split("[\\s/]");
-        for (String s : ss) {
-          mass = Float.parseFloat(s);
-          if (Math.abs(mass) > 0.1) {
-            List<Float> lossMonoMasses = new ArrayList<>(1);
-            List<Float> lossAvgMasses = new ArrayList<>(1);
-            if (!massOffsetRemainders.isEmpty()) {
-              String[] splits = massOffsetRemainders.split("[\\s/,]");
-              for (String sp : splits) {
-                float remainderMass = Float.parseFloat(sp);
-                lossMonoMasses.add(mass - remainderMass);
-                lossAvgMasses.add(mass - remainderMass);
-              }
-            } else if (isLabile) {
-              // if labile mode and no remainder fragments specified, add entire mod as a neutral loss
-              lossMonoMasses.add(mass);
-              lossAvgMasses.add(mass);
-            }
-            convertMods(massOffsetSites, true, mass, mass, lossMonoMasses, lossAvgMasses, matchUnimod, unimodMods, nonUnimodMods);
-          }
-        }
-      }
-
-      if (useDetailedMassOffsets && detailedMassOffsetStr != null && !detailedMassOffsetStr.isEmpty()) {
-        m = p3.matcher(detailedMassOffsetStr);
-        while(m.find()) {
-          mass = Float.parseFloat(m.group(1));
-          if (Math.abs(mass) > 0.1) {
-            String sites = "*";
-            List<Float> lossMonoMasses = new ArrayList<>(1);
-            List<Float> lossAvgMasses = new ArrayList<>(1);
-            if (m.group(3) != null) {
-              sites = m.group(3);
-            }
-            if (m.group(9) != null) {
-              String[] ss = m.group(9).split("[, ]+");
-              for (String s : ss) {
-                float reminderMass = Float.parseFloat(s);
-                lossMonoMasses.add(mass - reminderMass);
-                lossAvgMasses.add(mass - reminderMass);
-              }
-            }
-            convertMods(sites, true, mass, mass, lossMonoMasses, lossAvgMasses, matchUnimod, unimodMods, nonUnimodMods);
-          }
-        }
-      }
+      // non-glyco: the mass offsets, with the neutral losses MSFragger searched them with
+      convertMassOffsets(searchedOffsets, matchUnimod, unimodMods, nonUnimodMods);
     }
 
-    needTemplate = !nonUnimodMods.isEmpty() || hasCv;
+    // Always write a settings template so the precursor full-scan analyzer is set explicitly here
+    // rather than inherited from the user's Skyline default (Settings.Default.SrmSettingsList[0]).
+    needTemplate = true;
 
     if (needTemplate) {
       BufferedWriter bw = new BufferedWriter(Files.newBufferedWriter(path));
@@ -217,7 +175,7 @@ public class WriteSkylineTemplate {
               (mod.elementalComposition.isEmpty() ? "\" massdiff_average=\"" + mod.avgMass : "") +
               (mod.elementalComposition.isEmpty() ? "" : "\" formula=\"" + mod.elementalComposition) +
               "\">\n");
-          String alwaysStr = isSSL ? "\" inclusion=\"Always" : "";  // Add NLs always for SSL list import, otherwise use library
+          String alwaysStr = "\" inclusion=\"Always";  // Add NLs always: the search results come in as an SSL list
           for (int i = 0; i < mod.lossMonoMasses.size(); i++) {
             bw.write("            <potential_loss massdiff_monoisotopic=\"" + mod.lossMonoMasses.get(i) +
                 "\" massdiff_average=\"" + mod.lossAvgMasses.get(i) +
@@ -233,17 +191,95 @@ public class WriteSkylineTemplate {
             + "    </peptide_settings>\n");
       }
 
+      // Pin the precursor MS1 full-scan analyzer (and matching isotope peak count) so it is not
+      // inherited from the user's Skyline default. The command-line --full-scan-* arguments set the
+      // authoritative values on top of this; seeding a matching, non-QIT analyzer keeps them valid.
+      // Skyline reads the children of transition_settings in a fixed order (TransitionSettings.ReadXml):
+      // ion_mobility_filtering comes before transition_full_scan, and a child out of order fails the template.
+      bw.write("    <transition_settings>\n");
       if (hasCv) {
-        bw.write("    <transition_settings>\n"
-            + "      <ion_mobility_filtering use_spectral_library_ion_mobility_values=\"true\" window_width_calc_type=\"fixed_width\" fixed_width=\"1\" />\n"
-            + "    </transition_settings>\n");
+        bw.write("      <ion_mobility_filtering use_spectral_library_ion_mobility_values=\"true\" window_width_calc_type=\"fixed_width\" fixed_width=\"1\" />\n");
       }
+      bw.write("      <transition_full_scan precursor_isotopes=\"Count\" precursor_isotope_filter=\"" + precursorIsotopeCount
+          + "\" precursor_mass_analyzer=\"" + precursorAnalyzerArg + "\" precursor_res=\"" + precursorTolerance + "\" />\n");
+      bw.write("    </transition_settings>\n");
 
       bw.write("  </settings_summary>\n"
           + "</srm_settings>\n");
 
       bw.close();
     }
+  }
+
+  /**
+   * Convert an MSFragger detailed mass offset list (mass_offsets_detailed) into Skyline modifications.
+   * Each entry looks like {@code <mass>(aa=<sites>_d=<diagnostic>_p=<pep remainders>_f=<frag remainders>)},
+   * with every field after the mass optional. Fragment remainder masses become Skyline neutral losses (the
+   * part of the offset lost from b/y ions), and a labile offset also loses all of it; diagnostic and peptide
+   * remainder ions have no Skyline equivalent and are otherwise ignored.
+   */
+  static void convertDetailedMassOffsets(String detailedMassOffsetStr, boolean matchUnimod, Set<UnimodData> unimods, List<Mod> nonUnimods) {
+    convertMassOffsets(MassOffsetUtils.parseList(detailedMassOffsetStr), matchUnimod, unimods, nonUnimods);
+  }
+
+  /**
+   * Convert mass offsets into Skyline modifications: the non-zero offsets, on their sites (for sequons, the residues
+   * they can mark; any residue if they have none), with their neutral losses (see {@link #offsetNeutralLosses}).
+   */
+  static void convertMassOffsets(List<MassOffset> offsets, boolean matchUnimod, Set<UnimodData> unimods, List<Mod> nonUnimods) {
+    for (MassOffset offset : offsets) {
+      float mass = (float) offset.mass;
+      if (Math.abs(mass) > 0.1) {
+        List<Float> lossMonoMasses = offsetNeutralLosses(offset);
+        List<Float> lossAvgMasses = new ArrayList<>(lossMonoMasses);
+        convertMods(OffsetSites.residuesAndTermini(offset.allowedResidues), true, mass, mass, lossMonoMasses, lossAvgMasses, matchUnimod, unimods, nonUnimods);
+      }
+    }
+  }
+
+  /**
+   * The neutral losses of a mass offset, as MSFragger searched its fragments: the part of the offset lost from the
+   * fragments carrying each fragment remainder (offset mass - remainder mass), and for a labile offset (one with
+   * diagnostic or remainder ions) the whole offset, as the labile search also matches fragments without it. Without
+   * repeats; a fragment remainder of 0 is the whole-offset loss.
+   */
+  static List<Float> offsetNeutralLosses(MassOffset offset) {
+    List<Float> losses = new ArrayList<>(1);
+    for (double remainder : offset.fragmentRemainderIons) {
+      addLoss(losses, (float) (offset.mass - remainder));
+    }
+    if (offset.hasLabileIons()) {
+      addLoss(losses, (float) offset.mass);
+    }
+    return losses;
+  }
+
+  private static void addLoss(List<Float> losses, float loss) {
+    for (float l : losses) {
+      if (Math.abs(l - loss) < smallFloat) {
+        return;
+      }
+    }
+    losses.add(loss);
+  }
+
+  /**
+   * The sites of glycan offsets: the residues and termini of all the given offsets ("*" if any is allowed anywhere).
+   * Give it the offsets that carry the delta mass ({@link MassOffsetSearch#getSearchedWithDeltaMass()}): the
+   * non-zero ones, and in an open search the zero offset, whose sites are the open search's.
+   */
+  static String glycoSites(List<MassOffset> offsets) {
+    java.util.LinkedHashSet<String> sites = new java.util.LinkedHashSet<>();
+    for (MassOffset offset : offsets) {
+      String s = OffsetSites.residuesAndTermini(offset.allowedResidues);
+      if (s.equals("*")) {
+        return "*";
+      }
+      for (OffsetSites.Token t : OffsetSites.tokenize(s)) {
+        sites.add(t.text);
+      }
+    }
+    return sites.isEmpty() ? "*" : String.join("", sites);
   }
 
   static void convertMods(String sites, boolean isVariable, float monoMass, float avgMass, List<Float> lossMonoMasses, List<Float> lossAvgMasses, boolean matchUnimod, Set<UnimodData> unimods, List<Mod> nonUnimods) {
@@ -306,7 +342,7 @@ public class WriteSkylineTemplate {
    */
   private String overrideOffsetsOPair(String oglycoList) {
     if (oglycoList != null && !oglycoList.isEmpty()) {
-      HashMap<String, GlycanResidue> glycanResidues = GlycanParser.parseGlycoResiduesDB(FragpipeLocations.get().getDirTools().resolve("Glycan_Databases").resolve(GLYCAN_RESIDUES_NAME).toString());
+      HashMap<String, GlycanResidue> glycanResidues = GlycanParser.parseGlycoResiduesDB(FragpipeLocations.get().getDirGlycanDatabases().resolve(GLYCAN_RESIDUES_NAME).toString());
       ArrayList<Glycan> parsedGlycans = GlycanParser.parseGlycanDatabaseString(oglycoList, glycanResidues);
       StringBuilder sb = new StringBuilder();
       for (Glycan g : parsedGlycans) {
@@ -323,8 +359,8 @@ public class WriteSkylineTemplate {
 
     if (glycoList != null && !glycoList.isEmpty()) {
       // load glycan residue and mod definitions to use in parsing the glycan list
-      HashMap<String, GlycanResidue> glycanResidues = GlycanParser.parseGlycoResiduesDB(FragpipeLocations.get().getDirTools().resolve("Glycan_Databases").resolve(GLYCAN_RESIDUES_NAME).toString());
-      HashMap<String, GlycanMod> glycanMods = GlycanParser.parseGlycoModsDB(FragpipeLocations.get().getDirTools().resolve("Glycan_Databases").resolve(GLYCAN_MODS_NAME).toString(), glycanResidues.size(), glycanResidues);
+      HashMap<String, GlycanResidue> glycanResidues = GlycanParser.parseGlycoResiduesDB(FragpipeLocations.get().getDirGlycanDatabases().resolve(GLYCAN_RESIDUES_NAME).toString());
+      HashMap<String, GlycanMod> glycanMods = GlycanParser.parseGlycoModsDB(FragpipeLocations.get().getDirGlycanDatabases().resolve(GLYCAN_MODS_NAME).toString(), glycanResidues.size(), glycanResidues);
       glycanResidues.putAll(glycanMods);
 
       ArrayList<Glycan> parsedGlycans = GlycanParser.parseGlycanDatabaseString(glycoList, glycanResidues);
@@ -440,16 +476,23 @@ public class WriteSkylineTemplate {
             }
           }
 
+          // A Unimod entry of the residue at another terminus. A modification tied to a terminus never takes one of the
+          // other terminus (-18.0106 on C-terminal E is not Glu->pyro-Glu (N-term E)). A modification of the residue
+          // anywhere takes it for that terminus, and gets a modification of its own for the other positions, which
+          // Skyline does not give the terminal entry: -17.0265 on Q anywhere is Gln->pyro-Glu (N-term Q) for an
+          // N-terminal Q and a modification of its own for an internal one.
+          boolean otherTerminus = false;
           if (unimodData == null) {
             for (float f : massToUnimod.keySet().subSet(monoMass - smallFloat, false, monoMass + smallFloat, false)) {
               for (UnimodData m : massToUnimod.get(f)) {
-                if (siteMatch(aa, terminus, m, false)) {
+                if (siteMatch(aa, terminus, m, false) && (terminus == '\0' || m.terminus == '\0' || m.terminus == terminus)) {
                   if (unimodData == null || m.compareTo(unimodData) < 0) {
                     unimodData = m;
                   }
                 }
               }
             }
+            otherTerminus = unimodData != null && terminus == '\0' && unimodData.terminus != '\0';
           }
 
           // Carbamidomethylation only uses the Unimod definition if it is a fixed mod (because Skyline assumes it is fixed if defined as Unimod).
@@ -461,6 +504,9 @@ public class WriteSkylineTemplate {
             nonUnimodAas.add(aa);
           } else {
             unimods.add(unimodData);
+            if (otherTerminus) {
+              nonUnimodAas.add(aa);
+            }
           }
         }
       }

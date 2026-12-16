@@ -1,0 +1,710 @@
+Third-party licenses of fragviz 0.6.10
+For FragPipe's Windows package.
+
+Packages by license
+[(Apache-2.0 OR MIT) AND BSD-3-Clause]
+  encoding_rs 0.8.35:
+    Copyright © WHATWG (Apple, Google, Mozilla, Microsoft).
+    Copyright Mozilla Foundation
+[0BSD OR MIT OR Apache-2.0, taken under 0BSD]
+  adler2 2.0.1
+[Apache-2.0]
+  ColorBrewer color schemes (PRGn, RdBu, Set1), dpi 0.1.2, mzdata 0.64.1, mzpeaks 1.0.9,
+  parquet 60.1.0, Roboto (Regular, Bold) 2.138, Roboto Mono (Bold) 2.002, tao 0.35.3
+[Apache-2.0 OR BSL-1.0]
+  ryu 1.0.23
+[Apache-2.0 OR MIT, taken under Apache-2.0]
+  base16ct 0.2.0, ctor 0.8.0, equivalent 1.0.2, fnv 1.0.7, identity-hash 0.1.0, idna_adapter 1.2.2,
+  indexmap 2.14.0, kurbo 0.13.1, md5 0.7.0, muda 0.19.2, pin-project-lite 0.2.17, resvg 0.49.0,
+  simplecss 0.2.2, svgtypes 0.16.2, tauri 2.11.2, tauri-plugin-dialog 2.7.1, tauri-plugin-fs 2.5.1,
+  tauri-runtime 2.11.2, tauri-runtime-wry 2.11.2, tauri-utils 2.9.2, usvg 0.49.0, utf8_iter 1.0.4,
+  uuid 1.23.3, window-vibrancy 0.6.0, wry 0.55.1
+[blessing]
+  SQLite 3.53.2
+[BSD-2-Clause]
+  arrayref 0.3.9:
+    Copyright (c) 2015 David Roundy <roundyd@physics.oregonstate.edu>
+    All rights reserved.
+[BSD-2-Clause OR Apache-2.0 OR MIT, taken under Apache-2.0]
+  zerocopy 0.8.63
+[BSD-3-Clause]
+  Microsoft WebView2 loader (WebView2LoaderStatic.lib) 1.0.3650.58
+  alloc-no-stdlib 2.0.4, alloc-stdlib 0.2.2:
+    Copyright (c) 2016 Dropbox, Inc.
+    All rights reserved.
+  snap 1.1.2:
+    Copyright 2011, The Snappy-Rust Authors. All rights reserved.
+  tiny-skia 0.12.0, tiny-skia-path 0.12.0:
+    Copyright (c) 2011 Google Inc. All rights reserved.
+    Copyright (c) 2020 Yevhenii Reizner All rights reserved.
+[BSD-3-Clause AND MIT]
+  brotli 8.0.3:
+    Copyright (c) 2016 Dropbox, Inc.
+    All rights reserved.
+    Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors.
+[BSD-3-Clause OR MIT]
+  brotli-decompressor 5.0.1:
+    Copyright (c) 2016 Dropbox, Inc.
+    All rights reserved.
+[CC-BY-4.0]
+  GO_Biological_Process_2021 (gene sets, Gene Ontology Consortium),
+  GO_Biological_Process_2026 (gene sets, Gene Ontology Consortium),
+  GO_Cellular_Component_2021 (gene sets, Gene Ontology Consortium),
+  GO_Cellular_Component_2026 (gene sets, Gene Ontology Consortium),
+  GO_Molecular_Function_2021 (gene sets, Gene Ontology Consortium),
+  GO_Molecular_Function_2026 (gene sets, Gene Ontology Consortium),
+  MSigDB_Hallmark_2020 (gene sets, MSigDB (Broad Institute / UC San Diego)),
+  PSI-MS controlled vocabulary 4.1.249,
+  STRING protein-protein interactions (string_human.tsv.gz) 12.0,
+  STRING protein-protein interactions (string_mouse.tsv.gz) 12.0,
+  STRING protein-protein interactions (string_rat.tsv.gz) 12.0,
+  UniProtKB/Swiss-Prot subcellular locations (uniprot_human.tsv.gz) 2026_04,
+  UniProtKB/Swiss-Prot subcellular locations (uniprot_mouse.tsv.gz) 2026_04,
+  UniProtKB/Swiss-Prot subcellular locations (uniprot_rat.tsv.gz) 2026_04
+[CC0-1.0]
+  Reactome_Pathways_2024 (gene sets, Reactome),
+  WikiPathways pathway diagrams (wikipathways_human.tsv.gz) 20240910,
+  WikiPathways pathway diagrams (wikipathways_mouse.tsv.gz) 20240910,
+  WikiPathways_2024_Human (gene sets, WikiPathways),
+  WikiPathways_2024_Mouse (gene sets, WikiPathways)
+[CC0-1.0 OR MIT-0 OR Apache-2.0]
+  dunce 1.0.5
+[ISC]
+  libloading 0.9.0:
+    Copyright © 2015, Simonas Kazlauskas
+[MIT]
+  libm 0.2.16, winnow 1.0.3, zmij 1.0.21
+  base64-simd 0.8.0, vsimd 0.8.0:
+    Copyright (c) 2021 Nugine
+  bytes 1.11.1:
+    Copyright (c) 2018 Carl Lerche
+  cfb 0.7.3:
+    Copyright (c) 2017 Matthew D. Steele
+  float-cmp 0.9.0:
+    Copyright (c) 2014-2020 Optimal Computing (NZ) Ltd
+  fontdb 0.24.0:
+    Copyright (c) 2020 Yevhenii Reizner
+  generic-array 0.14.7:
+    Copyright (c) 2015 Bartłomiej Kamiński
+  harfrust 0.12.0:
+    Copyright (c) HarfBuzz developers
+    Copyright (c) 2020 Yevhenii Reizner
+  imagesize 0.15.0:
+    Copyright (c) 2017 Maiddog
+  infer 0.19.0:
+    Copyright (c) 2019 Bojan
+  libmimalloc-sys 0.1.49:
+    Copyright 2019 Octavian Oncescu
+    Copyright (c) 2018-2025 Microsoft Corporation, Daan Leijen
+  libsqlite3-sys 0.38.1, rusqlite 0.40.1:
+    Copyright (c) 2014 The rusqlite developers
+  lz4_flex 0.14.2:
+    Copyright (c) 2020 Pascal Seitz
+  mimalloc 0.1.52:
+    Copyright 2019 Octavian Oncescu
+  outref 0.5.2:
+    Copyright (c) 2022 Nugine
+  phf 0.13.1, phf_shared 0.13.1:
+    Copyright (c) 2014-2022 Steven Fackler, Yuki Okushi
+  pico-args 0.5.0:
+    Copyright (c) 2019 Yevhenii Reizner
+  plist 1.9.0:
+    Copyright (c) 2015 Edward Barnard
+  quick-xml 0.30.0, quick-xml 0.39.4:
+    Copyright (c) 2016 Johann Tuffe
+  rfd 0.16.0:
+    Copyright (c) 2022 Bartłomiej Maryńczak
+  rgb 0.8.53:
+    Copyright (c) 2019 Kornel
+  rquickjs 0.14.0, rquickjs-core 0.14.0:
+    Copyright (c) 2020 Mees Delzenne
+    Copyright (c) 2025 Rquickjs Contributors
+  ruzstd 0.9.1:
+    Copyright (c) 2019 Moritz Borcherding
+  simd-adler32 0.3.9:
+    Copyright (c) [2021] [Marvin Countryman]
+  strict-num 0.1.1:
+    Copyright (c) 2022 Yevhenii Reizner
+  tokio 1.52.3:
+    Copyright (c) Tokio Contributors
+  tracing 0.1.44:
+    Copyright (c) 2019 Tokio Contributors
+  tracing-core 0.1.36:
+    Copyright (c) 2019 Tokio Contributors
+    Copyright (c) 2014 Mathijs van de Nes
+  twox-hash 2.1.5:
+    Copyright (c) 2015 Jake Goulding
+  uPlot 1.6.32:
+    Copyright (c) 2022 Leon Sorokin
+  urlpattern 0.3.0:
+    Copyright (c) 2021 the Deno authors
+  webview2-com 0.38.2, webview2-com-sys 0.38.2:
+    Copyright (c) 2021 Bill Avery
+  xmlwriter 0.1.0:
+    Copyright (c) 2019 Reizner Evgeniy
+  zip 8.6.0:
+    Copyright (c) 2014 Mathijs van de Nes
+[MIT AND Apache-2.0 WITH LLVM-exception AND (MIT OR Apache-2.0)]
+  compiler_builtins (of the Rust standard library) 0.1.160
+[MIT AND Unicode-3.0]
+  rquickjs-sys 0.14.0:
+    Copyright (c) 2017-2026 Fabrice Bellard
+    Copyright (c) 2017-2024 Charlie Gordon
+    Copyright (c) 2023-2026 Ben Noordhuis
+    Copyright (c) 2023-2026 Saúl Ibarra Corretgé
+    Copyright © 1991-2026 Unicode, Inc.
+[MIT OR Apache-2.0 OR Zlib, taken under Apache-2.0]
+  raw-window-handle 0.6.2, tinyvec_macros 0.1.1
+[MIT OR Apache-2.0, taken under Apache-2.0]
+  ahash 0.8.12, allocator-api2 0.2.21, anyhow 1.0.102, arrayvec 0.7.8, base64 0.22.1, base64 0.23.1,
+  bitflags 2.13.0, block-buffer 0.10.4, cfg-if 1.0.4, cfg-if (of the Rust standard library) 1.0.4,
+  chrono 0.4.45, cookie 0.18.1, cpufeatures 0.2.17, crc32fast 1.5.0, crossbeam-channel 0.5.15,
+  crossbeam-deque 0.8.6, crossbeam-epoch 0.9.18, crossbeam-utils 0.8.21, crypto-common 0.1.7,
+  data-url 0.3.2, deranged 0.5.8, digest 0.10.7, dirs 6.0.0, dirs-sys 0.5.0, either 1.16.0,
+  erased-serde 0.4.10, fallible-iterator 0.3.0, fallible-streaming-iterator 0.1.9, fdeflate 0.3.7,
+  flate2 1.1.9, font-types 0.12.7, form_urlencoded 1.2.2, getrandom 0.3.4, glob 0.3.3, half 2.7.1,
+  hashbrown 0.17.1, hashbrown (of the Rust standard library) 0.17.1, hashlink 0.12.1, heck 0.5.0,
+  http 1.4.2, idna 1.1.0, itoa 1.0.18, json-patch 3.0.1, jsonptr 0.6.3, keyboard-types 0.7.0,
+  libc 0.2.186, lock_api 0.4.14, log 0.4.32, memmap2 0.9.12, mime 0.3.17, num-bigint 0.5.1,
+  num-conv 0.2.2, num-integer 0.1.47, num-traits 0.2.19, once_cell 1.21.4, parking_lot 0.12.5,
+  parking_lot_core 0.9.12, pdf-writer 0.15.0, percent-encoding 2.3.2, png 0.18.1, polycool 0.4.0,
+  powerfmt 0.2.0, rayon 1.12.0, rayon-core 1.13.0, read-fonts 0.41.0, regex 1.12.4,
+  regex-automata 0.4.14, regex-syntax 0.8.11, roxmltree 0.21.2, Rust standard library 1.100.1,
+  Rust standard library (library/backtrace) 1.100.1,
+  Rust standard library (library/std/src/sync/mpmc) 1.100.1,
+  rustc-demangle (of the Rust standard library) 0.1.28, scopeguard 1.2.0, semver 1.0.28,
+  serde 1.0.228, serde-untagged 0.1.9, serde_core 1.0.228, serde_json 1.0.150, serde_spanned 1.1.1,
+  serde_with 3.21.0, serialize-to-javascript 0.1.2, sha1 0.10.6, siphasher 1.0.3, skrifa 0.44.0,
+  smallvec 1.15.2, softbuffer 0.4.8, stable_deref_trait 1.2.1, thiserror 1.0.69, thiserror 2.0.18,
+  time 0.3.47, time-core 0.1.8, toml 1.1.2+spec-1.1.0, toml_datetime 1.1.1+spec-1.1.0,
+  toml_parser 1.1.2+spec-1.1.0, toml_writer 1.1.1+spec-1.1.0, typed-path 0.12.3, typeid 1.0.3,
+  typenum 1.20.1, unic-char-property 0.9.0, unic-char-range 0.9.0, unic-common 0.9.0,
+  unic-ucd-ident 0.9.0, unic-ucd-version 0.9.0, unicode-bidi 0.3.18, unicode-script 0.5.9,
+  unicode-segmentation 1.13.3, unicode-vo 0.1.0, url 2.5.8, windows 0.61.3,
+  windows-collections 0.2.0, windows-core 0.61.2, windows-future 0.2.1, windows-link 0.1.3,
+  windows-link 0.2.1, windows-numerics 0.2.0, windows-result 0.3.4, windows-strings 0.4.2,
+  windows-sys 0.59.0, windows-sys 0.60.2, windows-sys 0.61.2, windows-targets 0.52.6,
+  windows-targets 0.53.5, windows-threading 0.1.0, windows-version 0.1.7,
+  windows_x86_64_msvc 0.52.6, windows_x86_64_msvc 0.53.1
+[MIT OR Zlib OR Apache-2.0, taken under Zlib]
+  miniz_oxide 0.8.9
+[MPL-2.0]
+  option-ext 0.2.0
+[NOASSERTION]
+  Microsoft C runtime (static libraries) MSVC 14.52
+[Unicode-3.0]
+  icu_collections 2.2.0, icu_locale_core 2.2.0, icu_normalizer 2.2.0, icu_normalizer_data 2.2.0,
+  icu_properties 2.2.0, icu_properties_data 2.2.0, icu_provider 2.2.0, litemap 0.8.2,
+  potential_utf 0.1.5, tinystr 0.8.3, writeable 0.6.3, yoke 0.8.3, zerofrom 0.1.8, zerotrie 0.2.4,
+  zerovec 0.11.6
+  Rust standard library (library/core/src/unicode/unicode_data.rs) 1.100.1:
+    Copyright © 1991-2024 Unicode, Inc.
+[Unlicense OR MIT, taken under Unlicense]
+  aho-corasick 1.1.4, byteorder 1.5.0, csv 1.4.0, csv-core 0.1.13, memchr 2.8.2, same-file 1.0.6,
+  walkdir 2.5.0, winapi-util 0.1.11
+[Zlib]
+  foldhash 0.2.0, slotmap 1.1.1, zlib-rs 0.6.8
+[Zlib OR Apache-2.0 OR MIT, taken under Zlib]
+  bytemuck 1.25.0, tinyvec 1.11.0
+
+Source code of the packages under CDDL, EPL, GPL, LGPL or MPL only
+  option-ext 0.2.0: https://static.crates.io/crates/option-ext/option-ext-0.2.0.crate
+
+Statements their licenses require
+  ColorBrewer color schemes (PRGn, RdBu, Set1): This product includes color specifications and designs developed by
+    Cynthia Brewer (http://colorbrewer.org/).
+  GO_Biological_Process_2021 (gene sets, Gene Ontology Consortium): Downloaded from Enrichr
+    (https://maayanlab.cloud/Enrichr/).
+  GO_Biological_Process_2026 (gene sets, Gene Ontology Consortium): Downloaded from Enrichr
+    (https://maayanlab.cloud/Enrichr/).
+  GO_Cellular_Component_2021 (gene sets, Gene Ontology Consortium): Downloaded from Enrichr
+    (https://maayanlab.cloud/Enrichr/).
+  GO_Cellular_Component_2026 (gene sets, Gene Ontology Consortium): Downloaded from Enrichr
+    (https://maayanlab.cloud/Enrichr/).
+  GO_Molecular_Function_2021 (gene sets, Gene Ontology Consortium): Downloaded from Enrichr
+    (https://maayanlab.cloud/Enrichr/).
+  GO_Molecular_Function_2026 (gene sets, Gene Ontology Consortium): Downloaded from Enrichr
+    (https://maayanlab.cloud/Enrichr/).
+  MSigDB_Hallmark_2020 (gene sets, MSigDB (Broad Institute / UC San Diego)): Downloaded from Enrichr
+    (https://maayanlab.cloud/Enrichr/).
+  PSI-MS controlled vocabulary 4.1.249: Published by the HUPO Proteomics Standards Initiative Mass Spectrometry
+    Standards Working Group and HUPO Proteomics Standards Initiative Proteomics Informatics Working Group
+    (http://purl.obolibrary.org/obo/ms/psi-ms.obo) under the Creative Commons Attribution 4.0 International (CC BY
+    4.0) license. The programs hold extracts of it: tables of the accession numbers of its terms that mzdata 0.64.1
+    makes.
+  STRING protein-protein interactions (string_human.tsv.gz) 12.0: string_human.tsv.gz is the STRING consortium's
+    network of one organism, changed: the physical subnetwork only, combined scores below 700 dropped, proteins
+    named by STRING's preferred name, and a pair whose two proteins share a name dropped (https://string-db.org/).
+  STRING protein-protein interactions (string_mouse.tsv.gz) 12.0: string_mouse.tsv.gz is the STRING consortium's
+    network of one organism, changed: the physical subnetwork only, combined scores below 700 dropped, proteins
+    named by STRING's preferred name, and a pair whose two proteins share a name dropped (https://string-db.org/).
+  STRING protein-protein interactions (string_rat.tsv.gz) 12.0: string_rat.tsv.gz is the STRING consortium's network
+    of one organism, changed: the physical subnetwork only, combined scores below 700 dropped, proteins named by
+    STRING's preferred name, and a pair whose two proteins share a name dropped (https://string-db.org/).
+  UniProtKB/Swiss-Prot subcellular locations (uniprot_human.tsv.gz) 2026_04: uniprot_human.tsv.gz is the UniProt
+    Consortium's reviewed entries of one organism, each reduced to the location statements of its canonical form
+    (evidence codes, membrane topology and notes dropped) (https://www.uniprot.org/).
+  UniProtKB/Swiss-Prot subcellular locations (uniprot_mouse.tsv.gz) 2026_04: uniprot_mouse.tsv.gz is the UniProt
+    Consortium's reviewed entries of one organism, each reduced to the location statements of its canonical form
+    (evidence codes, membrane topology and notes dropped) (https://www.uniprot.org/).
+  UniProtKB/Swiss-Prot subcellular locations (uniprot_rat.tsv.gz) 2026_04: uniprot_rat.tsv.gz is the UniProt
+    Consortium's reviewed entries of one organism, each reduced to the location statements of its canonical form
+    (evidence codes, membrane topology and notes dropped) (https://www.uniprot.org/).
+
+Standard license texts, in license-texts/ at the top of FragPipe: 0BSD, Apache-2.0, blessing, BSD-2-Clause, BSD-3-Clause, BSL-1.0, CC-BY-4.0, CC0-1.0, ISC, LLVM-exception, MIT, MIT-0, MPL-2.0, Unicode-3.0, Unlicense, Zlib
+
+Other license texts
+
+====================================================================================================
+[1]
+  bytemuck 1.25.0
+----------------------------------------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2019 Daniel "Lokathor" Gee.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice (including the next paragraph) shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+====================================================================================================
+[2]
+  chrono 0.4.45
+----------------------------------------------------------------------------------------------------
+Rust-chrono is dual-licensed under The MIT License [1] and
+Apache 2.0 License [2]. Copyright (c) 2014--2026, Kang Seonghoon and
+contributors.
+
+Nota Bene: This is same as the Rust Project's own license.
+
+
+[1]: <http://opensource.org/licenses/MIT>, which is reproduced below:
+
+~~~~
+The MIT License (MIT)
+
+Copyright (c) 2014, Kang Seonghoon.
+
+[license-texts/MIT.txt]
+~~~~
+
+
+[2]: <http://www.apache.org/licenses/LICENSE-2.0>, which is reproduced below:
+
+~~~~
+[license-texts/Apache-2.0.txt]
+~~~~
+
+====================================================================================================
+[3]
+  compiler_builtins (of the Rust standard library) 0.1.160
+----------------------------------------------------------------------------------------------------
+The compiler-builtins crate is available for use under both the MIT license
+and the Apache-2.0 license with the LLVM exception (MIT AND Apache-2.0 WITH
+LLVM-exception).
+
+The libm crate is available for use under the MIT license.
+
+As a contributor, you agree that your code may be used under any of the
+following: the MIT license, the Apache-2.0 license, or the Apache-2.0 license
+with the LLVM exception. In other words, original (non-derivative) work is
+licensed under MIT OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception. This is
+the default license for all other source in this repository.
+
+Text of the relevant licenses is provided below:
+
+------------------------------------------------------------------------------
+[license-texts/MIT.txt]
+------------------------------------------------------------------------------
+[license-texts/Apache-2.0.txt]
+[license-texts/LLVM-exception.txt]
+------------------------------------------------------------------------------
+
+Portions of this software are derived from third-party works licensed under
+terms compatible with the above Apache-2.0 WITH LLVM-exception AND MIT
+license:
+
+* compiler-builtins is derived from LLVM's compiler-rt (https://llvm.org/).
+  Work derived from compiler-rt prior to 2019-01-19 is usable under the MIT
+  license, with the following copyright:
+
+      Copyright (c) 2009-2016 by the contributors listed in CREDITS.TXT
+
+  The relevant CREDITS.TXT is located at
+  https://github.com/llvm/llvm-project/blob/main/compiler-rt/CREDITS.TXT.
+
+* Work derived from compiler-rt after 2019-01-19 is usable under the
+  Apache-2.0 license with the LLVM exception.
+
+* The bundled `math` module is from the libm crate, usable under the MIT
+  license. For further details and copyrights, see see libm/LICENSE.txt at
+  https://github.com/rust-lang/compiler-builtins.
+
+Additionally, some source files may contain comments with specific copyrights
+or licenses.
+
+====================================================================================================
+[4]
+  compiler_builtins (of the Rust standard library) 0.1.160, libm 0.2.16
+----------------------------------------------------------------------------------------------------
+rust-lang/libm as a whole is available for use under the MIT license:
+
+------------------------------------------------------------------------------
+[license-texts/MIT.txt]
+------------------------------------------------------------------------------
+
+As a contributor, you agree that your code can be used under either the MIT
+license or the Apache-2.0 license:
+
+------------------------------------------------------------------------------
+[license-texts/Apache-2.0.txt]
+------------------------------------------------------------------------------
+
+This Rust library contains the following copyrights:
+
+    Copyright (c) 2018 Jorge Aparicio
+
+Portions of this software are derived from third-party works licensed under
+terms compatible with the above MIT license:
+
+* musl libc https://www.musl-libc.org/. This library contains the following
+  copyright:
+
+      Copyright © 2005-2020 Rich Felker, et al.
+
+* The CORE-MATH project https://core-math.gitlabpages.inria.fr/. CORE-MATH
+  routines are available under the MIT license on a per-file basis.
+
+The musl libc COPYRIGHT file also includes the following notice relevant to
+math portions of the library:
+
+------------------------------------------------------------------------------
+Much of the math library code (src/math/* and src/complex/*) is
+Copyright © 1993,2004 Sun Microsystems or
+Copyright © 2003-2011 David Schultz or
+Copyright © 2003-2009 Steven G. Kargl or
+Copyright © 2003-2009 Bruce D. Evans or
+Copyright © 2008 Stephen L. Moshier or
+Copyright © 2017-2018 Arm Limited
+and labelled as such in comments in the individual source files. All
+have been licensed under extremely permissive terms.
+------------------------------------------------------------------------------
+
+Copyright notices are retained in src/* files where relevant.
+
+====================================================================================================
+[5]
+  hashlink 0.12.1
+----------------------------------------------------------------------------------------------------
+This work is derived in part from the `linked-hash-map` crate, Copyright (c)
+2015 The Rust Project Developers
+
+[license-texts/MIT.txt]
+
+====================================================================================================
+[6]
+  icu_collections 2.2.0, icu_locale_core 2.2.0, icu_normalizer 2.2.0, icu_normalizer_data 2.2.0,
+  icu_properties 2.2.0, icu_properties_data 2.2.0, icu_provider 2.2.0, litemap 0.8.2,
+  potential_utf 0.1.5, tinystr 0.8.3, writeable 0.6.3, yoke 0.8.3, zerofrom 0.1.8, zerotrie 0.2.4,
+  zerovec 0.11.6
+----------------------------------------------------------------------------------------------------
+UNICODE LICENSE V3
+
+Copyright © 2020-2024 Unicode, Inc.
+[license-texts/Unicode-3.0.txt]
+
+SPDX-License-Identifier: Unicode-3.0
+
+—
+
+Portions of ICU4X may have been adapted from ICU4C and/or ICU4J.
+ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
+
+====================================================================================================
+[7]
+  md5 0.7.0
+----------------------------------------------------------------------------------------------------
+# License
+
+The project is dual licensed under the terms of the Apache License, Version 2.0,
+and the MIT License. You may obtain copies of the two licenses at
+
+* https://www.apache.org/licenses/LICENSE-2.0 and
+* https://opensource.org/licenses/MIT, respectively.
+
+The following two notices apply to every file of the project.
+
+## The Apache License
+
+```
+Copyright 2015–2019 The md5 Developers
+
+Licensed under the Apache License, Version 2.0 (the “License”); you may not use
+this file except in compliance with the License. You may obtain a copy of the
+License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed
+under the License is distributed on an “AS IS” BASIS, WITHOUT WARRANTIES OR
+CONDITIONS OF ANY KIND, either express or implied. See the License for the
+specific language governing permissions and limitations under the License.
+```
+
+Copyright 2015–2019 The md5 Developers
+[license-texts/MIT.txt]
+```
+
+====================================================================================================
+[8]
+  Microsoft WebView2 loader (WebView2LoaderStatic.lib) 1.0.3650.58
+----------------------------------------------------------------------------------------------------
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * The name of Microsoft Corporation, or the names of its contributors
+may not be used to endorse or promote products derived from this
+software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+====================================================================================================
+[9]
+  Microsoft WebView2 loader (WebView2LoaderStatic.lib) 1.0.3650.58
+----------------------------------------------------------------------------------------------------
+NOTICES AND INFORMATION
+Do Not Translate or Localize
+
+This software incorporates material from third parties. Microsoft makes certain
+open source code available at https://3rdpartysource.microsoft.com, or you may
+send a check or money order for US $5.00, including the product name, the open
+source component name, and version number, to:
+
+Source Code Compliance Team
+Microsoft Corporation
+One Microsoft Way
+Redmond, WA 98052
+USA
+
+Notwithstanding any other terms, you may reverse engineer this software to the
+extent required to debug changes to any libraries licensed under the GNU Lesser
+General Public License.
+
+----------------------------------------------------------------
+
+Antlr3.Runtime 3.5.2-rc1 - BSD 3-Clause
+
+[The "BSD license"]
+Copyright (c) 2011 The ANTLR Project
+All rights reserved.
+
+[license-texts/BSD-3-Clause.txt]
+
+---------------------------------------------------------
+
+---------------------------------------------------------
+
+StringTemplate4 4.0.9-rc1 - BSD 3-Clause
+
+[The "BSD license"]
+Copyright (c) 2011 The ANTLR Project
+All rights reserved.
+
+[license-texts/BSD-3-Clause.txt]
+
+---------------------------------------------------------
+
+====================================================================================================
+[10]
+  parquet 60.1.0
+----------------------------------------------------------------------------------------------------
+                                 Apache License
+[license-texts/Apache-2.0.txt]
+
+--------------------------------------------------------------------------------
+
+arrow-array/src/delta.rs: MIT
+
+This file is derived from the chronoutil crate. The full MIT license
+text is in arrow-array/LICENSE-MIT.
+
+====================================================================================================
+[11]
+  parquet 60.1.0
+----------------------------------------------------------------------------------------------------
+Apache Arrow
+Copyright 2016-2026 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+This product includes software from the chronoutil crate (MIT)
+ * Copyright (c) 2020-2022 Oliver Margetts
+ * https://github.com/olliemath/chronoutil
+
+This product includes software from the compact-thrift project (Apache 2.0)
+ * Copyright Jörn Horstmann
+ * https://github.com/jhorstmann/compact-thrift
+
+====================================================================================================
+[12]
+  regex-syntax 0.8.11
+----------------------------------------------------------------------------------------------------
+UNICODE, INC. LICENSE AGREEMENT - DATA FILES AND SOFTWARE
+
+Unicode Data Files include all data files under the directories
+http://www.unicode.org/Public/, http://www.unicode.org/reports/,
+http://www.unicode.org/cldr/data/, http://source.icu-project.org/repos/icu/, and
+http://www.unicode.org/utility/trac/browser/.
+
+Unicode Data Files do not include PDF online code charts under the
+directory http://www.unicode.org/Public/.
+
+Software includes any source code published in the Unicode Standard
+or under the directories
+http://www.unicode.org/Public/, http://www.unicode.org/reports/,
+http://www.unicode.org/cldr/data/, http://source.icu-project.org/repos/icu/, and
+http://www.unicode.org/utility/trac/browser/.
+
+NOTICE TO USER: Carefully read the following legal agreement.
+BY DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING UNICODE INC.'S
+DATA FILES ("DATA FILES"), AND/OR SOFTWARE ("SOFTWARE"),
+YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT.
+IF YOU DO NOT AGREE, DO NOT DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE
+THE DATA FILES OR SOFTWARE.
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright © 1991-2018 Unicode, Inc. All rights reserved.
+Distributed under the Terms of Use in http://www.unicode.org/copyright.html.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Unicode data files and any associated documentation
+(the "Data Files") or Unicode software and any associated documentation
+(the "Software") to deal in the Data Files or Software
+without restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, and/or sell copies of
+the Data Files or Software, and to permit persons to whom the Data Files
+or Software are furnished to do so, provided that either
+(a) this copyright and permission notice appear with all copies
+of the Data Files or Software, or
+(b) this copyright and permission notice appear in associated
+Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT OF THIRD PARTY RIGHTS.
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS
+NOTICE BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL
+DAMAGES, OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE,
+DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THE DATA FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder
+shall not be used in advertising or otherwise to promote the sale,
+use or other dealings in these Data Files or Software without prior
+written authorization of the copyright holder.
+
+====================================================================================================
+[13]
+  rquickjs-sys 0.14.0
+----------------------------------------------------------------------------------------------------
+QuickJS C atomics definitions
+
+Copyright (c) 2023 Marcin Kolny
+
+[license-texts/MIT.txt]
+
+====================================================================================================
+[14]
+  Rust standard library 1.100.1
+----------------------------------------------------------------------------------------------------
+Short version for non-lawyers:
+
+The Rust Project is dual-licensed under Apache 2.0 and MIT
+terms.
+
+It is Copyright (c) The Rust Project Contributors.
+
+Longer version:
+
+Copyrights in the Rust project are retained by their contributors. No
+copyright assignment is required to contribute to the Rust project.
+
+Some files include explicit copyright notices and/or license notices.
+For full authorship information, see the version control history or
+<https://thanks.rust-lang.org>
+
+Except as otherwise noted, Rust is licensed under the Apache License, Version
+2.0 <LICENSE-APACHE> or <http://www.apache.org/licenses/LICENSE-2.0> or the MIT
+license <LICENSE-MIT> or <http://opensource.org/licenses/MIT>, at your option.
+
+We track licenses for third-party materials in two ways:
+
+* We use [REUSE](https://reuse.software) to track license information for
+  in-tree source files - both those authored by the Rust project and those
+  authored by third parties. See `REUSE.toml`, and our cached output of the
+  `reuse` tool which is committed to `license-metadata.json`.
+* We use `cargo` to track license information for out-of-tree dependencies.
+
+These two sources of information are collected by the tool `generate-copyright`
+into a file called `COPYRIGHT.html`, which is shipped with each binary release
+of Rust. Please refer to that file for detailed information as to the components of
+any given Rust release. We also produce a `COPYRIGHT-library.html` file which only
+covers the subset of source code used in the Rust Standard Library, as opposed
+to the toolchain as a whole.
+
+====================================================================================================
+[15]
+  siphasher 1.0.3
+----------------------------------------------------------------------------------------------------
+Copyright 2012-2016 The Rust Project Developers.
+Copyright 2016-2026 Frank Denis.
+
+Licensed under the Apache License, Version 2.0 <LICENSE-APACHE or
+http://www.apache.org/licenses/LICENSE-2.0> or the MIT license
+<LICENSE-MIT or http://opensource.org/licenses/MIT>, at your
+option.
+
+====================================================================================================
+[16]
+  unic-char-property 0.9.0, unic-char-range 0.9.0, unic-common 0.9.0, unic-ucd-ident 0.9.0,
+  unic-ucd-version 0.9.0
+----------------------------------------------------------------------------------------------------
+* Copyright 2011-2015 The Rust Project developers.
+* Copyright 2013-2016 The rust-url developers.
+* Copyright 2015-2017 The Servo Project developers.
+* Copyright 2017 The UNIC Project developers.
+
+See [AUTHORS](AUTHORS) for the list of developers.
+
+Licensed under the Apache License, Version 2.0
+([LICENSE-APACHE](LICENSE-APACHE) or
+<http://www.apache.org/licenses/LICENSE-2.0>) or the MIT license
+([LICENSE-MIT](LICENSE-MIT) or <http://opensource.org/licenses/MIT>), at your
+option.  All files in the project carrying such notice may not be copied,
+modified, or distributed except according to those terms.

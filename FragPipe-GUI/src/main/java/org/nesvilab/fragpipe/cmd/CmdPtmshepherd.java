@@ -30,31 +30,85 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.stream.Collectors;
 import javax.swing.JOptionPane;
 import org.jooq.lambda.Seq;
 import org.nesvilab.fragpipe.Fragpipe;
 import org.nesvilab.fragpipe.FragpipeLocations;
 import org.nesvilab.fragpipe.Version;
+import org.nesvilab.fragpipe.api.InputLcmsFile;
 import org.nesvilab.fragpipe.api.LcmsFileGroup;
+import org.nesvilab.fragpipe.tabs.ToolsFolder;
 import org.nesvilab.fragpipe.tools.ptmshepherd.PtmshepherdParams;
 import org.nesvilab.utils.OsUtils;
 import org.nesvilab.utils.SwingUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import static org.nesvilab.fragpipe.cmd.CmdPairScans.checkCompatibleFormats;
+
 
 public class CmdPtmshepherd extends CmdBase {
   private static final Logger log = LoggerFactory.getLogger(CmdPtmshepherd.class);
   public static final String NAME = "PTMShepherd";
   public static final String CONFIG_FN = "shepherd.config";
-  public static final String SHEPHERD_VERSION = "3.0.11";
-  public static final String JAR_SHEPHERD_NAME = "ptmshepherd-" + SHEPHERD_VERSION + ".jar";
+  /**
+   * The masses PTM-Shepherd writes into Assigned Modifications when it prepares psm.tsv for IonQuant
+   * ({@code prep_for_ionquant}), one per line, relative to the work directory. IonQuant fails on an assigned mass its
+   * --modlist lacks, so they are appended to that list ({@link CmdIonquant#MOD_MASS_LIST_FILE}) before it runs.
+   */
+  public static final String IONQUANT_MOD_MASS_LIST = "ptm-shepherd-output/ionquant_mod_masses.txt";
+  /**
+   * PTM-Shepherd's parameter of the sites that can carry a label ({@link #ionquantPrepLabelSites}), which take no mass
+   * shift when it prepares psm.tsv for IonQuant: such a shift goes to the C-terminus instead.
+   */
+  public static final String PROP_IONQUANT_PREP_LABEL_SITES = "ionquant_prep_label_sites";
+  /** The sites TMT and iTRAQ label: the peptide N-terminus and K. */
+  static final String ISOBARIC_LABEL_SITES = "nK";
+
+  /**
+   * The sites that can carry a label, as PTM-Shepherd's {@link #PROP_IONQUANT_PREP_LABEL_SITES} takes them: residue
+   * letters, n and c for the peptide N- and C-terminus. A shift written on one would hide the label: TMT-Integrator
+   * finds a PSM's TMT or iTRAQ label by its mass, and IonQuant tells the light, medium and heavy forms of a peptide
+   * apart, and pairs them, by the masses on the labeled sites.
+   *
+   * @param isobaric  TMT-Integrator runs: the N-terminus and K ({@link #ISOBARIC_LABEL_SITES})
+   * @param ms1Labels the light, medium and heavy labels IonQuant is given, e.g. K8.014199;R10.008269: the sites each
+   *                  names, whatever its mass (a light label of 0 too), and {@code *} every residue and both termini
+   * @return n first, then the residues in order, then c; empty for none
+   */
+  public static String ionquantPrepLabelSites(boolean isobaric, List<String> ms1Labels) {
+    final StringBuilder sites = new StringBuilder(isobaric ? ISOBARIC_LABEL_SITES : "");
+    for (String label : ms1Labels) {
+      final Matcher m = CmdIonquant.LABEL_PATTERN.matcher(label.trim());
+      while (m.find()) {
+        sites.append(m.group(1).replace("*", "nABCDEFGHIJKLMNOPQRSTUVWXYZc"));
+      }
+    }
+    final String all = sites.toString();
+    final StringBuilder ordered = new StringBuilder();
+    if (all.indexOf('n') >= 0) {
+      ordered.append('n');
+    }
+    for (char aa = 'A'; aa <= 'Z'; ++aa) {
+      if (all.indexOf(aa) >= 0) {
+        ordered.append(aa);
+      }
+    }
+    if (all.indexOf('c') >= 0) {
+      ordered.append('c');
+    }
+    return ordered.toString();
+  }
+
+  public static final String JAR_SHEPHERD_NAME = "tools/supporting/ptm-shepherd/ptmshepherd-*.jar";
   /** Fully qualified name, such as one you'd use for `java -cp my.jar com.example.MyClass`. */
   public static final String JAR_SHEPHERD_MAIN_CLASS = "edu.umich.andykong.ptmshepherd.PTMShepherd";
-  public static final String[] JAR_DEPS = {ToolingUtils.BATMASS_IO_JAR, "commons-math3-3.6.1.jar", "hipparchus-1.8/hipparchus-core-1.8.jar", "hipparchus-1.8/hipparchus-stat-1.8.jar"};
+  public static final String[] JAR_DEPS = {ToolingUtils.JFREECHART_JAR, ToolingUtils.COMMONS_MATH3_JAR, ToolingUtils.HIPPARCHUS_CORE_JAR, ToolingUtils.HIPPARCHUS_STAT_JAR};
   public static final List<String> SUPPORTED_FORMATS = Arrays.asList("mzML", "mzXML");
   private static final String THERMO_RAW_EXT = "RAW";
+  private static final String BRUKER_RAW_EXT = "d";
 
   public CmdPtmshepherd(boolean isRun, Path workDir) {
     super(isRun, workDir);
@@ -68,18 +122,52 @@ public class CmdPtmshepherd extends CmdBase {
   public boolean configure(Component comp,
                            boolean isDryRun,
                            Path extLibsThermo,
+                           Path extLibsBruker,
                            int ramGb,
                            Path db,
                            Map<LcmsFileGroup, Path> mapGroupsToProtxml,
                            Map<String, String> additionalProps,
-                           Path jarFragpipe,
-                           Path binIonQuant) {
+                           List<InputLcmsFile> lcmsFiles
+                           ) {
 
     initPreConfig();
 
+    // check vendor format input files vs provided reader libraries
     ArrayList<String> sup = new ArrayList<>(SUPPORTED_FORMATS);
     if (extLibsThermo != null) {
       sup.add(THERMO_RAW_EXT);
+    }
+    if (extLibsBruker != null) {
+      sup.add(BRUKER_RAW_EXT);
+    }
+    if (!checkCompatibleFormats(comp, lcmsFiles, sup)) {
+      return false;
+    }
+    String thermoLib = "";
+    if (extLibsThermo != null) {
+      thermoLib = createJavaDParamString("libs.thermo.dir", extLibsThermo.toString());
+    } else {
+      if (lcmsFiles.stream().anyMatch(f -> f.getPath().getFileName().toString().toLowerCase().endsWith(".raw"))) {
+        if (Fragpipe.headless) {
+          log.error("When processing .RAW files, PTM-Shepherd requires native Thermo libraries, which come with MSFragger in its ext/thermo folder. " + ToolsFolder.reinstallAdvice());
+        } else {
+          SwingUtils.showErrorDialog(comp, "When processing .RAW files, PTM-Shepherd requires native Thermo libraries, which come with MSFragger in its ext/thermo folder. " + ToolsFolder.reinstallAdvice(), NAME + " error");
+        }
+        return false;
+      }
+    }
+    String brukerLib = "";
+    if (extLibsBruker != null) {
+      brukerLib = createJavaDParamString("libs.bruker.dir", extLibsBruker.toString());
+    } else {
+      if (lcmsFiles.stream().anyMatch(f -> f.getPath().getFileName().toString().toLowerCase().endsWith(".d"))) {
+        if (Fragpipe.headless) {
+          log.error("When processing .d files, PTM-Shepherd requires native Bruker libraries, which come with MSFragger in its ext/bruker folder. " + ToolsFolder.reinstallAdvice());
+        } else {
+          SwingUtils.showErrorDialog(comp, "When processing .d files, PTM-Shepherd requires native Bruker libraries, which come with MSFragger in its ext/bruker folder. " + ToolsFolder.reinstallAdvice(), NAME + " error");
+        }
+        return false;
+      }
     }
 
     // check that each group only has lcms files in one directory
@@ -98,12 +186,14 @@ public class CmdPtmshepherd extends CmdBase {
       }
     }
 
-    final List<Path> classpathJars = FragpipeLocations.checkToolsMissing(Seq.of(JAR_SHEPHERD_NAME).concat(JAR_DEPS));
+    // Put batmass-io ahead of the PTM-Shepherd jar, so that PTM-Shepherd reads the LCMS files with this batmass-io even if its jar bundles an older one.
+    final List<Path> classpathJars = FragpipeLocations.checkMissing(Seq.of(ToolingUtils.BATMASS_IO_JAR, JAR_SHEPHERD_NAME).concat(JAR_DEPS));
     if (classpathJars == null) {
       return false;
     }
 
     PtmshepherdParams params = new PtmshepherdParams(wd, db, mapGroupsToProtxml, additionalProps);
+
     String config;
     try {
       config = params.createConfig();
@@ -148,17 +238,16 @@ public class CmdPtmshepherd extends CmdBase {
 
     // builders
     List<String> cmd = new ArrayList<>();
-    cmd.add(Fragpipe.getBinJava());
+    cmd.addAll(Fragpipe.getJavaCmd());
     cmd.add("-Xmx" + ramGb + "G");
     if (extLibsThermo != null) {
-      cmd.add(createJavaDParamString("libs.thermo.dir", extLibsThermo.toString()));
+      cmd.add(thermoLib);
+    }
+    if (extLibsBruker != null) {
+      cmd.add(brukerLib);
     }
     cmd.add("-cp");
-    if (params.needsIonQuant()) {
-      cmd.add(constructClasspathString(classpathJars, binIonQuant));
-    } else {
-      cmd.add(constructClasspathString(classpathJars));
-    }
+    cmd.add(constructClasspathString(classpathJars));
     cmd.add(JAR_SHEPHERD_MAIN_CLASS);
     cmd.add("\"" + pathConfig.toAbsolutePath() + "\"");
     ProcessBuilder pb = new ProcessBuilder(cmd);

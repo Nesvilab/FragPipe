@@ -1,0 +1,22 @@
+FRAGPIPE SUPPORTING TOOLS BINARY LICENSE
+
+This license applies to software components identified in the FragPipe component inventory or release-specific
+component manifest as subject to the "FragPipe Supporting Tools Binary License."
+
+Permission is granted to install and use these components, in unmodified binary form, for academic, educational,
+research, and commercial purposes.
+
+Source code is not provided.
+
+Unless otherwise permitted by applicable law or authorized in writing by the applicable rights holder, the
+components may not be modified, reverse engineered, decompiled, disassembled, sublicensed, sold, or redistributed
+outside the user's organization.
+
+Copyright, attribution, and license notices included with the software must be preserved.
+
+Separately licensed open-source and third-party components remain governed by their respective licenses.
+
+Except as expressly provided under a separate written agreement, the covered components are provided "as is,"
+without warranties of any kind.
+
+This license does not itself create an entitlement to technical support, maintenance, updates, or other services.

@@ -1,0 +1,430 @@
+# Opens a pull request for each tool in components.json with a newer release in FragPipe-tools, prereleases
+# included: daily at 08:07 UTC (3:07 AM US Eastern, 4:07 AM in daylight saving time), three hours after FragPipe-tools'
+# Start builds compiles the new versions, or at once with
+#   gh workflow run tool-updates.yml -R Nesvilab/FragPipe-dev
+# checkToolUpdates lists the newest release of each tool, and updateTool sets it in components.json: the tool's
+# version, each asset's name and sha256, source.commit, and an exec path that carries the version. updateTool first
+# checks that the release's Linux zips hold each of the tool's exec paths as a program; a release that does not fails
+# its job, with no commit, instead of the Linux package after the pull request is merged. With no pull request to
+# decline, it fails daily until the release is fixed, a newer one comes, or develop or bump/<tool> sets it (its error
+# says how).
+# The lists of what a tool bundles that this repository keeps (THIRD-PARTY-LICENSES.txt in FragPipe-GUI/licenses/<tool>/,
+# at its top or in its package folders, and in FragPipe-GUI/licenses-standalone/<tool>/ for the downloads of msfragger,
+# ionquant and diatracer outside FragPipe) name the version they were made for, and lib/THIRD-PARTY-LICENSES.txt, the list
+# of the GUI's libraries, the jars it was made for, batmass-io's among them; the package build fails while one names
+# another. updateTool names those of the pull request's branch that do (stale-lists), and develop's
+# FragPipe-GUI/scripts/third-party-licenses.py makes them again in the same commit. The script downloads the tool's
+# release zips and reads its source at the pinned commit, and for msfragger also batmass-io's, so the packager GitHub
+# App must read each of those repositories that is private. When the lists cannot be made, the commit has
+# components.json alone, the pull request's description says so, and the job fails. Every later run, a re-run of the
+# job included, tries again while the branch's lists name another version than it pins, and commits them alone.
+# A NOTICE kept for a tool (FragPipe-GUI/licenses/<tool>/NOTICE, lib/licenses/<tool>/NOTICE for a library) may name in
+# its first line the version it was checked against, as "GlycoReporter 0.2.3: ...", and the package build fails while
+# it names another. updateTool names such a NOTICE of the branch (stale-notices), and develop's
+# FragPipe-GUI/scripts/notice-version.py moves its first line to the pinned version in the same commit, when the release
+# changes nothing the NOTICE covers: what the NOTICE describes is byte for byte what the release it names holds, nothing
+# else in the zips but the tool's own work is new or changed, and the diff of the tool's source between the two
+# releases adds no line that looks like a license, a copyright or code taken from elsewhere. Else a person must check
+# the NOTICE against the release: the commit leaves it as it is, the pull request's description says so, and the job
+# fails; every later run tries again while it names another version than the branch pins, as for the lists. The script
+# downloads the release zips of both versions and clones the tool's source, with the token of the lists. Verify
+# components checks the first line of each list and NOTICE too (checkLicenseHeaders), so a stale one also fails the
+# checks of the branch's last commit.
+# Each tool has one pull request, from bump/<tool> to develop. While it is open, a newer release adds a commit to it
+# and replaces its title and description; what was pushed to it by hand stays. Once it is merged, the next release
+# starts the branch again from develop. Closing it without merging declines that version: only a newer release opens
+# another pull request.
+# GitHub starts no workflow for a push made with github.token, so this workflow starts verify-components.yml on the
+# branch itself, whenever the branch's last commit has no run of it yet. GitHub mails a scheduled run's failure to
+# whoever last changed the cron line below.
+name: Tool updates
+
+on:
+  schedule:
+    - cron: '7 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tool-updates
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.repository == 'Nesvilab/FragPipe-dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      updates: ${{ steps.check.outputs.updates }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: develop
+          lfs: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Make packager token
+        id: token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.PACKAGER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PACKAGER_APP_PRIVATE_KEY }}
+          owner: Nesvilab
+          repositories: FragPipe-tools
+
+      - name: Check tool updates
+        id: check
+        working-directory: FragPipe-GUI
+        env:
+          GITHUB_TOKEN: ${{ steps.token.outputs.token }}
+        run: |
+          sh gradlew checkToolUpdates
+          cat build/tool-updates.md >> "$GITHUB_STEP_SUMMARY"
+          echo "updates=$(jq -c . build/tool-updates.json)" >> "$GITHUB_OUTPUT"
+
+  # One job per tool, so one tool's failure does not stop the others.
+  pull-request:
+    needs: check
+    if: needs.check.outputs.updates != '[]'
+    name: ${{ matrix.update.tag }}
+    strategy:
+      fail-fast: false
+      matrix:
+        update: ${{ fromJSON(needs.check.outputs.updates) }}
+    runs-on: ubuntu-latest
+    # Making a tool's license lists again downloads its release zips and its source, and reads its dependencies (at
+    # most 30 minutes); checking its NOTICE downloads the zips of two releases and clones its source (at most 15).
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      TOOL: ${{ matrix.update.name }}
+      TAG: ${{ matrix.update.tag }}
+      BRANCH: bump/${{ matrix.update.name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: develop
+          lfs: false
+
+      # The open pull request from this repository's bump/<tool>, not a fork's branch of that name. With one open,
+      # the release goes on its branch, checked out beside develop's (tree), whose build runs; else on develop, unless
+      # a closed pull request declined this version.
+      - name: Find the pull request
+        id: open
+        env:
+          TITLE: Update ${{ matrix.update.name }} to ${{ matrix.update.version }}
+          # The files the branch keeps in Git LFS stay pointers: nothing here reads them.
+          GIT_LFS_SKIP_SMUDGE: '1'
+        run: |
+          prs=$(gh pr list -R "$GITHUB_REPOSITORY" --head "$BRANCH" --state all --limit 100 \
+            --json number,state,title,headRepositoryOwner \
+            --jq "[.[] | select(.headRepositoryOwner.login == \"$GITHUB_REPOSITORY_OWNER\")]")
+          number=$(jq -r '[.[] | select(.state == "OPEN")][0].number // empty' <<< "$prs")
+          declined=$(jq -r --arg title "$TITLE" '[.[] | select(.state == "CLOSED" and .title == $title)][0].number // empty' <<< "$prs")
+          if [ -z "$number" ] && [ -n "$declined" ]; then
+            echo "::notice::Pull request #$declined for $TAG was closed without merging, so none opens again."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -n "$number" ]; then
+            git fetch -q --depth=1 origin "$BRANCH"
+            base=$(git rev-parse FETCH_HEAD)
+            tree=$RUNNER_TEMP/tree
+            git worktree add -q --detach "$tree" "$base"
+          else
+            base=$(git rev-parse HEAD)
+            tree=$GITHUB_WORKSPACE
+          fi
+          git show "$base:components.json" > "$RUNNER_TEMP/components.json"
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v6
+        if: steps.open.outputs.skip != 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+        if: steps.open.outputs.skip != 'true'
+
+      - name: Make packager token
+        id: token
+        if: steps.open.outputs.skip != 'true'
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.PACKAGER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PACKAGER_APP_PRIVATE_KEY }}
+          owner: Nesvilab
+          repositories: FragPipe-tools
+
+      # develop's updateTool changes the copy of components.json from the pull request's branch or develop, and names
+      # the lists and the NOTICE of that checkout (tree) that name another version than the copy pins. A changed copy
+      # goes into the checkout. The lists are made again, and the NOTICE checked, on the pull request's branch only: one
+      # this run sets the release on, or one open already (make-lists, make-notices).
+      - name: Set the release in components.json
+        id: bump
+        if: steps.open.outputs.skip != 'true'
+        working-directory: FragPipe-GUI
+        env:
+          GITHUB_TOKEN: ${{ steps.token.outputs.token }}
+          TREE: ${{ steps.open.outputs.tree }}
+          NUMBER: ${{ steps.open.outputs.number }}
+        run: |
+          branch=$(jq -rn --arg b "$BRANCH" '$b | @uri')
+          sh gradlew updateTool -Ptag="$TAG" -Pcomponents="$RUNNER_TEMP/components.json" -Plists="$TREE" \
+            -PrunUrl="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            -PverifyUrl="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/verify-components.yml?query=branch%3A$branch"
+          result=build/tool-update/result.txt
+          cat "$result" >> "$GITHUB_OUTPUT"
+          cp build/tool-update/body.md "$RUNNER_TEMP/body.md" 2>/dev/null || true
+          changed=false
+          if grep -qx 'changed=true' "$result"; then
+            changed=true
+            cp "$RUNNER_TEMP/components.json" "$TREE/components.json"
+          fi
+          if grep -q '^stale-lists=.' "$result" && { [ "$changed" = true ] || [ -n "$NUMBER" ]; }; then
+            echo "make-lists=true" >> "$GITHUB_OUTPUT"
+          fi
+          if grep -q '^stale-notices=.' "$result" && { [ "$changed" = true ] || [ -n "$NUMBER" ]; }; then
+            echo "make-notices=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # A token for each repository the packager GitHub App may read, with contents: read, for the lists and the NOTICE.
+      # The App must read each private repository the scripts read: give it access in the organization's settings
+      # (GitHub Apps, nesvilab-fragpipe-tools-packager, Repository access).
+      - name: Make the token for the license lists
+        id: list-token
+        if: steps.bump.outputs.make-lists == 'true' || steps.bump.outputs.make-notices == 'true'
+        continue-on-error: true
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.PACKAGER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PACKAGER_APP_PRIVATE_KEY }}
+          owner: Nesvilab
+          permission-contents: read
+
+      # develop's script, as develop's updateTool set components.json, makes the lists in the pull request's checkout.
+      # For a Java tool it makes them from the jar alone when it cannot clone the tool's source, so the step first
+      # checks that the token reads it. cargo-about, which the script runs for a Rust tool, is the version the
+      # repository's lists were made with; its download retries any error, as GitHub's release downloads at times answer
+      # with a status curl does not retry by itself (618 in run 46556758460). A step that times out fails, and the commit
+      # goes on without the lists; the job's timeout would cancel the commit too.
+      - name: Make the license lists again
+        id: lists
+        if: steps.bump.outputs.make-lists == 'true' && steps.list-token.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 30
+        env:
+          GH_TOKEN: ${{ steps.list-token.outputs.token }}
+          TREE: ${{ steps.open.outputs.tree }}
+          CARGO_ABOUT: 0.9.3
+          CARGO_ABOUT_SHA256: 3ad1e94ea1e63d69d1961f4fb15ccbbe9575d906111f96d2cb4dce6df48f71b4
+        run: |
+          url=$(jq -r --arg tool "$TOOL" '.components[] | select(.name == $tool) | .source.url // ""' "$TREE/components.json")
+          if [[ "$url" == https://github.com/* ]]; then
+            repo=${url#https://github.com/}
+            repo=${repo%/}
+            if ! gh api "repos/$repo" --silent; then
+              echo "::error::The packager GitHub App cannot read $repo, the source of $TOOL: give it access to the repository."
+              exit 1
+            fi
+          fi
+          archive=cargo-about-$CARGO_ABOUT-x86_64-unknown-linux-musl
+          curl -fsSL --retry 3 --retry-all-errors -o "$RUNNER_TEMP/$archive.tar.gz" \
+            "https://github.com/EmbarkStudios/cargo-about/releases/download/$CARGO_ABOUT/$archive.tar.gz"
+          echo "$CARGO_ABOUT_SHA256  $RUNNER_TEMP/$archive.tar.gz" | sha256sum -c --quiet -
+          tar -xzf "$RUNNER_TEMP/$archive.tar.gz" -C "$RUNNER_TEMP"
+          PATH="$RUNNER_TEMP/$archive:$PATH" python3 FragPipe-GUI/scripts/third-party-licenses.py --repo "$TREE" "$TOOL"
+
+      # develop's script, as develop's updateTool set components.json, checks the NOTICE of the pull request's checkout
+      # against the release the checkout pins, and moves its first line to that version when the release changes
+      # nothing the NOTICE covers; else it prints why a person must check the NOTICE, leaves it as it is and fails. Its
+      # output (notice.txt) gives the pull request's description what it compared. A step that times out fails, and the
+      # commit goes on without the NOTICE.
+      - name: Check the NOTICE against the release
+        id: notice
+        if: steps.bump.outputs.make-notices == 'true' && steps.list-token.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ steps.list-token.outputs.token }}
+          TREE: ${{ steps.open.outputs.tree }}
+        run: |
+          set -o pipefail
+          python3 FragPipe-GUI/scripts/notice-version.py --repo "$TREE" "$TOOL" 2>&1 | tee "$RUNNER_TEMP/notice.txt"
+
+      # In the pull request's checkout; the push goes from develop's, which has the credentials, and shares its
+      # objects. With a pull request open, its title and description change before the push: if the push fails, the
+      # next run still finds the older version on the branch and does both again. A run that changes nothing commits
+      # the lists and the NOTICE alone. The notes of updateTool that name the stale lists and the stale NOTICE, the
+      # lines with the scripts' commands, say what became of them. The NOTICE comes first, staged when the script moved
+      # it, else restored: what the lists leave after a failure is restored from the index, which keeps a staged NOTICE,
+      # and the lists' note names the files of the lists alone.
+      - name: Commit and open or update the pull request
+        if: steps.bump.outputs.changed == 'true' || steps.bump.outputs.make-lists == 'true' || steps.bump.outputs.make-notices == 'true'
+        env:
+          TREE: ${{ steps.open.outputs.tree }}
+          CHANGED: ${{ steps.bump.outputs.changed }}
+          VERSION: ${{ steps.bump.outputs.version }}
+          RELEASE_URL: ${{ steps.bump.outputs.release-url }}
+          NUMBER: ${{ steps.open.outputs.number }}
+          MAKE_LISTS: ${{ steps.bump.outputs.make-lists }}
+          LISTS: ${{ steps.lists.outcome }}
+          MAKE_NOTICES: ${{ steps.bump.outputs.make-notices }}
+          NOTICE: ${{ steps.notice.outcome }}
+          STALE_NOTICE: ${{ steps.bump.outputs.stale-notices }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
+        run: |
+          cd "$TREE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "$CHANGED" = true ]; then
+            git add components.json
+          else
+            gh pr view "$NUMBER" -R "$GITHUB_REPOSITORY" --json body --jq .body > "$RUNNER_TEMP/body.md"
+          fi
+          message=(-m "Release: $RELEASE_URL")
+          moved=false
+          if [ "$MAKE_NOTICES" = true ]; then
+            if [ "$NOTICE" = success ]; then
+              git add -- "$STALE_NOTICE"
+              if ! git diff --cached --quiet -- "$STALE_NOTICE"; then
+                moved=true
+                evidence=$(sed -n 's/^Evidence: //p' "$RUNNER_TEMP/notice.txt" | head -n 1)
+                message+=(-m "Tool updates checked $STALE_NOTICE against $TOOL $VERSION and moved its first line to it: $evidence")
+              fi
+            else
+              # what the script wrote before it failed
+              git checkout -q -- "$STALE_NOTICE"
+            fi
+            python3 - "$RUNNER_TEMP/body.md" "$TOOL" "$VERSION" "$NOTICE" "$RUN_URL" "$STALE_NOTICE" \
+              "$RUNNER_TEMP/notice.txt" <<'EOF'
+          import re
+          import sys
+          from pathlib import Path
+          body, tool, version, outcome, run_url, notice, output = sys.argv[1:]
+          path = Path(body)
+          log = Path(output).read_text(encoding="utf-8", errors="replace") if Path(output).is_file() else ""
+          evidence = next((l[len("Evidence: "):] for l in log.splitlines() if l.startswith("Evidence: ")), None)
+          to = re.search(r"^Moved the first line of .* from \S+ to (\S+?)(?:,|\.$)", log, re.M)
+          lines = path.read_text(encoding="utf-8").split("\n")
+          for i, line in enumerate(lines):
+              if line.startswith("- ") and f"notice-version.py {tool}`" in line:
+                  line = line.split(" Tool updates tried and failed:")[0]
+                  if outcome != "success":
+                      lines[i] = line + f" Tool updates tried and failed: [its run]({run_url}) says why."
+                  elif evidence:
+                      lines[i] = (f"- Tool updates checked `{notice}` against {tool} {to.group(1) if to else version} "
+                                  f"and moved its first line to it: {evidence}")
+                  else:
+                      lines[i] = f"- `{notice}` on this branch already names {version} in its first line."
+          path.write_text("\n".join(lines), encoding="utf-8")
+          EOF
+          fi
+          if [ "$MAKE_LISTS" = true ]; then
+            made=()
+            # the tools' lists, and the libraries' (an update of a library makes the list of lib/ again)
+            lists=(FragPipe-GUI/licenses FragPipe-GUI/licenses-standalone lib/licenses lib/THIRD-PARTY-LICENSES.txt
+              lib/THIRD-PARTY-LICENSES-jars.txt)
+            if [ "$LISTS" = success ]; then
+              git add -A -- "${lists[@]}"
+              # the NOTICE staged above is not one of the lists
+              mapfile -t made < <(git diff --cached --name-only --diff-filter=d -- "${lists[@]}" \
+                | grep -vxF -e "$STALE_NOTICE")
+            else
+              # what the script wrote before it failed
+              git checkout -q -- "${lists[@]}"
+              git clean -fdq -- "${lists[@]}"
+            fi
+            python3 - "$RUNNER_TEMP/body.md" "$TOOL" "$VERSION" "$LISTS" "$RUN_URL" "${made[@]}" <<'EOF'
+          import sys
+          from pathlib import Path
+          body, tool, version, outcome, run_url, *made = sys.argv[1:]
+          path = Path(body)
+          lines = path.read_text(encoding="utf-8").split("\n")
+          for i, line in enumerate(lines):
+              if line.startswith("- ") and f"third-party-licenses.py {tool}`" in line:
+                  line = line.split(" Tool updates tried and failed:")[0]
+                  if outcome != "success":
+                      lines[i] = line + f" Tool updates tried and failed: [its run]({run_url}) says why."
+                  elif made:
+                      lines[i] = (f"- Tool updates made the lists of what {tool} {version} bundles again: "
+                                  + ", ".join(f"`{m}`" for m in made) + ".")
+                  else:
+                      lines[i] = f"- The lists of what {tool} bundles on this branch already name {version}."
+          path.write_text("\n".join(lines), encoding="utf-8")
+          EOF
+          fi
+          title="Update $TOOL to $VERSION"
+          # what is staged besides the NOTICE: the lists
+          lists=$(git diff --cached --name-only | grep -cvxF -e "$STALE_NOTICE" || true)
+          if [ "$CHANGED" = true ]; then
+            git commit -q -m "$title" "${message[@]}"
+          elif [ "$moved" = true ] && [ "$lists" -gt 0 ]; then
+            git commit -q -m "Make the license lists of $TOOL again, and name $VERSION in its NOTICE" "${message[@]}"
+          elif [ "$moved" = true ]; then
+            git commit -q -m "Name $TOOL $VERSION in its NOTICE" "${message[@]}"
+          elif ! git diff --cached --quiet; then
+            git commit -q -m "Make the license lists of $TOOL again" "${message[@]}"
+          fi
+          head=$(git rev-parse HEAD)
+          cd "$GITHUB_WORKSPACE"
+          if [ -n "$NUMBER" ]; then
+            if [ "$CHANGED" = true ]; then
+              gh pr edit "$NUMBER" -R "$GITHUB_REPOSITORY" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+            else
+              gh pr edit "$NUMBER" -R "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/body.md"
+            fi
+            git push -q origin "$head:refs/heads/$BRANCH"
+            url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/pull/$NUMBER"
+          else
+            # A branch left by a merged or closed pull request starts again from develop.
+            git push -q --force origin "$head:refs/heads/$BRANCH"
+            url=$(gh pr create -R "$GITHUB_REPOSITORY" --base develop --head "$BRANCH" --title "$title" \
+              --body-file "$RUNNER_TEMP/body.md")
+          fi
+          echo "Pull request: $url"
+          echo "[$title]($url)" >> "$GITHUB_STEP_SUMMARY"
+
+      # Also when this run changed nothing or failed after a push: a run started again then starts what an earlier one
+      # could not.
+      - name: Start Verify components on the branch
+        if: always() && steps.open.outputs.skip != 'true'
+        run: |
+          sha=$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)
+          if [ -z "$sha" ]; then
+            exit 0
+          fi
+          runs=$(gh run list -R "$GITHUB_REPOSITORY" -w verify-components.yml -c "$sha" --json databaseId --jq length)
+          if [ "$runs" = 0 ]; then
+            gh workflow run verify-components.yml -R "$GITHUB_REPOSITORY" --ref "$BRANCH"
+            echo "Started Verify components on $BRANCH at $sha."
+          fi
+
+      - name: Fail when the license lists were not made again
+        if: steps.bump.outputs.make-lists == 'true' && steps.lists.outcome != 'success'
+        env:
+          STALE: ${{ steps.bump.outputs.stale-lists }}
+        run: |
+          echo "::error::$STALE on $BRANCH must list what the version of $TOOL the branch pins bundles, and could not be made again (see the steps above), so the package build fails after the pull request is merged. Fix the cause and re-run this job, or wait for the next daily run, which tries again; or run python FragPipe-GUI/scripts/third-party-licenses.py $TOOL and commit the result to $BRANCH."
+          exit 1
+
+      # Also after the step above fails, so that each says what is left to do.
+      - name: Fail when the NOTICE was not checked against the release
+        if: ${{ !cancelled() && steps.bump.outputs.make-notices == 'true' && steps.notice.outcome != 'success' }}
+        env:
+          STALE: ${{ steps.bump.outputs.stale-notices }}
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          echo "::error::$STALE on $BRANCH names another version of $TOOL in its first line than the $VERSION the branch pins, and was not moved to it (see the steps above): the token, a download or the clone failed, or the release may change what the NOTICE covers. The package build fails after the pull request is merged. When a step failed, fix the cause and re-run this job, or wait for the next daily run, which tries again; else check the NOTICE against $TOOL $VERSION, change what it must say and its first line, and commit it to $BRANCH. python FragPipe-GUI/scripts/notice-version.py $TOOL moves it when the release changes nothing the NOTICE covers, and says what it found otherwise."
+          exit 1

@@ -17,206 +17,274 @@
 
 package org.nesvilab.fragpipe.util;
 
-import org.nesvilab.fragpipe.tabs.TabMsfragger;
-import org.nesvilab.utils.SwingUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import java.awt.*;
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+/**
+ * MSFragger detailed mass offsets and their text form, {@code mass(aa=sites_d=diagnostic_p=peptide_f=fragment)},
+ * entries separated by {@link #DELIMITER}. Parsed the way MSFragger parses them ({@code MassOffset(String)}): the
+ * sites are found brace-aware, so a {@code {regex}} sequon may contain '_', '(' or ')', and the ion lists are read
+ * from the text with the sequons removed.
+ */
 public class MassOffsetUtils {
 
-    private static final Pattern sitesPattern = Pattern.compile("([A-Zalnc\\[\\]^*-])");
-    private static final Pattern massPattern = Pattern.compile("([\\d.-]+)\\(");
-    private static final Pattern diagPattern = Pattern.compile("d=([\\d.\\-,\\s]+)");
-    private static final Pattern fragRemPattern = Pattern.compile("f=([\\d.\\-,\\s]+)");
-    private static final Pattern pepRemPattern = Pattern.compile("p=([\\d.\\-,\\s]+)");
-    private static final Logger log = LoggerFactory.getLogger(TabMsfragger.class);
+    private static final Logger log = LoggerFactory.getLogger(MassOffsetUtils.class);
+    private static final Pattern massPattern = Pattern.compile("^\\s*([-+]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][-+]?\\d+)?)");
+    private static final Pattern diagPattern = Pattern.compile("(?:^|[_(])d=([^_)]*)");
+    private static final Pattern fragRemPattern = Pattern.compile("(?:^|[_(])f=([^_)]*)");
+    private static final Pattern pepRemPattern = Pattern.compile("(?:^|[_(])p=([^_)]*)");
+    private static final Pattern LIST_SEPARATOR = Pattern.compile("[,;/\\s]+");
     public static final String DELIMITER = ";";
 
+    /** The detailed mass offsets in {@code text} (entries separated by ';'), skipping blank entries */
+    public static List<MassOffset> parseList(String text) {
+        List<MassOffset> offsets = new ArrayList<>();
+        if (text == null) {
+            return offsets;
+        }
+        for (String entry : text.split(DELIMITER)) {
+            if (!entry.trim().isEmpty()) {
+                offsets.add(new MassOffset(entry.trim()));
+            }
+        }
+        return offsets;
+    }
 
-    /**
-     * Parse a mass offsets file to read in all mass offset information.
-     * File format: one offset per line, tab separated. Fields are: mass, sites, diagnostic ions, peptide remainders, fragment remainders
-     * E.g.: 365.1322	ST	204.0866, 366.14	203.07937, 365.1322	203.07937
-     * @return
-     * @throws IOException
-     */
-    public static String parseOffsetsFile(String massOffsetFilePath, Component parent) throws IOException, NumberFormatException {
-        ArrayList<MassOffset> offsets = new ArrayList<>();
-        ArrayList<String> offsetStrs = new ArrayList<>();
+    /** The text form of the offsets, as MSFragger's {@code mass_offsets_detailed} takes it */
+    public static String toListString(List<MassOffset> offsets) {
+        return offsets.stream().map(MassOffset::toString).collect(Collectors.joining(DELIMITER));
+    }
 
-        BufferedReader in = new BufferedReader(new FileReader(massOffsetFilePath));
-        String line;
-        boolean foundZero = false;
-        while ((line = in.readLine()) != null) {
-            line = line.replace("\"", "");	// in case user saved tsv with Excel
-            if (line.startsWith("#")) {
+    /** Numbers separated by commas, semicolons, slashes, or whitespace; null if any is not a number */
+    public static double[] parseNumberList(String text) {
+        if (text == null || text.trim().isEmpty()) {
+            return new double[0];
+        }
+        String[] parts = LIST_SEPARATOR.split(text.replace("\"", "").trim());
+        List<Double> values = new ArrayList<>();
+        for (String part : parts) {
+            if (part.isEmpty()) {
                 continue;
             }
-            while (line.startsWith("\t")) {
-                // can happen when saving from Excel. Correct silently by removing starting tab(s)
-                line = line.replaceFirst("\t", "");
-            }
-            String[] splits = line.split("\t");
-            final int EXPECTED_LENGTH = 5;
-            if (splits.length < EXPECTED_LENGTH) {
-                // empty entries are allowed, and can result in shorter lines (depending on how the file was saved). Fill in the missing entries with empty strings.
-                String[] newSplits = new String[EXPECTED_LENGTH];
-                for (int i=0; i < newSplits.length; i++) {
-                    if (i < splits.length) {
-                        newSplits[i] = splits[i];
-                    } else {
-                        newSplits[i] = "";
-                    }
-                }
-                splits = newSplits;
-            }
-            // Get mass and sites
-            float mass;
             try {
-                mass = Float.parseFloat(splits[0]);
+                values.add(Double.parseDouble(part));
             } catch (NumberFormatException ex) {
-                log.error(String.format("The mass '%s' could not be parsed as a number from line '%s'. Please check that the offsets file is formatted correctly and retry.", splits[0], line));
-                SwingUtils.showErrorDialog(parent, String.format("The mass '%s' could not be parsed as a number from line '%s'. Please check that the offsets file is formatted correctly and retry.", splits[0], line), "Error");
+                return null;
+            }
+        }
+        double[] out = new double[values.size()];
+        for (int i = 0; i < out.length; i++) {
+            out[i] = values.get(i);
+        }
+        return out;
+    }
+
+    /** The parts of a number list that are not numbers, for error messages */
+    public static List<String> invalidNumbers(String text) {
+        List<String> bad = new ArrayList<>();
+        if (text == null) {
+            return bad;
+        }
+        for (String part : LIST_SEPARATOR.split(text.replace("\"", "").trim())) {
+            if (part.isEmpty()) {
                 continue;
             }
-            if (mass == 0.0) {
-                foundZero = true;
-            }
-            ArrayList<String> sites = getSites(splits[1]);
-
-            // keep track of all unique fragment and peptide remainder ions for later indexing. Rounded to 6 decimal places
-            float[] peptideRems = parseFloats(splits[3], parent);
-            float[] fragmentRems = parseFloats(splits[4], parent);
-
-            // generate the MassOffset and its string
-            MassOffset offset = new MassOffset(mass, sites.toArray(new String[0]), parseFloats(splits[2], parent), peptideRems, fragmentRems);
-            offsets.add(offset);
-            offsetStrs.add(offset.toString());
-        }
-        // make sure 0 offset is included in the list
-        if (!foundZero) {
-            MassOffset zeroOffset = new MassOffset(0, new String[0], new float[0], new float[0], new float[0]);
-            offsets.add(0, zeroOffset);
-            offsetStrs.add(0, zeroOffset.toString());
-            log.warn("Warning: 0 was not included in the mass offsets file. Adding it to the offsets list.");
-        }
-
-        return String.join(DELIMITER, offsetStrs);
-    }
-
-
-    public static ArrayList<String> getSites(String splits) {
-        ArrayList<String> sites = new ArrayList<>();
-        Matcher matcher = sitesPattern.matcher(splits);
-        while (matcher.find()) {
-            sites.add(matcher.group());
-        }
-        return sites;
-    }
-
-    private static float[] parseFloats(String floatList, Component parent) throws NumberFormatException {
-        if (floatList.isEmpty()) {
-            return new float[0];
-        }
-        floatList = floatList.replaceAll("\"", "");
-        String[] splits = floatList.split("[,\\s/]+");
-        float[] values = new float[splits.length];
-        for (int i=0; i < splits.length; i++) {
             try {
-                values[i] = Float.parseFloat(splits[i].trim());
+                Double.parseDouble(part);
             } catch (NumberFormatException ex) {
-                log.error(String.format("The mass '%s' could not be parsed as a number from entry '%s'. Please check that the offsets file is formatted correctly and retry.", splits[0], floatList));
-                SwingUtils.showErrorDialog(parent, String.format("The mass '%s' could not be parsed as a number from entry '%s'. Please check that the offsets file is formatted correctly and retry.", splits[i], floatList), "Error");
+                bad.add(part);
             }
         }
-        return values;
+        return bad;
     }
 
-    public static String floatArrToString(float[] input) {
+    /** Numbers as MSFragger's detailed offset lists take them: 5 decimals, '.' as the decimal separator, ',' between */
+    public static String floatArrToString(double[] input) {
         String[] strs = new String[input.length];
-        for (int i=0; i < input.length; i++) {
-            strs[i] = String.format("%.5f", input[i]);
+        for (int i = 0; i < input.length; i++) {
+            strs[i] = String.format(Locale.ROOT, "%.5f", input[i]);
         }
         return String.join(",", strs);
     }
 
+    /** A mass for display and files: at most 5 decimals, no trailing zeros, e.g. 203.07937, 0, -18.01056 */
+    public static String formatMass(double mass) {
+        String s = new BigDecimal(String.format(Locale.ROOT, "%.5f", mass)).stripTrailingZeros().toPlainString();
+        return s.equals("-0") ? "0" : s;
+    }
+
+    /** Numbers for display, separated by ", " */
+    public static String formatList(double[] values) {
+        StringBuilder sb = new StringBuilder();
+        for (double v : values) {
+            if (sb.length() > 0) {
+                sb.append(", ");
+            }
+            sb.append(formatMass(v));
+        }
+        return sb.toString();
+    }
+
+    /**
+     * Index of the end of the {@code aa=} payload that starts at {@code start}: the first '_' or ')' outside any
+     * {regex} and outside any nested '(...)' (such as an extended amino acid "(t1)"). MSFragger's
+     * {@code SequonUtils.extractAaSites}.
+     */
+    private static int sitesEnd(String s, int start) {
+        int braceDepth = 0;
+        int parenDepth = 0;
+        int j = start;
+        for (; j < s.length(); j++) {
+            char c = s.charAt(j);
+            if (c == '{') {
+                braceDepth++;
+            } else if (c == '}' && braceDepth > 0) {
+                braceDepth--;
+            } else if (braceDepth == 0) {
+                if (c == '(') {
+                    parenDepth++;
+                } else if (c == ')') {
+                    if (parenDepth == 0) {
+                        break;
+                    }
+                    parenDepth--;
+                } else if (c == '_' && parenDepth == 0) {
+                    break;
+                }
+            }
+        }
+        return j;
+    }
+
+    /** The text without its {regex} segments, so that a regex cannot be read as a field such as "d=" */
+    static String stripSequons(String s) {
+        if (s.indexOf('{') < 0) {
+            return s;
+        }
+        StringBuilder sb = new StringBuilder(s.length());
+        int depth = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '{') {
+                depth++;
+            } else if (c == '}' && depth > 0) {
+                depth--;
+            } else if (depth == 0) {
+                sb.append(c);
+            }
+        }
+        return sb.toString();
+    }
+
     public static class MassOffset {
 
-        public float[] diagnosticIons;
-        public float[] peptideRemainderIons;
-        public float[] fragmentRemainderIons;
-        public float mass;
-        public String[] allowedResidues;
+        public double[] diagnosticIons;
+        public double[] peptideRemainderIons;
+        public double[] fragmentRemainderIons;
+        public double mass;
+        /** The sites, in MSFragger's syntax (see {@link org.nesvilab.fragpipe.tools.fragger.OffsetSites}); empty for anywhere */
+        public String allowedResidues;
 
-        public MassOffset(float mass, String[] allowedResidues, float[] diagnosticIons, float[] peptideRemainderIons, float[] fragmentRemainderIons) {
+        /**
+         * A site list is a set of residues, termini, and sequons, so whitespace in one is always an artifact of how
+         * the user's offsets file was written (or of a hand-edited table cell), never meaningful. Strip it at
+         * construction so it can neither break parsing on the way back in nor reach MSFragger on the way out.
+         */
+        private static String stripWhitespace(String allowedResidues) {
+            return allowedResidues == null ? "" : allowedResidues.replaceAll("\\s+", "");
+        }
+
+        public MassOffset(double mass, String allowedResidues, double[] diagnosticIons, double[] peptideRemainderIons, double[] fragmentRemainderIons) {
             this.mass = mass;
-            this.diagnosticIons = diagnosticIons;
-            this.peptideRemainderIons = peptideRemainderIons;
-            this.fragmentRemainderIons = fragmentRemainderIons;
-            this.allowedResidues = allowedResidues;
+            this.diagnosticIons = diagnosticIons == null ? new double[0] : diagnosticIons;
+            this.peptideRemainderIons = peptideRemainderIons == null ? new double[0] : peptideRemainderIons;
+            this.fragmentRemainderIons = fragmentRemainderIons == null ? new double[0] : fragmentRemainderIons;
+            this.allowedResidues = stripWhitespace(allowedResidues);
         }
 
+        /** An offset with no site restriction or ions */
+        public MassOffset(double mass) {
+            this(mass, "", new double[0], new double[0], new double[0]);
+        }
+
+        /** Parse one entry of a detailed mass offset list */
         public MassOffset(String offsetString) {
-            // convert from String form back to object for saving to file
-            Matcher massMatch = massPattern.matcher(offsetString);
+            String s = offsetString.trim();
+            String deBraced = stripSequons(s);
+            Matcher massMatch = massPattern.matcher(deBraced);
             if (massMatch.find()) {
-                this.mass = Float.parseFloat(massMatch.group(1));
+                this.mass = Double.parseDouble(massMatch.group(1));
+            } else {
+                log.warn("Could not read the mass of detailed mass offset '{}'", offsetString);
             }
 
-            Pattern sitesStringPattern = Pattern.compile("aa=([A-Z-nc\\[\\]^*]+)");
-            Matcher sitesMatch = sitesStringPattern.matcher(offsetString);
-            if (sitesMatch.find()) {
-                this.allowedResidues = getSites(sitesMatch.group(1)).toArray(new String[0]);
+            int aa = s.indexOf("(aa=");
+            if (aa >= 0) {
+                int start = aa + 4;
+                this.allowedResidues = stripWhitespace(s.substring(start, sitesEnd(s, start)));
             } else {
-                this.allowedResidues = new String[0];
+                this.allowedResidues = "";
             }
 
-            Matcher diagMatch = diagPattern.matcher(offsetString);
-            if (diagMatch.find()) {
-                String[] splits = diagMatch.group(1).split("[, ]+");
-                float[] diagIons = new float[splits.length];
-                for (int i=0; i < splits.length; i++) {
-                    diagIons[i] = Float.parseFloat(splits[i]);
-                }
-                this.diagnosticIons = diagIons;
-            } else {
-                this.diagnosticIons = new float[0];
-            }
-
-            Matcher fragMatch = fragRemPattern.matcher(offsetString);
-            if (fragMatch.find()) {
-                String[] splits = fragMatch.group(1).split("[, ]+");
-                float[] fragIons = new float[splits.length];
-                for (int i=0; i < splits.length; i++) {
-                    fragIons[i] = Float.parseFloat(splits[i]);
-                }
-                this.fragmentRemainderIons = fragIons;
-            } else {
-                this.fragmentRemainderIons = new float[0];
-            }
-
-            Matcher pepMatch = pepRemPattern.matcher(offsetString);
-            if (pepMatch.find()) {
-                String[] splits = pepMatch.group(1).split("[, ]+");
-                float[] pepIons = new float[splits.length];
-                for (int i=0; i < splits.length; i++) {
-                    pepIons[i] = Float.parseFloat(splits[i]);
-                }
-                this.peptideRemainderIons = pepIons;
-            } else {
-                this.peptideRemainderIons = new float[0];
-            }
+            this.diagnosticIons = parseField(diagPattern, deBraced, offsetString);
+            this.fragmentRemainderIons = parseField(fragRemPattern, deBraced, offsetString);
+            this.peptideRemainderIons = parseField(pepRemPattern, deBraced, offsetString);
         }
 
-        public String getSiteStr() {
-            return String.join("", allowedResidues);
+        private static double[] parseField(Pattern p, String deBraced, String original) {
+            Matcher m = p.matcher(deBraced);
+            if (!m.find()) {
+                return new double[0];
+            }
+            double[] values = parseNumberList(m.group(1));
+            if (values == null) {
+                log.warn("Skipping values that are not numbers in detailed mass offset '{}': {}", original, invalidNumbers(m.group(1)));
+                List<Double> ok = new ArrayList<>();
+                for (String part : LIST_SEPARATOR.split(m.group(1).trim())) {
+                    try {
+                        ok.add(Double.parseDouble(part));
+                    } catch (NumberFormatException ignored) {
+                        // skipped
+                    }
+                }
+                values = new double[ok.size()];
+                for (int i = 0; i < values.length; i++) {
+                    values[i] = ok.get(i);
+                }
+            }
+            return values;
+        }
+
+        public MassOffset copy() {
+            return new MassOffset(mass, allowedResidues, diagnosticIons.clone(), peptideRemainderIons.clone(), fragmentRemainderIons.clone());
+        }
+
+        /** True for the zero offset (unmodified peptides) */
+        public boolean isZero() {
+            return Math.abs(mass) < 0.00001;
+        }
+
+        /** True if the offset has diagnostic, peptide remainder, or fragment remainder ions: MSFragger treats it as labile */
+        public boolean hasLabileIons() {
+            return diagnosticIons.length > 0 || peptideRemainderIons.length > 0 || fragmentRemainderIons.length > 0;
+        }
+
+        /** True if a fragment remainder other than 0 is listed: only these are searched as remainder ion types */
+        public boolean hasSearchedFragmentRemainders() {
+            for (double f : fragmentRemainderIons) {
+                if (f != 0) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         @Override
@@ -224,24 +292,30 @@ public class MassOffsetUtils {
             String diagnostic = diagnosticIons.length > 0 ? "_d=" + floatArrToString(diagnosticIons) : "";
             String peprem = peptideRemainderIons.length > 0 ? "_p=" + floatArrToString(peptideRemainderIons) : "";
             String fragrem = fragmentRemainderIons.length > 0 ? "_f=" + floatArrToString(fragmentRemainderIons) : "";
-
-            return String.format("%.5f(aa=%s%s%s%s)",
-                    mass,
-                    String.join("", allowedResidues),
-                    diagnostic,
-                    peprem,
-                    fragrem
-            );
+            return String.format(Locale.ROOT, "%.5f(aa=%s%s%s%s)", mass, allowedResidues, diagnostic, peprem, fragrem);
         }
 
-        // for printing to a template file
-        public String toFileString() {
-            return String.format("%.4f\t%s\t%s\t%s\t%s\n",
-                    mass,
-                    String.join("", allowedResidues),
-                    floatArrToString(diagnosticIons),
-                    floatArrToString(peptideRemainderIons),
-                    floatArrToString(fragmentRemainderIons));
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) {
+                return true;
+            }
+            if (!(o instanceof MassOffset)) {
+                return false;
+            }
+            MassOffset other = (MassOffset) o;
+            return Double.compare(mass, other.mass) == 0 && allowedResidues.equals(other.allowedResidues)
+                    && Arrays.equals(diagnosticIons, other.diagnosticIons) && Arrays.equals(peptideRemainderIons, other.peptideRemainderIons)
+                    && Arrays.equals(fragmentRemainderIons, other.fragmentRemainderIons);
+        }
+
+        @Override
+        public int hashCode() {
+            int h = Double.hashCode(mass);
+            h = 31 * h + allowedResidues.hashCode();
+            h = 31 * h + Arrays.hashCode(diagnosticIons);
+            h = 31 * h + Arrays.hashCode(peptideRemainderIons);
+            return 31 * h + Arrays.hashCode(fragmentRemainderIons);
         }
     }
 }

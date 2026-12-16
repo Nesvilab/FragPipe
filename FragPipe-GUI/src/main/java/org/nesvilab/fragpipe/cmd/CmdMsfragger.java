@@ -19,15 +19,16 @@ package org.nesvilab.fragpipe.cmd;
 
 import static org.nesvilab.utils.PathUtils.testFilePath;
 
+import org.nesvilab.fragpipe.Features;
 import org.nesvilab.fragpipe.Fragpipe;
 import org.nesvilab.fragpipe.FragpipeLocations;
 import org.nesvilab.fragpipe.api.Bus;
 import org.nesvilab.fragpipe.api.InputLcmsFile;
-import org.nesvilab.fragpipe.api.PyInfo;
-import org.nesvilab.fragpipe.exceptions.NoStickyException;
-import org.nesvilab.fragpipe.messages.NoteConfigPython;
+import org.nesvilab.fragpipe.api.LcmsFileGroup;
 import org.nesvilab.fragpipe.tabs.TabRun;
+import org.nesvilab.fragpipe.tabs.ToolsFolder;
 import org.nesvilab.fragpipe.tools.dbsplit.DbSplit2;
+import org.nesvilab.fragpipe.tools.diatracer.DiaTracerOutput;
 import org.nesvilab.fragpipe.tools.enums.FraggerOutputType;
 import org.nesvilab.fragpipe.tools.enums.MassTolUnits;
 import org.nesvilab.fragpipe.tools.enums.PrecursorMassTolUnits;
@@ -45,15 +46,18 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.swing.JOptionPane;
 import javax.swing.filechooser.FileFilter;
 import org.slf4j.Logger;
@@ -63,7 +67,16 @@ public class CmdMsfragger extends CmdBase {
 
   private static final Logger log = LoggerFactory.getLogger(CmdMsfragger.class);
   private static final Pattern pattern = Pattern.compile("[A-Znc\\[\\]\\^\\*]+");
+  public static final Pattern extendedAminoAcidPattern = Pattern.compile("\\((\\w+)\\)");
   public static final String NAME = "MSFragger";
+
+  /**
+   * Whether a variable modification's sites are valid: residues and termini, or, in a build with extended amino acids
+   * ({@link Features#EXTENDED_AMINO_ACIDS}), one {@code (name)}.
+   */
+  static boolean validVariableModSites(String sites, boolean extendedAminoAcids) {
+    return pattern.matcher(sites).matches() || (extendedAminoAcids && extendedAminoAcidPattern.matcher(sites).matches());
+  }
 
   private static volatile FileFilter ff = null;
   private static volatile Predicate<File> supportedFilePredicate = null;
@@ -91,6 +104,29 @@ public class CmdMsfragger extends CmdBase {
   @Override
   public String getCmdName() {
     return NAME;
+  }
+
+  /**
+   * The params file in {@code wd} that MSBooster and FragSpecLib read the search settings from, or
+   * {@code null} when there are no DDA, DIA, GPF-DIA, DIA-Lib, or DDA+ data.
+   */
+  public static Path searchParamsFile(Path wd, boolean hasDda, boolean hasDia, boolean hasGpfDia,
+      boolean hasDiaLib, boolean hasDdaPlus, boolean isRunDiaU, boolean isRunDiaTracer) {
+    if (hasDda || isRunDiaU || isRunDiaTracer) {
+      if (hasDia || hasDiaLib || hasGpfDia) {
+        return wd.resolve("fragger_dda.params").toAbsolutePath().normalize();
+      } else {
+        return wd.resolve("fragger.params").toAbsolutePath().normalize();
+      }
+    } else if (hasDia || hasDiaLib) {
+      return wd.resolve("fragger_dia.params").toAbsolutePath().normalize();
+    } else if (hasGpfDia) {
+      return wd.resolve("fragger_gpfdia.params").toAbsolutePath().normalize();
+    } else if (hasDdaPlus) {
+      return wd.resolve("fragger_dda_plus.params").toAbsolutePath().normalize();
+    } else {
+      return null;
+    }
   }
 
   private String getPepxmlFn(InputLcmsFile f, String ext, int rank) {
@@ -184,6 +220,10 @@ public class CmdMsfragger extends CmdBase {
       final GetSupportedExts exts = new GetSupportedExts().invoke();
       supportedFilePredicate = local = file -> {
         String fnLoCase = file.getName().toLowerCase();
+        // generated next to an input, so never loaded, even when dropped or picked under "All files"
+        if (fnLoCase.endsWith("_calibrated.mzml")) {
+          return false;
+        }
         for (String ext : exts.exts) {
           if (fnLoCase.endsWith(ext)) {
             return true;
@@ -273,20 +313,89 @@ public class CmdMsfragger extends CmdBase {
     return pathBruker;
   }
 
+  /**
+   * Locate the Bruker timsdata library <i>file</i> for the current OS ({@code timsdata*.dll} on
+   * Windows, {@code libtimsdata*.so} on Linux) inside the directory returned by
+   * {@link #searchExtLibsBruker}, MSFragger's {@code ext/bruker} in tools/engines/msfragger. The Java
+   * tools load it from that directory via {@code -Dlibs.bruker.dir}; the native diaTracer and FragDIA
+   * need the file path itself (passed with {@code --lib} and {@code --lib-path}) and must get the
+   * library matching the running platform.
+   *
+   * @return the library file, or null if the directory is null or contains no match.
+   */
+  public static Path findBrukerTimsdataLib(Path extLibsBrukerDir) {
+    return findBrukerTimsdataLib(extLibsBrukerDir, OsUtils.isWindows());
+  }
+
+  /**
+   * The input files as DIA-NN reads them when MSFragger searched them in this run: a Thermo
+   * {@code .raw} is read from the {@code <name>_uncalibrated.mzML} MSFragger wrote beside it. A
+   * DIA-Quant file is never sent to MSFragger, so it is kept as it is, and so is every file that is
+   * not a {@code .raw}. FragDIA does not use this: it reads the input files as they are.
+   */
+  public static List<LcmsFileGroup> readFromUncalibratedMzml(Collection<LcmsFileGroup> groups) {
+    final List<LcmsFileGroup> resolved = new ArrayList<>(groups.size());
+    for (LcmsFileGroup group : groups) {
+      final List<InputLcmsFile> files = new ArrayList<>(group.lcmsFiles.size());
+      for (InputLcmsFile f : group.lcmsFiles) {
+        if (f.getDataType().contentEquals("DIA-Quant")) {
+          files.add(f);
+        } else {
+          final Path mzml = Paths.get(f.getPath().toString().replaceAll("(?i)\\.raw$", "_uncalibrated.mzML"));
+          files.add(new InputLcmsFile(mzml, f.getExperiment(), f.getReplicate(), f.getDataType()));
+        }
+      }
+      resolved.add(new LcmsFileGroup(group.name, files));
+    }
+    return resolved;
+  }
+
+  /** {@link #findBrukerTimsdataLib(Path)} for Windows ({@code windows}: the .dll) or Linux (the .so). */
+  public static Path findBrukerTimsdataLib(Path extLibsBrukerDir, boolean windows) {
+    if (extLibsBrukerDir == null || !Files.isDirectory(extLibsBrukerDir)) {
+      return null;
+    }
+    // timsdataPattern is [Windows .dll, Linux .so]; pick the one for the platform. The
+    // ext/bruker folder ships both, so matching either would risk handing the Rust binary the
+    // wrong-platform library, which its libloading (LoadLibrary/dlopen) call then rejects.
+    final Pattern re = Pattern.compile(windows ? timsdataPattern.get(0) : timsdataPattern.get(1));
+    try (Stream<Path> s = Files.list(extLibsBrukerDir)) {
+      return s.filter(Files::isRegularFile)
+          .filter(p -> re.matcher(p.getFileName().toString()).find())
+          .findFirst().orElse(null);
+    } catch (IOException e) {
+      log.warn("Error listing Bruker ext libs directory {}", extLibsBrukerDir, e);
+      return null;
+    }
+  }
+
+  /**
+   * MSFragger's {@code ext/thermo}, found next to the jar or the folder in {@code searchLocations}
+   * (tools/engines/msfragger), by the Thermo reader of the running platform; null where there is none.
+   */
   public static Path searchExtLibsThermo(List<Path> searchLocations) {
+    // MSFragger ships the Thermo reader for Windows and Linux only; on macOS it would find the Linux
+    // program and fail when it runs, so report no Thermo support there instead.
+    if (OsUtils.isMac()) {
+      return null;
+    }
+    return searchExtLibsThermo(searchLocations, OsUtils.isWindows());
+  }
+
+  /**
+   * {@link #searchExtLibsThermo(List)} for Windows ({@code windows}) or Linux. Each platform's
+   * MSFragger zip holds only its own reader, so the other platform's zip has no Thermo folder for it.
+   */
+  public static Path searchExtLibsThermo(List<Path> searchLocations, boolean windows) {
     synchronized (CmdMsfragger.class) {
       Path rel = Paths.get("ext/thermo");
-      List<String> files = Arrays.asList(
-          "ThermoFisher.CommonCore.Data.dll",
-          "ThermoFisher.CommonCore.RawFileReader.dll",
-          "BatmassIoThermoServer",
-          "BatmassIoThermoServer.exe"
-      );
+      // batmass-io reads Thermo .raw files with a native BatmassIoThermoServer program, one per OS.
+      Path server = Paths.get(windows ? "BatmassIoThermoServer.exe" : "BatmassIoThermoServer");
       List<Path> dirs = searchLocations.stream()
           .map(path -> Files.isDirectory(path) ? path : path.toAbsolutePath().getParent()).distinct().collect(
               Collectors.toList());
       List<Path> locs = createRelSearchPaths(dirs, rel);
-      pathThermo = searchExtLibsByPath(locs, files.stream().map(Paths::get).collect(Collectors.toList()));
+      pathThermo = searchExtLibsByPath(locs, Collections.singletonList(server));
     }
     return pathThermo;
   }
@@ -329,43 +438,22 @@ public class CmdMsfragger extends CmdBase {
     initPreConfig();
 
     for (Mod mod : params.getVariableMods()) {
-      if (mod.isEnabled && !pattern.matcher(mod.sites).matches()) {
+      if (mod.isEnabled && !validVariableModSites(mod.sites, Features.EXTENDED_AMINO_ACIDS)) {
         SwingUtils.showErrorDialog(null, "Invalid variable modification sites: " + mod.sites + ".\nPlease check the tooltip or documentations.", "Variable modification sites error");
         return false;
       }
+    }
+
+    final String mzRangeProblem = params.precursorMzRangeProblem();
+    if (mzRangeProblem != null) {
+      SwingUtils.showErrorDialog(comp, mzRangeProblem, "Precursor m/z range");
+      return false;
     }
 
     final boolean isSlicing = numSlices > 1;
     if (isSlicing) {
       if (params.getShiftedIons()) {
         SwingUtils.showErrorDialog(comp, "<html><code>Split database</code> is incompatible with <code>localize mass shift</code>.", "Incompatible options");
-        return false;
-      }
-
-      boolean bad = false;
-      if ((isRunDiaU || isRunDiaTracer) && outputReportTopNDda > 1) {
-        bad = true;
-      } else if ((hasDia || hasGpfDia || hasDiaLib) && outputReportTopNDia1 > 1) {
-        bad = true;
-      } else if (hasDdaPlus && outputReportTopNDdaPlus > 1) {
-        bad = true;
-      }
-
-      if (bad) {
-        SwingUtils.showErrorDialog(comp, "<html>The <code>split database</code> option is not compatible with multiple rank reporting, which is typical for DIA, GPF-DIA, DIA-Lib, or DDA+ data types.<br>\nPlease set <code>split database</code> to 1.", "Incompatible options");
-        return false;
-      }
-
-      if (!DbSplit2.get().isInitialized()) {
-        if (Fragpipe.headless) {
-          log.error("MSFragger: database splitting in more than 1 chunk. However not all preconditions for enabling slicing were met, check that Python is installed and meets minimum version requirements.");
-        } else {
-          JOptionPane.showMessageDialog(comp,
-              "MSFragger: database splitting in more than 1 chunk.\n"
-                  + "However not all preconditions for enabling slicing were met.\n"
-                  + "Check the bottom of 'Config' tab for details.",
-              "Error", JOptionPane.ERROR_MESSAGE);
-        }
         return false;
       }
     }
@@ -389,15 +477,25 @@ public class CmdMsfragger extends CmdBase {
 
     boolean isThermoRaw = lcmsFiles.stream().anyMatch(f -> f.getPath().toString().toLowerCase().endsWith(".raw"));
     if (isThermoRaw) {
+      if (OsUtils.isMac()) {
+        if (Fragpipe.headless) {
+          log.error("Thermo RAW files were used as input, but they are not supported on macOS. Please convert them to mzML, or run FragPipe on Windows or Linux.");
+        } else {
+          JOptionPane.showMessageDialog(comp, "Thermo RAW files were used as input, but they are not supported on macOS.\n"
+                  + "Please convert them to mzML, or run FragPipe on Windows or Linux.\n",
+              "Thermo RAW not supported", JOptionPane.ERROR_MESSAGE);
+        }
+        return false;
+      }
       Path fraggerJarLoc = Paths.get(binFragger.getBin()).toAbsolutePath().getParent();
       Path libs = searchExtLibsThermo(Collections.singletonList(fraggerJarLoc));
       if (libs == null) {
         if (Fragpipe.headless) {
-          log.error("Thermo RAW files were used as input. 'ext/thermo' folder was not found next to MSFragger jar file.");
+          log.error(ToolsFolder.withReinstallAdvice("Thermo RAW files were used as input. 'ext/thermo' folder was not found next to MSFragger jar file."));
         } else {
           JOptionPane.showMessageDialog(comp, "Thermo RAW files were used as input.\n"
                   + "'ext/thermo' folder was not found next to MSFragger jar file.\n"
-                  + "You can obtain it by upgrading your MSFragger from the Config tab.\n",
+                  + ToolsFolder.reinstallAdvice() + "\n",
               "Libraries missing", JOptionPane.ERROR_MESSAGE);
         }
         return false;
@@ -414,27 +512,16 @@ public class CmdMsfragger extends CmdBase {
       return false;
     }
 
-    // localize delta mass is required for fragment remainder ions (relevant in labile modes only)
-    if (!params.getLabileSearchMode().equals(MsfraggerParams.GLYCO_OPTION_off)) {
-      if (params.getRemainderMasses().length() > 0 && !params.getShiftedIons()) {
-        if (Fragpipe.headless) {
-          log.error("Fragment remainder masses are specified for MSFragger, but localize_delta_mass is disabled. Please enable it to continue (it is required for fragment remainder masses).");
-        } else {
-          JOptionPane.showMessageDialog(comp, "Fragment remainder masses are specified for MSFragger, but localize_delta_mass is disabled. Please enable it to continue (it is required for fragment remainder masses).", "Error", JOptionPane.ERROR_MESSAGE);
-        }
-        return false;
-      }
-    }
-
-    // check if 0 is in the mass offset list if it is a mass offset search
-    String[] offsets = params.getMassOffsets().trim().split("[\\s/]+");
-    boolean foundZero = Arrays.stream(offsets).map(Float::parseFloat).anyMatch(offset -> offset == 0);
-    if (!foundZero) {
+    // localize delta mass is required for fragment remainder ions (other than 0, which only marks an offset labile)
+    if (params.hasSearchedFragmentRemainders() && !params.getShiftedIons()) {
+      String msg = "Mass offsets have fragment remainders, but 'Localize mass shift (LOS)' (localize_delta_mass) is disabled. "
+          + "Please enable it to continue (it is required for fragment remainders other than 0).";
       if (Fragpipe.headless) {
-        log.warn("Warning! 0 is not included in the MSFragger mass offset list. This can cause unexpected behavior. Please add 0 to the list unless you are sure you know what you are doing.");
+        log.error(msg);
       } else {
-        JOptionPane.showMessageDialog(comp, "Warning! 0 is not included in the MSFragger mass offset list. This can cause unexpected behavior. Please add 0 to the list unless you are sure you know what you are doing.", "Warning", JOptionPane.WARNING_MESSAGE);
+        JOptionPane.showMessageDialog(comp, msg, "Error", JOptionPane.ERROR_MESSAGE);
       }
+      return false;
     }
 
     // Search parameter file
@@ -484,7 +571,7 @@ public class CmdMsfragger extends CmdBase {
     }
 
     // 32k symbols splitting for regular command.
-    // But for slicing it's all up to the python script.
+    // But for slicing it's all up to FragDbSplitter.
     // final int commandLenLimit = isSlicing ? Integer.MAX_VALUE : 32000;
     final int commandLenLimit = 30000; // Make is a little bit smaller than 1 << 15 to make sure that it won't crash.
 
@@ -511,29 +598,23 @@ public class CmdMsfragger extends CmdBase {
     Map<InputLcmsFile, List<Path>> mapLcmsToTsv = outputs(lcmsFiles, "tsv", wd);
     Map<InputLcmsFile, List<Path>> mapLcmsToPin = outputs(lcmsFiles, "pin", wd);
 
-    final List<String> javaCmd = Arrays.asList(
-        Fragpipe.getBinJava(), "-jar", "-Dfile.encoding=UTF-8", "-Xmx" + ramGb + "G");
+    final List<String> javaCmd = new ArrayList<>(Fragpipe.getJavaCmd());
+    javaCmd.addAll(Arrays.asList("-jar", "-Dfile.encoding=UTF-8", "-Xmx" + ramGb + "G"));
     final List<String> slicingCmd;
 
     if (!isSlicing) {
       slicingCmd = null;
     } else {
-      try {
-        NoteConfigPython configPython = Fragpipe.getSticky(NoteConfigPython.class);
-        slicingCmd = Arrays.asList(
-            configPython.pi.getCommand(),
-            DbSplit2.get().getScriptDbslicingPath().toAbsolutePath().normalize().toString(),
-            Integer.toString(numSlices),
-            OsUtils.asSingleArgument(String.join(" ", javaCmd))
-        );
-      } catch (NoStickyException e) {
-        if (Fragpipe.headless) {
-          log.error("DbSplit was enabled, but Python was not configured.");
-        } else {
-          JOptionPane.showMessageDialog(comp, "DbSplit was enabled, but Python was not configured.", "Error", JOptionPane.ERROR_MESSAGE);
-        }
-        return false;
-      }
+      // Invoke FragDbSplitter Java jar to perform MSFragger split database search.
+      List<String> slicingCmdBuilder = new ArrayList<>();
+      slicingCmdBuilder.addAll(Fragpipe.getJavaCmd());
+      slicingCmdBuilder.add("-Dfile.encoding=UTF-8");
+      slicingCmdBuilder.add("-Xmx" + ramGb + "G");
+      slicingCmdBuilder.add("-jar");
+      slicingCmdBuilder.add(DbSplit2.getScriptDbslicingPath().toAbsolutePath().normalize().toString());
+      slicingCmdBuilder.add(Integer.toString(numSlices));
+      slicingCmdBuilder.add(OsUtils.asSingleArgument(String.join(" ", javaCmd)));
+      slicingCmd = slicingCmdBuilder;
     }
 
     Map<String, List<InputLcmsFile>> t = new TreeMap<>();
@@ -631,12 +712,6 @@ public class CmdMsfragger extends CmdBase {
 
         ProcessBuilder pb = new ProcessBuilder(cmd);
 
-        if (isSlicing) {
-          PyInfo.modifyEnvironmentVariablesForPythonSubprocesses(pb);
-          pb.environment().put("PYTHONIOENCODING", "utf-8");
-          pb.environment().put("PYTHONUNBUFFERED", "true");
-        }
-
         pb.directory(wd.toFile());
 
         pbis.add(PbiBuilder.from(pb));
@@ -709,9 +784,6 @@ public class CmdMsfragger extends CmdBase {
 
   private void adjustMSFraggerParams(MsfraggerParams params, MsfraggerParams paramsNew, String dataType) {
     paramsNew.setReportAlternativeProteins(true);
-    paramsNew.setShiftedIons(false);
-    paramsNew.setLabileSearchMode("off");
-    paramsNew.setDeltamassAllowedResidues("all");
     paramsNew.setIsotopeError("0");
     paramsNew.setIntensityTransform(1);
     paramsNew.setRemovePrecursorPeak(1);
@@ -721,22 +793,13 @@ public class CmdMsfragger extends CmdBase {
       paramsNew.setUseTopNPeaks(Math.max(300, params.getUseTopNPeaks()));
       paramsNew.setMinimumRatio(0);
       paramsNew.setOutputReportTopN(outputReportTopNDia1);
-      paramsNew.setPrecursorTrueUnits(MassTolUnits.PPM);
-      paramsNew.setPrecursorTrueTolerance(Math.min(10, params.getPrecursorTrueTolerance()));
-      if (params.getPrecursorMassUnits() == PrecursorMassTolUnits.PPM) {
-        paramsNew.setPrecursorMassLower(Math.max(-10, params.getPrecursorMassLower()));
-        paramsNew.setPrecursorMassUpper(Math.min(10, params.getPrecursorMassUpper()));
-      } else {
-        paramsNew.setPrecursorMassUnits(PrecursorMassTolUnits.PPM);
-        paramsNew.setPrecursorMassLower(-10.0);
-        paramsNew.setPrecursorMassUpper(10.0);
-      }
     } else if (dataType.contentEquals("GPF-DIA")) {
       paramsNew.setDataType(2);
       paramsNew.setOutputReportTopN(outputReportTopNDia1);
     } else if (dataType.contentEquals("DDA+")) {
       paramsNew.setDataType(3);
       paramsNew.setOutputReportTopN(outputReportTopNDdaPlus);
+      paramsNew.setShiftedIons(false);
     }
   }
 
@@ -762,9 +825,11 @@ public class CmdMsfragger extends CmdBase {
     }
 
     public GetSupportedExts invoke() {
-      desc = new ArrayList<>(Arrays.asList("mzML", "mzXML", "mgf", "mzBIN", "Thermo RAW", "Bruker PASEF .d"));
-      exts = new ArrayList<>(Arrays.asList(".mgf", ".mzml", ".mzxml", ".mzbin", ".raw", ".d"));
-      ignoredSuffixes = new ArrayList<>(Arrays.asList("_uncalibrated.mzml", "_calibrated.mzml", "_uncalibrated.mgf", "_calibrated.mgf"));
+      // mzBIN is never loaded: it is generated next to the inputs, like _calibrated.mzML
+      desc = new ArrayList<>(Arrays.asList("mzML", "mzXML", "mgf", "Thermo RAW", "Bruker PASEF .d"));
+      exts = new ArrayList<>(Arrays.asList(".mgf", ".mzml", ".mzxml", ".raw", ".d"));
+      // diaTracer output is never loaded: its .d is, and the run reuses the output next to it
+      ignoredSuffixes = new ArrayList<>(Arrays.asList("_uncalibrated.mzml", "_calibrated.mzml", "_uncalibrated.mgf", "_calibrated.mgf", DiaTracerOutput.SUFFIX.toLowerCase(Locale.ROOT)));
       return this;
     }
   }

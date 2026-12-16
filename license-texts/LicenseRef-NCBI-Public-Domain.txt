@@ -1,0 +1,9 @@
+The NCBI Taxonomy database files (names.dmp and nodes.dmp of https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/) are
+distributed by the National Center for Biotechnology Information (NCBI). NCBI's website policies
+(https://www.ncbi.nlm.nih.gov/home/about/policies/) state:
+
+  "NCBI itself places no restrictions on the use or distribution of the data contained therein."
+
+  "Information that is created by or for the US government on this site is within the public domain."
+
+Some submitters may claim rights in data they submitted.

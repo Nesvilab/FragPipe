@@ -22,11 +22,14 @@ import static org.nesvilab.fragpipe.cmd.ToolingUtils.BATMASS_IO_JAR;
 import org.nesvilab.fragpipe.Fragpipe;
 import org.nesvilab.fragpipe.FragpipeLocations;
 import org.nesvilab.fragpipe.api.InputLcmsFile;
+import org.nesvilab.fragpipe.tabs.ToolsFolder;
+import org.nesvilab.fragpipe.tools.diatracer.DiaTracerOutput;
 import java.awt.Component;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import javax.swing.JOptionPane;
 import org.jooq.lambda.Seq;
 import org.slf4j.Logger;
@@ -37,9 +40,86 @@ public class CmdDiaTracer extends CmdBase {
   private static final Logger log = LoggerFactory.getLogger(CmdDiaTracer.class);
   public static String NAME = "diaTracer";
 
+  // the .d folders whose output from an earlier run is reused
+  private final Set<Path> reused = new LinkedHashSet<>();
+
 
   public CmdDiaTracer(boolean isRun, Path workDir) {
     super(isRun, workDir);
+  }
+
+  /**
+   * Reuses the output of each .d diaTracer converted in an earlier run, and returns the inputs it
+   * still has to convert.
+   */
+  public List<InputLcmsFile> reuseExistingOutput(List<InputLcmsFile> inputs) {
+    reused.clear();
+    List<InputLcmsFile> toConvert = new ArrayList<>();
+    for (InputLcmsFile f : inputs) {
+      if (DiaTracerOutput.exists(f)) {
+        reused.add(f.getPath());
+      } else if (DiaTracerOutput.isConverted(f)) {
+        toConvert.add(f);
+      }
+    }
+    return toConvert;
+  }
+
+  public boolean isReused(InputLcmsFile f) {
+    return reused.contains(f.getPath());
+  }
+
+  /**
+   * Whether diaTracer output, new or from an earlier run, takes the place of any input. MSFragger
+   * then searches it as DDA, even when every .d is reused and diaTracer itself does not run.
+   */
+  public boolean replacesInputs() {
+    return isRun || !reused.isEmpty();
+  }
+
+  /** Why a run with .d left to convert cannot go on when diaTracer is not available. */
+  public static String unavailableMessage(boolean unsupportedPlatform) {
+    return "There are timsTOF (.d) files typed DIA, GPF-DIA or DIA-Lib, which need <b>diaTracer</b>, but "
+        + (unsupportedPlatform
+            ? "it is available for Windows and Linux only. Change their data type or remove them to continue."
+            : "it is not valid. Fix it in the <b>Config</b> tab, or change their data type or remove them to continue.");
+  }
+
+  /**
+   * Checks the inputs once {@link #reuseExistingOutput} has run and whether diaTracer runs is set.
+   * Returns why the run cannot go on, or null if it can.
+   */
+  public String inputProblem(List<InputLcmsFile> inputs) {
+    for (InputLcmsFile f : inputs) {
+      if (DiaTracerOutput.isUpperCaseDotD(f)) {
+        return "<b>" + f.getPath().getFileName() + "</b> is typed " + f.getDataType() + ", but diaTracer reads only timsTOF folders "
+            + "ending in a lower-case .d. Rename the folder to end in .d, or change its data type.";
+      }
+    }
+    // Once diaTracer output takes the place of any input, MSFragger searches as DDA, so no other input
+    // typed DIA, GPF-DIA or DIA-Lib may be left as it is.
+    if (replacesInputs()) {
+      for (InputLcmsFile f : inputs) {
+        if (DiaTracerOutput.isConvertedDataType(f.getDataType()) && !DiaTracerOutput.isConverted(f)) {
+          return "diaTracer output of the timsTOF (.d) files typed DIA, GPF-DIA or DIA-Lib is searched as DDA, so it cannot be "
+              + "searched together with files of those types not in .d format, such as <b>" + f.getPath().getFileName() + "</b>. "
+              + "Remove them or change their data type.";
+        }
+      }
+    }
+    return null;
+  }
+
+  /** What the run log says about the reused output, or an empty string if none is reused. */
+  public String reuseNote() {
+    if (reused.isEmpty()) {
+      return "";
+    }
+    StringBuilder sb = new StringBuilder("diaTracer output from an earlier run is reused (delete a file to run diaTracer on its .d again):\n");
+    for (Path dotD : reused) {
+      sb.append("  - ").append(DiaTracerOutput.of(dotD.toAbsolutePath().normalize())).append("\n");
+    }
+    return sb.toString();
   }
 
   @Override
@@ -64,32 +144,58 @@ public class CmdDiaTracer extends CmdBase {
 
     if (extLibsBruker == null) {
       if (Fragpipe.headless) {
-        log.error(NAME + " requires native Bruker libraries. Native libraries come with MSFragger zip download, contained in ext sub-directory.");
+        log.error(NAME + " requires native Bruker libraries, which come with MSFragger in its ext/bruker folder. "
+            + ToolsFolder.reinstallAdvice());
       } else {
         JOptionPane.showMessageDialog(component,
-            "<html>" + NAME + " requires native Bruker libraries.<br/>\n"
-                + "Native libraries come with MSFragger zip download, contained in <i>ext</i><br/>\n"
-                + "sub-directory. If you don't have an <i>ext</i> directory next to MSFragger.jar<br/>\n"
-                + "please go to Config tab and Update MSFragger.",
+            "<html>" + NAME + " requires native Bruker libraries, which come with MSFragger<br/>\n"
+                + "in its <i>ext/bruker</i> folder. " + ToolsFolder.reinstallAdvice(),
             NAME + " error", JOptionPane.ERROR_MESSAGE);
       }
       return false;
     }
 
+    // Engine is inferred from the configured binary: a .jar is the Java engine, anything else is
+    // the native Rust engine. Detection/precedence (Rust preferred) happens in TabConfig.
+    final boolean isRust = !binDiaTracer.getFileName().toString().toLowerCase().endsWith(".jar");
+
+    // The Rust engine loads the Bruker timsdata library at runtime and needs the file path itself
+    // (the Java engine instead receives the directory via -Dlibs.bruker.dir).
+    Path brukerTimsdataLib = null;
+    if (isRust) {
+      brukerTimsdataLib = CmdMsfragger.findBrukerTimsdataLib(extLibsBruker);
+      if (brukerTimsdataLib == null) {
+        if (Fragpipe.headless) {
+          log.error(ToolsFolder.withReinstallAdvice(NAME + " requires the Bruker timsdata library, but it was not found in " + extLibsBruker + "."));
+        } else {
+          JOptionPane.showMessageDialog(component,
+              "<html>" + NAME + " requires the Bruker timsdata library<br/>\n"
+                  + "(timsdata.dll / libtimsdata.so), but it was not found in<br/>\n"
+                  + "<i>" + extLibsBruker + "</i>. " + ToolsFolder.reinstallAdvice(),
+              NAME + " error", JOptionPane.ERROR_MESSAGE);
+        }
+        return false;
+      }
+    }
+
     for (InputLcmsFile f: inputs) {
-      if (!(f.getDataType().contentEquals("DIA") || f.getDataType().contentEquals("GPF-DIA") || f.getDataType().contentEquals("DIA-Lib")) || !f.getPath().getFileName().toString().endsWith(".d")) {
+      if (!DiaTracerOutput.isConverted(f) || isReused(f)) {
         continue;
       }
 
       List<String> cmd = new ArrayList<>();
-      cmd.add(Fragpipe.getBinJava());
-      if (Fragpipe.headless) {
-        cmd.add("-Djava.awt.headless=true");
+      if (isRust) {
+        cmd.add(binDiaTracer.toAbsolutePath().normalize().toString());
+      } else {
+        cmd.addAll(Fragpipe.getJavaCmd());
+        if (Fragpipe.headless) {
+          cmd.add("-Djava.awt.headless=true");
+        }
+        cmd.add("-Xmx" + ramGb + "G");
+        cmd.add(createJavaDParamString("libs.bruker.dir", extLibsBruker.toString()));
+        cmd.add("-jar");
+        cmd.add(binDiaTracer.toAbsolutePath().toString());
       }
-      cmd.add("-Xmx" + ramGb + "G");
-      cmd.add(createJavaDParamString("libs.bruker.dir", extLibsBruker.toString()));
-      cmd.add("-jar");
-      cmd.add(binDiaTracer.toAbsolutePath().toString());
       Path licensePath = FragpipeLocations.locateLicense();
       if (licensePath != null) {
         cmd.add("--license");
@@ -101,6 +207,10 @@ public class CmdDiaTracer extends CmdBase {
       cmd.add(wd.toAbsolutePath().normalize().toString());
       cmd.add("--threadNum");
       cmd.add(String.valueOf(threads));
+      if (isRust) {
+        cmd.add("--lib");
+        cmd.add(brukerTimsdataLib.toAbsolutePath().normalize().toString());
+      }
       cmd.add("--writeInter");
       cmd.add(writeIntermediateFiles ? "1" : "0");
       cmd.add("--deltaApexIM");
@@ -125,18 +235,21 @@ public class CmdDiaTracer extends CmdBase {
     return true;
   }
 
-  public List<InputLcmsFile> outputs(List<InputLcmsFile> inputs) {
-    if (!isRun) {
-      return new ArrayList<>(inputs);
-    }
+  /**
+   * Whether the input's diaTracer output takes its place: every .d diaTracer converts when it runs,
+   * and only the .d with reused output when it does not.
+   */
+  public boolean isReplacedByOutput(InputLcmsFile f) {
+    return DiaTracerOutput.isConverted(f) && (isRun || isReused(f));
+  }
 
+  public List<InputLcmsFile> outputs(List<InputLcmsFile> inputs) {
     List<InputLcmsFile> out = new ArrayList<>();
     for (InputLcmsFile f: inputs) {
-      if (!(f.getDataType().contentEquals("DIA") || f.getDataType().contentEquals("GPF-DIA") || f.getDataType().contentEquals("DIA-Lib")) || !f.getPath().getFileName().toString().endsWith(".d")) {
-        out.add(f);
+      if (isReplacedByOutput(f)) {
+        out.add(new InputLcmsFile(DiaTracerOutput.of(f.getPath().toAbsolutePath().normalize()), f.getExperiment(), f.getReplicate(), "DDA"));
       } else {
-        String s = f.getPath().toAbsolutePath().normalize().toString().replace(".d", "_diatracer.mzML");
-        out.add(new InputLcmsFile(Paths.get(s), f.getGroup(), f.getReplicate(), "DDA"));
+        out.add(f);
       }
     }
     return out;

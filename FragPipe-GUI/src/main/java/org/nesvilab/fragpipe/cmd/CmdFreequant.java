@@ -37,11 +37,17 @@ import javax.swing.JOptionPane;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * Philosopher FreeQuant, which extracts MS1 intensities when Philosopher is the intensity extraction tool of DDA
+ * isobaric quantification. It runs with fixed windows, {@link #OPTIONS}.
+ */
 public class CmdFreequant extends CmdBase {
 
   private static final Logger log = LoggerFactory.getLogger(CmdFreequant.class);
   public static final String NAME = "FreeQuant";
   public static final List<String> SUPPORTED_FORMATS = Arrays.asList("mzML");
+  /** The retention time window (minutes) and the m/z window (ppm) FreeQuant extracts each precursor's peak in. */
+  static final List<String> OPTIONS = Arrays.asList("--ptw", "0.4", "--tol", "10");
 
   public CmdFreequant(boolean isRun, Path workDir) {
     super(isRun, workDir);
@@ -52,25 +58,13 @@ public class CmdFreequant extends CmdBase {
     return NAME;
   }
 
-  private boolean checkCompatibleFormats(Component comp, Map<LcmsFileGroup, Path> mapGroupsToProtxml, boolean isTMT, boolean isOpenSearch) {
+  private boolean checkCompatibleFormats(Component comp, Map<LcmsFileGroup, Path> mapGroupsToProtxml) {
     List<String> notSupportedExts = getNotSupportedExts(mapGroupsToProtxml, SUPPORTED_FORMATS);
     if (!notSupportedExts.isEmpty()) {
       if (Fragpipe.headless) {
-        if (isTMT) {
-          log.error(String.format("Philosopher as the TMT intensity extraction tool doesn't support '.%s' files. Please replace with mzML format or set IonQuant as the TMT intensity extraction tool.", String.join(", ", notSupportedExts)));
-        } else if (isOpenSearch) {
-          log.error(String.format("FreeQuant doesn't support '.%s' files. Please replace with mzML format or disable the Quant (MS1) tab.", String.join(", ", notSupportedExts)));
-        } else {
-          log.error(String.format("FreeQuant doesn't support '.%s' files. Please switch to IonQuant in the Quant (MS1) tab.", String.join(", ", notSupportedExts)));
-        }
+        log.error(String.format("Philosopher as the intensity extraction tool doesn't support '.%s' files. Please replace with mzML format or pick IonQuant as the intensity extraction tool in the DDA Isobaric (TMT-Integrator) panel of the Quant tab.", String.join(", ", notSupportedExts)));
       } else {
-        if (isTMT) {
-          JOptionPane.showMessageDialog(comp, String.format("<html>Philosopher as the TMT intensity extraction tool doesn't support '.%s' files.<br>Please replace with mzML format or set IonQuant as the TMT intensity extraction tool.<br>", String.join(", ", notSupportedExts)), NAME + " error", JOptionPane.WARNING_MESSAGE);
-        } else if (isOpenSearch) {
-          JOptionPane.showMessageDialog(comp, String.format("<html>FreeQuant doesn't support '.%s' files.<br>Please replace with mzML format or disable the Quant (MS1) tab.<br>", String.join(", ", notSupportedExts)), NAME + " error", JOptionPane.WARNING_MESSAGE);
-        } else {
-          JOptionPane.showMessageDialog(comp, String.format("<html>FreeQuant doesn't support '.%s' files.<br>Please switch to IonQuant in the Quant (MS1) tab.<br>", String.join(", ", notSupportedExts)), NAME + " error", JOptionPane.WARNING_MESSAGE);
-        }
+        JOptionPane.showMessageDialog(comp, String.format("<html>Philosopher as the intensity extraction tool doesn't support '.%s' files.<br>Please replace with mzML format or pick IonQuant as the <b>Intensity extraction tool</b> in the <b>DDA Isobaric (TMT-Integrator)</b> panel of the <b>Quant</b> tab.<br>", String.join(", ", notSupportedExts)), NAME + " error", JOptionPane.WARNING_MESSAGE);
       }
       return false;
     } else if (mapGroupsToProtxml.keySet().stream().flatMap(g -> g.lcmsFiles.stream()).map(f -> StringUtils.afterLastDot(f.getPath().getFileName().toString().toLowerCase())).distinct().anyMatch(ext -> ext.endsWith("raw"))) {
@@ -80,11 +74,11 @@ public class CmdFreequant extends CmdBase {
     return true;
   }
 
-  public boolean configure(Component comp, UsageTrigger usePhilosopher, String textReportLabelfree, Map<LcmsFileGroup, Path> mapGroupsToProtxml, boolean isTMT, boolean isOpenSearch) {
+  public boolean configure(Component comp, UsageTrigger usePhilosopher, Map<LcmsFileGroup, Path> mapGroupsToProtxml) {
 
     initPreConfig();
 
-    if (!checkCompatibleFormats(comp, mapGroupsToProtxml, isTMT, isOpenSearch)) {
+    if (!checkCompatibleFormats(comp, mapGroupsToProtxml)) {
       return false;
     }
 
@@ -111,7 +105,7 @@ public class CmdFreequant extends CmdBase {
       List<String> cmd = new ArrayList<>();
       cmd.add(usePhilosopher.useBin(groupWd));
       cmd.add(PhilosopherProps.CMD_LABELFREE);
-      cmd.addAll(StringUtils.splitCommandLine(textReportLabelfree));
+      cmd.addAll(OPTIONS);
 
       for (InputLcmsFile p : group.lcmsFiles) {
         if (p.getPath().toString().toLowerCase().endsWith(".raw")) {

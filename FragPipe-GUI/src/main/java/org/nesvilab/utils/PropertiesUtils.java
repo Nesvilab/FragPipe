@@ -27,7 +27,6 @@ import java.io.PrintWriter;
 import java.io.Reader;
 import java.io.StringReader;
 import java.net.URI;
-import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -37,14 +36,15 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.nesvilab.fragpipe.Network;
 import org.nesvilab.fragpipe.exceptions.FileWritingException;
 import org.nesvilab.fragpipe.params.PropLine;
 import org.nesvilab.fragpipe.params.PropertyFileContent;
-import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -264,14 +264,13 @@ public final class PropertiesUtils {
 
     private static Properties loadPropertiesRemote(URI uri, int timeout) {
         try {
-            URLConnection connection = uri.toURL().openConnection();
-            connection.setConnectTimeout(timeout);
-            connection.setReadTimeout(timeout);
-
-            String remoteText = IOUtils.toString(connection.getInputStream(), StandardCharsets.UTF_8);
+            Optional<String> remoteText = Network.getText(uri.toString(), timeout);
+            if (!remoteText.isPresent()) {
+                return null;
+            }
 
             final Properties p = new Properties();
-            p.load(new StringReader(remoteText));
+            p.load(new StringReader(remoteText.get()));
 
             return p;
         } catch (Exception ex) {

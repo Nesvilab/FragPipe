@@ -23,6 +23,7 @@ import javax.swing.JComponent;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableModel;
+import org.nesvilab.fragpipe.theme.FragPipeTheme;
 import org.netbeans.swing.etable.ETable;
 
 /**
@@ -116,8 +117,11 @@ public class SimpleETable extends ETable {
     putClientProperty("terminateEditOnFocusLost", true);
     initModelListeners();
     initSelectionListeners();
-    setRowMargin(3);
-    setRowHeight(getRowHeight() + getRowMargin() * 2);
+    if (!FragPipeTheme.isActive()) {
+      // room above and below the text of each row; FragPipe's theme sets the height of the rows of every table
+      setRowMargin(3);
+      setRowHeight(getRowHeight() + getRowMargin() * 2);
+    }
   }
 
   public void addComponentsEnabledOnNonEmptyData(JComponent component) {

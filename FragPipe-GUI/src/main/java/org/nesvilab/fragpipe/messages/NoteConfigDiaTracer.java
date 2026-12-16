@@ -17,6 +17,7 @@
 
 package org.nesvilab.fragpipe.messages;
 
+import org.nesvilab.fragpipe.Edition;
 import org.nesvilab.fragpipe.exceptions.ValidationException;
 import java.util.StringJoiner;
 
@@ -30,6 +31,7 @@ public class NoteConfigDiaTracer implements INoteConfig {
   public static String expiryDate;
   public static boolean isValid;
   public static boolean isTooOld;
+  public static boolean isUnsupportedPlatform;
   public static Throwable ex;
 
   public NoteConfigDiaTracer(String path, String version, String license, String customer, String mode, String expiryDate, boolean isValid, boolean isTooOld, Throwable ex) {
@@ -41,12 +43,36 @@ public class NoteConfigDiaTracer implements INoteConfig {
     NoteConfigDiaTracer.expiryDate = expiryDate;
     NoteConfigDiaTracer.isValid = isValid;
     NoteConfigDiaTracer.isTooOld = isTooOld;
-    NoteConfigDiaTracer.ex = (path == null || path.trim().isEmpty() || version.trim().equalsIgnoreCase("n/a")) ? new ValidationException("DiaTracer path or version does not exist.") : null;
+    // These fields are static, so a flag left over from an earlier post would otherwise be read as
+    // the state of this one.
+    NoteConfigDiaTracer.isUnsupportedPlatform = false;
+    // Keep the caller's diagnosis when there is one. Every failure path passes a specific reason
+    // (binary missing, not a jar, spaces in the path, version probe failed); replacing it with the
+    // generic message below leaves a headless user with nothing to act on.
+    NoteConfigDiaTracer.ex = ex != null ? ex
+        : (path == null || path.trim().isEmpty() || version.trim().equalsIgnoreCase("n/a")) ? new ValidationException("DiaTracer path or version does not exist.") : null;
+  }
+
+  /**
+   * diaTracer has no build for this OS (macOS): the installation is not broken, so this state
+   * carries no exception and must not be reported as a configuration error.
+   */
+  public static NoteConfigDiaTracer unsupportedPlatform() {
+    NoteConfigDiaTracer note = new NoteConfigDiaTracer("N/A", "N/A", "N/A", "N/A", "N/A", "N/A", false, false, null);
+    NoteConfigDiaTracer.isUnsupportedPlatform = true;
+    NoteConfigDiaTracer.ex = null; // the constructor supplies a generic one when path/version are N/A
+    return note;
   }
 
   @Override
   public boolean isValid() {
-    return ex == null && !isTooOld && isValid && !path.contentEquals("N/A") && !version.contentEquals("N/A");
+    // see Edition.acceptsLicense
+    return ex == null && !isTooOld && isValid && Edition.CURRENT.acceptsLicense(license) && !path.contentEquals("N/A") && !version.contentEquals("N/A");
+  }
+
+  /** What this diaTracer reported about its version and license, for the Config tab's version line. */
+  public ToolVersionInfo versionInfo() {
+    return new ToolVersionInfo("diaTracer", version, license, customer, mode, expiryDate, isValid);
   }
 
   @Override

@@ -23,6 +23,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.swing.JTabbedPane;
@@ -43,6 +44,9 @@ import org.nesvilab.utils.StringUtils;
 public class WorkflowExporter {
 
   private static final String WORKFLOW_EXT = ".workflow";
+
+  /** The user's own paths, which the built-in workflows leave out: the FASTA file. */
+  public static final Set<String> USER_SPECIFIC_KEYS = Set.of("database.db-path");
 
   /**
    * Export all built-in workflows to the specified output directory.
@@ -95,7 +99,7 @@ public class WorkflowExporter {
         Properties uiProps = FragpipeCacheUtils.tabsSave0(tabs, false);
 
         // Remove user-specific paths that should not be in built-in workflows
-        uiProps.remove("database.db-path");
+        USER_SPECIFIC_KEYS.forEach(uiProps::remove);
 
         String desc = propsFile.getProperty(TabWorkflow.PROP_WORKFLOW_DESC, "");
 

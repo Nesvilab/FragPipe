@@ -31,6 +31,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -43,6 +44,7 @@ import org.nesvilab.fragpipe.FragpipeLocations;
 import org.nesvilab.fragpipe.api.InputLcmsFile;
 import org.nesvilab.fragpipe.api.LcmsFileGroup;
 import org.nesvilab.fragpipe.tools.tmtintegrator.QuantLabelAnnotation;
+import org.nesvilab.fragpipe.tools.tmtintegrator.TmtiConfig;
 import org.nesvilab.fragpipe.tools.tmtintegrator.TmtiConfProps;
 import org.nesvilab.fragpipe.tools.tmtintegrator.TmtiPanel;
 import org.nesvilab.utils.FileDelete;
@@ -55,11 +57,12 @@ public class CmdTmtIntegrator extends CmdBase {
   private static final Logger log = LoggerFactory.getLogger(CmdTmtIntegrator.class);
 
   public static final String NAME = "TmtIntegrator";
-  public static final String TMT_INTEGRATOR_VERSION = "6.1.3";
-  public static final String JAR_NAME = "TMT-Integrator-" + TMT_INTEGRATOR_VERSION + ".jar";
+  public static final String JAR_NAME = "tools/supporting/tmt-integrator/TMT-Integrator-*.jar";
   public static final List<String> SUPPORTED_FORMATS = Arrays.asList("mzML", "raw", "d");
   public static final String CONFIG_FN = "tmt-integrator-conf.yml";
-  public static final String CONFIG_FN_2 = "tmt-integrator-conf-unmod.yml";
+
+  /** Whether configuring keeps the tmt-report folder of an earlier run, which a resumed run that skips this step keeps. */
+  private boolean keepOutput;
 
   public CmdTmtIntegrator(boolean isRun, Path workDir) {
     super(isRun, workDir);
@@ -68,6 +71,11 @@ public class CmdTmtIntegrator extends CmdBase {
   @Override
   public String getCmdName() {
     return NAME;
+  }
+
+  /** Keeps the tmt-report folder an earlier run wrote, rather than empty it as {@link #configure} does: for a resumed run that skips this step. */
+  public void setKeepOutput(boolean keepOutput) {
+    this.keepOutput = keepOutput;
   }
 
   private boolean checkCompatibleFormats(Component comp, Map<LcmsFileGroup, Path> mapGroupsToProtxml) {
@@ -83,10 +91,10 @@ public class CmdTmtIntegrator extends CmdBase {
     return true;
   }
 
-  public boolean configure(TmtiPanel panel, boolean isDryRun, int ramGb, Map<LcmsFileGroup, Path> mapGroupsToProtxml, boolean doMsstats, Map<LcmsFileGroup, Path> groupAnnotationMap, boolean isSecondUnmodRun, int channelNum) {
+  public boolean configure(TmtiPanel panel, boolean isDryRun, int ramGb, Map<LcmsFileGroup, Path> mapGroupsToProtxml, boolean doMsstats, Map<LcmsFileGroup, Path> groupAnnotationMap, int channelNum, boolean isHyperplexing) {
     isConfigured = false;
 
-    List<Path> classpathJars = FragpipeLocations.checkToolsMissing(Stream.of(JAR_NAME));
+    List<Path> classpathJars = FragpipeLocations.checkMissing(Stream.of(JAR_NAME));
     if (classpathJars == null) {
       return false;
     }
@@ -118,19 +126,17 @@ public class CmdTmtIntegrator extends CmdBase {
               continue;
             }
             String[] parts = line.split("\\s");
-            if (parts[1].trim().equalsIgnoreCase("na")) {
+            if (parts.length < 2 || parts[1].trim().equalsIgnoreCase("na")) {
               continue;
             }
-            String[] parts2 = parts[1].trim().split("_");
+            final String sample = parts[1].trim();
+            // the condition experiment_annotation.tsv gives the sample, so the two files agree
+            final String condition = ToolingUtils.isobaricConditionReplicate(sample).condition();
 
             int fraction = 1;
             int replicate = 1;
             for (InputLcmsFile inputLcmsFile : e.getKey().lcmsFiles) {
-              if (parts2.length == 2) {
-                bw.write(FilenameUtils.getBaseName(inputLcmsFile.getPath().getFileName().toString()) + "," + fraction + "," + replicate + "," + e.getKey().name + "," + parts[0].trim() + "," + parts[1].trim() + "," + parts2[1].trim() + "\n");
-              } else {
-                bw.write(FilenameUtils.getBaseName(inputLcmsFile.getPath().getFileName().toString()) + "," + fraction + "," + replicate + "," + e.getKey().name + "," + parts[0].trim() + "," + parts[1].trim() + ",\n");
-              }
+              bw.write(FilenameUtils.getBaseName(inputLcmsFile.getPath().getFileName().toString()) + "," + fraction + "," + replicate + "," + e.getKey().name + "," + parts[0].trim() + "," + sample + "," + condition + "\n");
               ++fraction;
             }
           }
@@ -144,24 +150,14 @@ public class CmdTmtIntegrator extends CmdBase {
     }
 
     // write and check TMT-I config file
-    Path pathConf;
-    final String tmtOutDirName;
-    if (isSecondUnmodRun) {
-      tmtOutDirName = "tmt-report-unmod";   // special second run for unmodified peptides to compare
-    } else {
-      tmtOutDirName = "tmt-report";
-    }
-
-    final Path outDir = getWd().resolve(tmtOutDirName);
+    final Path outDir = getWd().resolve("tmt-report");
+    final Path pathConf = wd.resolve(CONFIG_FN);
     try {
-      if (isSecondUnmodRun) {
-        pathConf = wd.resolve(CONFIG_FN_2);
-      } else {
-        pathConf = wd.resolve(CONFIG_FN);
-      }
       Files.deleteIfExists(pathConf);
       if (!isDryRun) {
-        FileDelete.deleteFileOrFolder(outDir);
+        if (!keepOutput) {
+          FileDelete.deleteFileOrFolder(outDir);
+        }
         Files.createDirectories(outDir);
       }
       log.debug("Writing {} config file", NAME);
@@ -169,26 +165,15 @@ public class CmdTmtIntegrator extends CmdBase {
         log.debug(NAME + " config required presence of output work dir, creating: {}", pathConf.toAbsolutePath().getParent());
         Files.createDirectories(pathConf.toAbsolutePath().getParent());
       }
-      Map<String, String> conf = panel.formToConfig(outDir.toString(), panel.getSelectedLabel(), isSecondUnmodRun);
+      Map<String, String> conf = panel.formToConfig(outDir.toString(), panel.getSelectedLabel());
 
-      // sanity checks
-      String refTag = conf.get("ref_tag");
-      String refDTag = conf.get("ref_d_tag");
       boolean isTmt35 = Boolean.parseBoolean(conf.get("is_tmt_35"));
-      boolean isRealReference = Integer.parseInt(conf.get("add_Ref")) == -1;
-
-      if (isTmt35 && !refTag.contentEquals(refDTag) && (refTag.contains(refDTag) || refDTag.contains(refTag))) {
-        SwingUtils.showErrorDialog(panel, "For TMT 35-plex, the 'Ref sample tag' and 'Ref D sample tag' can't be substrings of each other.", "ERROR: ref tags overlap");
-        return false;
-      }
+      String refTag = conf.getOrDefault(TmtiConfProps.PROP_ref_tag, "");
+      String refDTag = refTag + TmtiConfig.REF_D_SUFFIX;
+      boolean isRealReference = TmtiConfProps.COMBO_ADD_REF_CHANNEL.equalsIgnoreCase(panel.getDefineReference());
 
       if (isRealReference && StringUtils.isNullOrWhitespace(refTag)) {
-        SwingUtils.showErrorDialog(panel, "'Ref sample tag' can't be empty in 'Quant (Isobaric)' tab.", "ERROR: empty ref tag");
-        return false;
-      }
-
-      if (isRealReference && isTmt35 && StringUtils.isNullOrWhitespace(refDTag)) {
-        SwingUtils.showErrorDialog(panel, "'Ref D sample tag' can't be empty in 'Quant (Isobaric)' tab.", "ERROR: empty ref D tag");
+        SwingUtils.showErrorDialog(panel, "'Ref sample tag' can't be empty in the 'Quant' tab.", "ERROR: empty ref tag");
         return false;
       }
 
@@ -196,8 +181,12 @@ public class CmdTmtIntegrator extends CmdBase {
       for (Path path : groupAnnotationMap.values()) {
         List<QuantLabelAnnotation> annotations = TmtiPanel.parseTmtAnnotationFile(path.toFile());
 
-        if (annotations.size() != channelNum) {
-          SwingUtils.showErrorDialog(panel, "Number of the samples in the annotation file does not match the number of channels in the 'label type' of the Quant (Isobaric) tab.", "ERROR: channel count mismatch");
+        int expectedChannels = isHyperplexing ? channelNum * panel.getHyperplexLabelCount() : channelNum;
+        if (annotations.size() != expectedChannels) {
+          String msg = isHyperplexing
+              ? String.format("Number of samples in the annotation file (%d) does not match the expected count (%d channels x %d hyperplexing labels = %d).", annotations.size(), channelNum, panel.getHyperplexLabelCount(), expectedChannels)
+              : "Number of the samples in the annotation file does not match the number of channels in the 'label type' of the Quant tab.";
+          SwingUtils.showErrorDialog(panel, msg, "ERROR: channel count mismatch");
           return false;
         }
 
@@ -210,27 +199,85 @@ public class CmdTmtIntegrator extends CmdBase {
       }
 
       Set<Path> filesWithoutRefChannel = new HashSet<>();
+      Map<Path, Map<String, List<QuantLabelAnnotation>>> filesWithRepeatedRefTags = new LinkedHashMap<>();
       // only check for presence of reference channels if "Define Reference is set to "Reference Sample"
-      if (TmtiConfProps.COMBO_ADD_REF_CHANNEL.equalsIgnoreCase(panel.getDefineReference())) {
-        for (Path path : groupAnnotationMap.values()) {
-          List<QuantLabelAnnotation> annotations = TmtiPanel
-              .parseTmtAnnotationFile(path.toFile());
-          if (annotations.stream().noneMatch(a -> a.getSample().contains(refTag))) {
-            filesWithoutRefChannel.add(path);
+      if (isRealReference) {
+        // Build the list of ref tags to check from the user-supplied ref_tag
+        List<String> refTagsToCheck = new ArrayList<>();
+        if (isHyperplexing) {
+          String[] labels = {"light", "medium", "heavy"};
+          String[] activeKeys = {"hyper_light_active", "hyper_medium_active", "hyper_heavy_active"};
+          for (int i = 0; i < labels.length; i++) {
+            if ("true".equalsIgnoreCase(conf.get(activeKeys[i]))) {
+              refTagsToCheck.add(labels[i] + refTag);
+              if (isTmt35) {
+                refTagsToCheck.add(labels[i] + refDTag);
+              }
+            }
           }
-          if (isTmt35 && annotations.stream().noneMatch(a -> a.getSample().contains(refDTag))) {
-            filesWithoutRefChannel.add(path);
+        } else {
+          refTagsToCheck.add(refTag);
+          if (isTmt35) {
+            refTagsToCheck.add(refDTag);
+          }
+        }
+
+        for (Path path : groupAnnotationMap.values()) {
+          List<QuantLabelAnnotation> annotations = TmtiPanel.parseTmtAnnotationFile(path.toFile());
+          for (String tag : refTagsToCheck) {
+            if (annotations.stream().noneMatch(a -> a.getSample().contains(tag))) {
+              filesWithoutRefChannel.add(path);
+            }
+          }
+          Map<String, List<QuantLabelAnnotation>> repeated = TmtiPanel.findRepeatedRefTags(
+              annotations, panel.getSelectedLabel().getReagentNames(), refTag, isTmt35);
+          if (!repeated.isEmpty()) {
+            filesWithRepeatedRefTags.put(path, repeated);
           }
         }
       }
       if (!filesWithoutRefChannel.isEmpty()) {
         String files = filesWithoutRefChannel.stream().map(Path::toString)
             .collect(Collectors.joining("\n"));
+        String tagHint;
+        if (isHyperplexing) {
+          StringBuilder sb = new StringBuilder();
+          sb.append("For hyperplexing, each annotation file must contain reference\n")
+              .append("tags for each active subplex (e.g. '").append("light").append(refTag)
+              .append("', '").append("medium").append(refTag)
+              .append("',\n'").append("heavy").append(refTag).append("'");
+          if (isTmt35) {
+            sb.append(", '").append("light").append(refDTag)
+                .append("', '").append("medium").append(refDTag)
+                .append("', '").append("heavy").append(refDTag).append("'");
+          }
+          sb.append(").");
+          tagHint = sb.toString();
+        } else {
+          tagHint = "Each annotation file must contain the reference\n"
+              + "tag (e.g. '" + refTag + "'"
+              + (isTmt35 ? " or '" + refDTag + "'" : "") + ").";
+        }
         SwingUtils.showErrorDialog(panel, "Found annotation files without reference channel\n"
             + "specified:\n" + files
-            + "\n\nOne sample name in each annotation file must start with\n"
-            + "the reference tag you set. You can change that in Quant tab, [Ref Sample Tag] text field.",
+            + "\n\n" + tagHint,
             NAME + " Config");
+        return false;
+      }
+      if (!filesWithRepeatedRefTags.isEmpty()) {
+        StringBuilder sb = new StringBuilder("More than one sample name in the same plex contains\n"
+            + "the reference tag, but TMT-Integrator needs exactly one:\n");
+        filesWithRepeatedRefTags.forEach((path, repeated) -> {
+          sb.append('\n').append(path).append('\n');
+          repeated.forEach((tag, matching) -> sb.append("  '").append(tag).append("': ")
+              .append(matching.stream().map(a -> a.getSample() + " (" + a.getLabel() + ")")
+                  .collect(Collectors.joining(", ")))
+              .append('\n'));
+        });
+        sb.append("\nRename all but one of these samples so that their names\n"
+            + "do not contain the tag, or enter a more specific\n"
+            + "'Ref sample tag' in the 'Quant' tab.");
+        SwingUtils.showErrorDialog(panel, sb.toString(), NAME + " Config");
         return false;
       }
 
@@ -259,7 +306,7 @@ public class CmdTmtIntegrator extends CmdBase {
         panel.writeConfig(bw, conf);
       }
       List<String> cmdCheck = new ArrayList<>();
-      cmdCheck.add(Fragpipe.getBinJava());
+      cmdCheck.addAll(Fragpipe.getJavaCmd());
       cmdCheck.add("-jar");
       cmdCheck.add(constructClasspathString(classpathJars));
       cmdCheck.add(pathConf.toString());
@@ -286,13 +333,14 @@ public class CmdTmtIntegrator extends CmdBase {
     }
 
     List<String> cmd = new ArrayList<>();
-    cmd.add(Fragpipe.getBinJava());
+    cmd.addAll(Fragpipe.getJavaCmd());
     cmd.add("-Xmx" + ramGb + "G");
     cmd.add("-jar");
     cmd.add(constructClasspathString(classpathJars));
     cmd.add(pathConf.toString());
+    final String psmFileName = isHyperplexing ? "psm_pair.tsv" : "psm.tsv";
     mapGroupsToProtxml.keySet().forEach(g -> {
-      cmd.add(g.outputDir(wd).resolve("psm.tsv").toString());
+      cmd.add(g.outputDir(wd).resolve(psmFileName).toString());
     });
 
     ProcessBuilder pb = new ProcessBuilder(cmd);

@@ -22,7 +22,6 @@ import java.awt.Component;
 import java.awt.Container;
 import java.awt.Desktop;
 import java.awt.Dialog;
-import java.awt.Dialog.ModalityType;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GraphicsEnvironment;
@@ -53,7 +52,6 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -78,6 +76,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.border.EmptyBorder;
+import com.formdev.flatlaf.FlatLightLaf;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.event.DocumentEvent;
@@ -88,12 +87,17 @@ import javax.swing.text.JTextComponent;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.jsoup.Jsoup;
 import org.nesvilab.fragpipe.Fragpipe;
+import org.nesvilab.fragpipe.theme.FragPipeTheme;
 import org.nesvilab.utils.swing.ContentChangedFocusAdapter;
+import org.nesvilab.utils.swing.Dialogs;
+import org.nesvilab.utils.swing.FormGroup;
 import org.nesvilab.utils.swing.GhostedTextComponent;
 import org.nesvilab.utils.swing.HtmlStyledJEditorPane;
 import org.nesvilab.utils.swing.JPanelWithEnablement;
 import org.nesvilab.utils.swing.StringRepresentable;
 import org.nesvilab.utils.swing.UiUtils;
+import org.nesvilab.utils.swing.WidthTrackingPanel;
+import org.nesvilab.utils.swing.WorkArea;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -153,6 +157,15 @@ public class SwingUtils {
     return s;
   }
 
+  /**
+   * Like {@link #wrapInScroll}, but the content is laid out as wide as the scroll pane's viewport, down to its own
+   * minimum width ({@link WidthTrackingPanel}), so that text wrapping to its width re-wraps as the window is resized
+   * rather than the content scrolling sideways.
+   */
+  public static JScrollPane wrapInScrollFollowingWidth(Component comp) {
+    return wrapInScroll(new WidthTrackingPanel(comp));
+  }
+
   public static DialogAndThread runThreadWithProgressBar(String title, Component parent,
       Runnable runnable) {
     JFrame frame = SwingUtils.findParentFrame(parent);
@@ -184,43 +197,19 @@ public class SwingUtils {
     return new DialogAndThread(dialog, thread);
   }
 
+  /** Sets FlatLaf's light look and feel, with FragPipe's theme ({@link FragPipeTheme}) on top of it. */
   public static void setLaf() {
-    /* Set the Nimbus look and feel */
-    //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-    /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-     */
     try {
-      if (OsUtils.isWindows()) {
-        // native look on windows
-        UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-      } else {
-        // nimbus otherwise
-        for (UIManager.LookAndFeelInfo info : UIManager
-            .getInstalledLookAndFeels()) {
-          if ("Nimbus".equals(info.getName())) {
-            UIManager.setLookAndFeel(info.getClassName());
-            break;
-          }
-        }
-      }
-    } catch (ClassNotFoundException | InstantiationException | IllegalAccessException | UnsupportedLookAndFeelException e1) {
-      java.util.logging.Logger.getLogger(Fragpipe.class.getName())
-          .log(java.util.logging.Level.SEVERE, null, e1);
-      log.error("Error setting LAF", e1);
+      FragPipeTheme.install();
+      FlatLightLaf.setup();
+    } catch (Exception e) {
+      log.error("Error setting FlatLaf, falling back to system LAF", e);
       try {
-        for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
-          if ("Nimbus".equals(info.getName())) {
-            UIManager.setLookAndFeel(info.getClassName());
-            break;
-          }
-        }
-      } catch (ClassNotFoundException | InstantiationException | IllegalAccessException | UnsupportedLookAndFeelException e2) {
-        java.util.logging.Logger.getLogger(Fragpipe.class.getName())
-            .log(java.util.logging.Level.SEVERE, null, e2);
-        log.error("Error setting LAF", e2);
+        UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+      } catch (Exception e2) {
+        log.error("Error setting system LAF", e2);
       }
     }
-    //</editor-fold>
   }
 
   public static class DialogAndThread {
@@ -1019,54 +1008,33 @@ public class SwingUtils {
    * use with {@link JOptionPane#showMessageDialog(Component, Object)} and the likes.
    */
   public static JScrollPane wrapInScrollForDialog(Component component) {
-    // wrap a scrollpane around the component
-    final JScrollPane scrollPane = new JScrollPane(component);
-    // make the dialog resizable
-    component.addHierarchyListener(e -> {
-      Window window = SwingUtilities.getWindowAncestor(component);
-      if (window != null) {
-        Fragpipe.decorateFrame(window);
-        window.setAlwaysOnTop(true);
-        if (window instanceof java.awt.Dialog) {
-          Dialog dialog = (Dialog) window;
-          if (!dialog.isResizable()) {
-            dialog.setResizable(true);
-          }
-          if (!dialog.isModal()) {
-            dialog.setModal(true);
-            dialog.setModalityType(ModalityType.APPLICATION_MODAL);
-          }
-        }
-      }
-    });
+    // wrap a scrollpane around the component, whose window gets FragPipe's icons, stays on top, and is modal and
+    // resizable
+    final JScrollPane scrollPane = new JScrollPane(Dialogs.asMessage(component, true));
     scrollPane.setBorder(new EmptyBorder(10, 10, 10, 10));
     return scrollPane;
   }
+
+  /** The title of the error dialogs ({@link #showErrorDialogWithStacktrace}, {@link #userShowError}). */
+  static final String ERROR_TITLE = "Error";
+  /**
+   * The most rows of an error dialog's details (a stack trace) that show before they scroll: fewer where the screen is
+   * small, and as few as the details need, down to {@link #DETAILS_MIN_ROWS}.
+   */
+  static final int DETAILS_ROWS = 18;
+  /** The fewest rows an error dialog's details take, for a message of a line or two. */
+  static final int DETAILS_MIN_ROWS = 3;
+  /** The columns of an error dialog's stack trace that show before it scrolls. */
+  static final int DETAILS_COLUMNS = 64;
 
   /**
    * Sets the uncaught exception handler for the thread this method is invoked in to a handler that
    * shows a Swing GUI message dialog with error stacktrace.
    */
   public static void setUncaughtExceptionHandlerMessageDialog(Component parent) {
-    Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
-      final String notes = ExceptionUtils.getStackTrace(e);
-
-      JPanel panel = new JPanel();
-      panel.setLayout(new BorderLayout());
-      panel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
-      panel.add(new JLabel("Something unexpected happened"), BorderLayout.PAGE_START);
-      JTextArea notesArea = new JTextArea(40, 80);
-      notesArea.setText(notes);
-      JScrollPane notesScroller = new JScrollPane();
-      notesScroller.setBorder(BorderFactory.createTitledBorder("Details: "));
-      notesScroller.setViewportView(notesArea);
-      panel.add(notesScroller, BorderLayout.CENTER);
-
-      //JOptionPane.showMessageDialog(frame, "Some error details:\n\n" + notes, "Error", JOptionPane.ERROR_MESSAGE);
-      //JOptionPane.showMessageDialog(frame, panel, "Error", JOptionPane.ERROR_MESSAGE);
-      makeDialogResizable(panel);
-      showDialog(parent, panel);
-    });
+    Thread.setDefaultUncaughtExceptionHandler((t, e) -> JOptionPane.showMessageDialog(parent,
+        Dialogs.asMessage(createUserErrorPanel(ExceptionUtils.getStackTrace(e)), true), ERROR_TITLE,
+        JOptionPane.INFORMATION_MESSAGE));
   }
 
   /**
@@ -1129,29 +1097,40 @@ public class SwingUtils {
         log.error(e.getMessage());
       }
     } else {
-      JPanel panel = new JPanel();
-      panel.setLayout(new BorderLayout());
-      panel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
-      if (content == null) {
-        content = new JLabel("Something unexpected happened (" + e.getClass().getSimpleName() + ")");
-      }
-      panel.add(content, BorderLayout.PAGE_START);
-      JTextArea notesArea = new JTextArea(40, 80);
-      if (doShowStacktrace) {
-        notesArea.setText(ExceptionUtils.getStackTrace(e));
-      } else {
-        notesArea.setText(e.getMessage());
-      }
-      JScrollPane notesScroller = new JScrollPane();
-      notesScroller.setBorder(BorderFactory.createTitledBorder("Details: "));
-      notesScroller.setViewportView(notesArea);
-      panel.add(notesScroller, BorderLayout.CENTER);
-
-      //JOptionPane.showMessageDialog(frame, "Some error details:\n\n" + notes, "Error", JOptionPane.ERROR_MESSAGE);
-      //JOptionPane.showMessageDialog(frame, panel, "Error", JOptionPane.ERROR_MESSAGE);
-      makeDialogResizable(panel);
-      showDialog(parent, panel);
+      JOptionPane.showMessageDialog(parent, Dialogs.asMessage(createErrorPanel(e, content, doShowStacktrace), true),
+          ERROR_TITLE, JOptionPane.INFORMATION_MESSAGE);
     }
+  }
+
+  /**
+   * The panel {@link #showErrorDialogWithStacktrace(Throwable, Component, JComponent, boolean)} shows: {@code content},
+   * or a line naming the exception's class, above the stack trace (or only the message) under "Details"
+   * ({@link #errorPanel}).
+   */
+  static JPanel createErrorPanel(Throwable e, JComponent content, boolean doShowStacktrace) {
+    if (content == null) {
+      content = new JLabel("Something unexpected happened (" + e.getClass().getSimpleName() + ")");
+    }
+    return errorPanel(content, doShowStacktrace ? ExceptionUtils.getStackTrace(e) : e.getMessage());
+  }
+
+  /**
+   * An error dialog's message, for a resizable option pane: {@code message}, then 12 px below, {@code details} (a
+   * stack trace, or a message) under the label "Details", in a text area of {@value #DETAILS_COLUMNS} columns and as
+   * many rows as its lines, from {@value #DETAILS_MIN_ROWS} to {@value #DETAILS_ROWS}, in its own scroll pane, capped
+   * to the screen's work area. It opens at the first line, and takes the room the window gains.
+   */
+  private static JPanel errorPanel(JComponent message, String details) {
+    final JTextArea notesArea = new JTextArea(DETAILS_ROWS, DETAILS_COLUMNS);
+    notesArea.setText(details);
+    // a row for each of its lines, the empty one after a stack trace's last line break too, so no scroll bar for it
+    notesArea.setRows(Math.max(DETAILS_MIN_ROWS, Math.min(DETAILS_ROWS, notesArea.getLineCount())));
+    notesArea.setCaretPosition(0); // setText leaves the caret at the end, where the scroll pane would open
+    final FormGroup g = new FormGroup(1);
+    g.span(message, false);
+    g.unrel().span(new JLabel("Details"), false);
+    g.spanToBottom(WorkArea.capScroll(new JScrollPane(notesArea)));
+    return g;
   }
 
 
@@ -1315,20 +1294,17 @@ public class SwingUtils {
     JOptionPane.showMessageDialog(frame, scrollPane);
   }
 
+  /**
+   * Shows an exception no code caught: its stack trace in a resizable dialog, which keeps its window's defaults
+   * otherwise (no icons of FragPipe's, not on top), unlike {@link #showErrorDialogWithStacktrace(Throwable, Component)}.
+   */
   public static void userShowError(Component frame, String stacktrace) {
-    JPanel panel = new JPanel();
-    panel.setLayout(new BorderLayout());
-    panel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
-    panel.add(new JLabel("Something unexpected happened"), BorderLayout.PAGE_START);
-    JTextArea notesArea = new JTextArea(40, 80);
-    notesArea.setText(stacktrace);
-    JScrollPane notesScroller = new JScrollPane();
-    notesScroller.setBorder(BorderFactory.createTitledBorder("Details: "));
-    notesScroller.setViewportView(notesArea);
-    panel.add(notesScroller, BorderLayout.CENTER);
-    //JOptionPane.showMessageDialog(frame, "Some error details:\n\n" + notes, "Error", JOptionPane.ERROR_MESSAGE);
-    //JOptionPane.showMessageDialog(frame, panel, "Error", JOptionPane.ERROR_MESSAGE);
-    makeDialogResizable(panel);
-    userShowDialog(frame, panel);
+    JPanel panel = Dialogs.resizable(createUserErrorPanel(stacktrace));
+    JOptionPane.showMessageDialog(frame, panel, ERROR_TITLE, JOptionPane.INFORMATION_MESSAGE);
+  }
+
+  /** The panel {@link #userShowError} shows: a line above {@code stacktrace} under "Details" ({@link #errorPanel}). */
+  static JPanel createUserErrorPanel(String stacktrace) {
+    return errorPanel(new JLabel("Something unexpected happened"), stacktrace);
   }
 }

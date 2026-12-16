@@ -17,6 +17,7 @@
 
 package org.nesvilab.fragpipe.messages;
 
+import org.nesvilab.fragpipe.Edition;
 import org.nesvilab.fragpipe.exceptions.ValidationException;
 import java.util.StringJoiner;
 
@@ -41,12 +42,22 @@ public class NoteConfigMsfragger implements INoteConfig {
     NoteConfigMsfragger.expiryDate = expiryDate;
     NoteConfigMsfragger.isValid = isValid;
     NoteConfigMsfragger.isTooOld = isTooOld;
-    NoteConfigMsfragger.ex = (path == null || path.trim().isEmpty() || version.trim().equalsIgnoreCase("n/a")) ? new ValidationException("MSFragger path or version does not exist.") : null;
+    // Keep the caller's diagnosis when there is one. Every failure path passes a specific reason
+    // (binary missing, not a jar, spaces in the path, version probe failed); replacing it with the
+    // generic message below leaves a headless user with nothing to act on.
+    NoteConfigMsfragger.ex = ex != null ? ex
+        : (path == null || path.trim().isEmpty() || version.trim().equalsIgnoreCase("n/a")) ? new ValidationException("MSFragger path or version does not exist.") : null;
   }
 
   @Override
   public boolean isValid() {
-    return ex == null && !isTooOld && isValid && !path.contentEquals("N/A") && !version.contentEquals("N/A");
+    // see Edition.acceptsLicense
+    return ex == null && !isTooOld && isValid && Edition.CURRENT.acceptsLicense(license) && !path.contentEquals("N/A") && !version.contentEquals("N/A");
+  }
+
+  /** What this MSFragger reported about its version and license, for the Config tab's version line. */
+  public ToolVersionInfo versionInfo() {
+    return new ToolVersionInfo("MSFragger", version, license, customer, mode, expiryDate, isValid);
   }
 
   @Override

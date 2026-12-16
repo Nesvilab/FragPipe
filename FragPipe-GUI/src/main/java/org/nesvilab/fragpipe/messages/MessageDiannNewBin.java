@@ -19,16 +19,17 @@ package org.nesvilab.fragpipe.messages;
 
 import java.util.StringJoiner;
 
+/**
+ * Asks for the DIA-NN executable {@link #path} to be checked: the Quant tab posts it when its DIA-NN executable
+ * field changes or is loaded, and posts the result as the sticky {@link NoteConfigDiann}
+ * ({@link org.nesvilab.fragpipe.tools.diann.DiannPanel#on(MessageDiannNewBin)}). A blank path is DIA-NN not set.
+ */
 public class MessageDiannNewBin {
 
-  public String path;
+  public final String path;
 
   public MessageDiannNewBin(String path) {
     this.path = path;
-  }
-
-  public MessageDiannNewBin() {
-    this.path = "";
   }
 
   @Override

@@ -1,0 +1,25 @@
+Unimod data (https://www.unimod.org/)
+
+  Copyright (C) 2002-2006 Unimod; this information may be copied, distributed and/or
+  modified under certain conditions, but it comes WITHOUT ANY WARRANTY; see the
+  accompanying Design Science License for more details
+
+The Design Science License is license-texts/LicenseRef-Design-Science-License.txt.
+
+In this folder:
+- unimod.obo: Unimod's release of 2025-06-17.
+- UniModData.tsv: converted by FragPipe on 2024-05-19 into a table of the modifications and comments of Skyline's
+  UniModData.cs (ProteoWizard commit 379c4cb, 2023-11-01; Apache-2.0).
+- unimod_20191002_RNAadducts.txt: added by FragPipe on 2021-10-30. Lines 30-1159 are Unimod names and masses as
+  PTM-Shepherd kept them on 2019-12-19; lines 1-29 add 28 RNA adducts and a cysteine adduct.
+
+In the tools:
+- msfragger: unimod.obo in its jar (2025-06-17).
+- msbooster: ptm_resources/unimod.obo (2025-06-17), and ptm_resources/koina_unimod_compositions.tsv, taken from
+  Koina's unimod.obo of 2022-10-20 and added on 2026-11-17.
+- philosopher: lib/obo/unimod/unimod.obo, and the Unimod terms in the ProteoWizard tables of its TPP programs.
+- fragreporter: unimod.xml in its jar. fragspeclib: data/unimod.xml.
+- ptm-shepherd and glyco-reporter: see their NOTICE files.
+- fpop-reporter: Unimod accessions and masses in fpopreporter.mod.UnimodDeltas, added on 2026-08-25.
+- fragcast: accessions, masses and compositions compiled into its programs, added on 2026-05-31.
+- fragdia: accessions, names and masses compiled into its programs, added on 2026-10-27.

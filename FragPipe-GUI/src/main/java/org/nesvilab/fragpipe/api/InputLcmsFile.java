@@ -17,35 +17,48 @@
 
 package org.nesvilab.fragpipe.api;
 
+import org.jetbrains.annotations.NotNull;
+import org.nesvilab.fragpipe.Fragpipe;
+import org.nesvilab.fragpipe.params.ThisAppProps;
+import org.nesvilab.fragpipe.tools.diann.DiannPanel;
+import org.nesvilab.fragpipe.tools.fragdia.FragDiaPanel;
+import org.nesvilab.fragpipe.tools.fragspeclib.FragSpecLibPanel;
+import org.nesvilab.utils.StringUtils;
+
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.regex.Pattern;
-import org.jetbrains.annotations.NotNull;
-import org.nesvilab.fragpipe.Fragpipe;
-import org.nesvilab.fragpipe.params.ThisAppProps;
-import org.nesvilab.fragpipe.tools.diann.DiannPanel;
-import org.nesvilab.fragpipe.tools.speclibgen.SpeclibPanel;
-import org.nesvilab.utils.StringUtils;
 
 public class InputLcmsFile implements Comparable<InputLcmsFile> {
     private final Path path;
     private final String experiment;
     private final Integer replicate;
     private final String dataType;
+    /** How FragPipe chose the data type, as the Data type cell's tooltip says; null when the data type was given. */
+    private final String dataTypeSource;
 
-    public static final String REASON_NON_ASCII = "has non-ASCII chars";
-    public static final String REASON_DOTS = "has dots";
+    /** The source of a data type that the file-name rule ({@link #guessDataType}) chose. */
+    public static final String FROM_FILE_NAME = "From file name";
     public static final String REASON_MULTIPLE_DOTS = "has multiple dots";
-    public static final String REASON_SPACES = "has spaces";
-    public static final String disallowedChars = "[^A-Za-z0-9-_ +.\\[\\]()]";
+    public static final String disallowedChars = "[^A-Za-z0-9_.\\[\\]()+\\-]";
     public static final Pattern disallowedExperimentPattern = Pattern.compile("[^A-Za-z0-9_]");
     public static final String REASON_DISALLOWED_CHARS = "has disallowed characters";
-    public static final String dirDisallowedChars = "[&.]";
+    public static final String dirDisallowedChars = "[^A-Za-z0-9_.\\[\\]()+\\-/\\\\:]";
 
+    /** @param dataType null to choose it by the file name */
     public InputLcmsFile(Path path, String experiment, Integer replicate, String dataType) {
+        this(path, experiment, replicate, dataType, null);
+    }
+
+    /**
+     * @param dataType null to choose it by the file name
+     * @param dataTypeSource how FragPipe chose the data type, or null when it was given; with a null data type, says
+     *     why the file name chose it, and is {@link #FROM_FILE_NAME} when null
+     */
+    public InputLcmsFile(Path path, String experiment, Integer replicate, String dataType, String dataTypeSource) {
         this.path = path;
         experiment = experiment != null ? experiment.trim() : ThisAppProps.DEFAULT_LCMS_EXP_NAME;
         this.experiment = disallowedExperimentPattern.matcher(experiment).replaceAll("_");
@@ -53,7 +66,9 @@ public class InputLcmsFile implements Comparable<InputLcmsFile> {
 
         if (dataType == null) {
             this.dataType = guessDataType(path);
+            this.dataTypeSource = dataTypeSource != null ? dataTypeSource : FROM_FILE_NAME;
         } else {
+            this.dataTypeSource = dataTypeSource;
             switch (dataType.trim().toLowerCase()) {
                 case "dia":
                     this.dataType = "DIA";
@@ -81,9 +96,20 @@ public class InputLcmsFile implements Comparable<InputLcmsFile> {
         this.experiment = other.experiment;
         this.replicate = other.replicate;
         this.dataType = other.dataType;
+        this.dataTypeSource = other.dataTypeSource;
     }
 
-    private String guessDataType(Path filePath) {
+    /** This file in another experiment or replicate, keeping its data type and how it was chosen. */
+    public InputLcmsFile withGroup(String experiment, Integer replicate) {
+        return new InputLcmsFile(path, experiment, replicate, dataType, dataTypeSource);
+    }
+
+    /** This file with the data type its contents decided, or by its file name when they did not decide. */
+    public InputLcmsFile withDetected(DataTypeDetector.Result detected) {
+        return new InputLcmsFile(path, experiment, replicate, detected.dataType, detected.source());
+    }
+
+    private static String guessDataType(Path filePath) {
         String fileName = filePath.toAbsolutePath().normalize().toString();
         if (fileName.toLowerCase().contains("dda")
             || fileName.contains("_Q1.")
@@ -95,6 +121,8 @@ public class InputLcmsFile implements Comparable<InputLcmsFile> {
             return "DIA";
         } else if (fileName.contains("WWA")) {
             return "DDA+";
+        } else if (filePath.getFileName() != null && filePath.getFileName().toString().endsWith(".d")) { // timsTOF .d is taken as diaPASEF unless its path says otherwise.
+            return "DIA";
         } else {
             return "DDA";
         }
@@ -129,9 +157,14 @@ public class InputLcmsFile implements Comparable<InputLcmsFile> {
     }
 
     public String getGroup() {
-        final SpeclibPanel speclibPanel = Fragpipe.getStickyStrict(SpeclibPanel.class);
         final DiannPanel diannPanel = Fragpipe.getStickyStrict(DiannPanel.class);
-        if (speclibPanel.isRun() || diannPanel.isRun()) {
+        final FragSpecLibPanel fragSpecLibPanel = Fragpipe.getStickyStrict(FragSpecLibPanel.class);
+        final FragDiaPanel fragDiaPanel = Fragpipe.getStickyStrict(FragDiaPanel.class);
+        // FragSpecLib builds a single empirical spectral library from all input files,
+        // and DIA-NN and FragDIA search a single library across all of them, so collapse every
+        // experiment/group into one (empty name -> root output dir) instead of writing
+        // per-experiment subfolders.
+        if (diannPanel.isRun() || fragSpecLibPanel.isRun() || fragDiaPanel.isRun()) {
             return "";
         }
         if (getReplicate() != null) {
@@ -167,6 +200,16 @@ public class InputLcmsFile implements Comparable<InputLcmsFile> {
         return dataType;
     }
 
+    /** How FragPipe chose the data type, such as "Detected: diaPASEF frames (MsMsType 9)"; null when it was given. */
+    public String getDataTypeSource() {
+        return dataTypeSource;
+    }
+
+    /** Whether FragPipe chose the data type, as it does when none is given. */
+    public boolean isDataTypeChosen() {
+        return dataTypeSource != null;
+    }
+
     public Path getPath() {
         return path;
     }
@@ -179,30 +222,15 @@ public class InputLcmsFile implements Comparable<InputLcmsFile> {
 
     public static Set<String> validatePath(String dir) {
         Set<String> reasons = new HashSet<>();
-        addNonNull(reasons, testIsNotAscii(dir));
-        addNonNull(reasons, testHasSpaces(dir));
         addNonNull(reasons, testDirHasNonAllowedChars(dir));
         return reasons;
     }
 
     public static Set<String> validateFilename(String fn) {
         Set<String> reasons = new HashSet<>();
-        addNonNull(reasons, testHasSpaces(fn));
         addNonNull(reasons, testHasMoreThanOneDot(fn));
         addNonNull(reasons, testHasNonAllowedChars(fn));
         return reasons;
-    }
-
-    private static String testIsNotAscii(String s) {
-        return (s != null && !StringUtils.isPureAscii(s)) ? REASON_NON_ASCII : null;
-    }
-
-    private static String testHasSpaces(String s) {
-        return (s != null && s.contains(" ")) ? REASON_SPACES : null;
-    }
-
-    private static String testHasDots(String s) {
-        return (s != null && s.contains(".")) ? REASON_DOTS : null;
     }
 
     private static String testHasMoreThanOneDot(String s) {
@@ -223,14 +251,4 @@ public class InputLcmsFile implements Comparable<InputLcmsFile> {
         return Pattern.compile(dirDisallowedChars).matcher(s).find() ? REASON_DISALLOWED_CHARS : null;
     }
 
-    public static Path renameBadFile(Path p) {
-        String oldFn = p.getFileName().toString();
-        final String replacement = "_";
-        String newFn = oldFn.replaceAll(" ", replacement);
-        if (testHasDots(newFn) != null) {
-            newFn = StringUtils.upToLastDot(newFn).replaceAll("\\.", replacement) + "." + StringUtils.afterLastDot(newFn);
-        }
-        newFn = newFn.replaceAll(disallowedChars, replacement);
-        return p.resolveSibling(newFn);
-    }
 }

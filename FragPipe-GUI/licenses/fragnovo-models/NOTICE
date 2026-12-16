@@ -1,0 +1,10 @@
+fragnovo-models 2026-12-04: models fine-tuned from the models of others
+
+Nesvilab fine-tuned the models in tools/engines/fragnovo/models from:
+- XuanjiNovo of MassNet-DDA (https://github.com/guomics-lab/MassNet-DDA), for DDA, Nonspecific_DDA,
+  Nonspecific_ddaPASEF and Nonspecific_diaPASEF. Apache-2.0.
+- RefineNovo (https://github.com/BEAM-Labs/denovo/tree/main/RefineNovo), for DIA and diaPASEF.
+  Copyright (c) 2024 PHOENIXcenter. Copyright (c) 2025 BEAM-Labs. MIT.
+
+Nesvilab changed their weights by training, and added tensors of its own: a retention-time branch, and rows for tokens
+the published models lack. License texts: license-texts/Apache-2.0.txt and license-texts/MIT.txt.

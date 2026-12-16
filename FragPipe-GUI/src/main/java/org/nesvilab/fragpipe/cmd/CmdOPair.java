@@ -19,12 +19,12 @@ package org.nesvilab.fragpipe.cmd;
 
 import org.nesvilab.fragpipe.Fragpipe;
 import org.nesvilab.fragpipe.FragpipeLocations;
+import org.nesvilab.fragpipe.PlatformBinary;
 import org.nesvilab.fragpipe.api.DotnetInfo;
 import org.nesvilab.fragpipe.api.InputLcmsFile;
 import org.nesvilab.fragpipe.api.LcmsFileGroup;
 import org.nesvilab.fragpipe.exceptions.UnexpectedException;
 import org.nesvilab.fragpipe.exceptions.ValidationException;
-import org.nesvilab.fragpipe.tabs.TabGlyco;
 import org.nesvilab.fragpipe.tools.enums.ActivationTypes;
 import org.nesvilab.fragpipe.tools.glyco.GlycoMassLoader;
 import org.nesvilab.fragpipe.tools.opair.OPairParams;
@@ -37,7 +37,6 @@ import java.io.BufferedWriter;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -51,7 +50,9 @@ import javax.swing.JOptionPane;
 public class CmdOPair  extends CmdBase {
     private static final Logger log = LoggerFactory.getLogger(CmdOPair.class);
     public static String NAME = "OPair";
-    public static final String OPAIR_FOLDER = "opair";
+    public static final String OPAIR_FOLDER = "tools/supporting/opair";
+    /** O-Pair runs with dotnet on Linux and as an .exe on Windows. */
+    public static final PlatformBinary BIN = new PlatformBinary(OPAIR_FOLDER + "/CMD.exe", OPAIR_FOLDER + "/CMD.dll");
     public static final String OPAIR_MODS_FOLDER = "Glycan_Mods";
     public static final String DEFAULT_OXO_FILE = "oxonium_filter.txt";
 
@@ -82,11 +83,11 @@ public class CmdOPair  extends CmdBase {
                         SwingUtils.showErrorDialogWithStacktrace(ex, null);
                     }
                 }
-                return false;
             }
+            return false;
         }
         
-        if (params.isSingleScanType() && (params.getActivation1().equals(ActivationTypes.HCD.getText())) || params.getActivation1().equals(ActivationTypes.CID.getText())) {
+        if (params.isSingleScanType() && (params.getActivation1().equals(ActivationTypes.HCD.getText()) || params.getActivation1().equals(ActivationTypes.CID.getText()))) {
             if (Fragpipe.headless) {
                 log.error("Single activation type must be hybrid, not HCD/CID, for O-Pair because c/z ions are required.");
             } else {
@@ -123,8 +124,7 @@ public class CmdOPair  extends CmdBase {
             }
 
             List<String> cmd = new ArrayList<>();
-            final String opair_bin = OsUtils.isUnix() ? "opair/CMD.dll" :
-                    OsUtils.isWindows() ? "opair/CMD.exe" : null;
+            final String opair_bin = OsUtils.isUnix() || OsUtils.isWindows() ? BIN.forThisPlatform() : null;
 
             if (opair_bin == null) {
                 if (Fragpipe.headless){
@@ -134,7 +134,7 @@ public class CmdOPair  extends CmdBase {
                 }return false;
             }
 
-            List<Path> t = FragpipeLocations.checkToolsMissing(Seq.of(opair_bin));
+            List<Path> t = FragpipeLocations.checkMissing(Seq.of(opair_bin));
             if (t == null || t.isEmpty()) {
                 if (Fragpipe.headless) {
                     log.error("Could not find O-Pair executable file.");
@@ -145,9 +145,8 @@ public class CmdOPair  extends CmdBase {
             }
 
             // get glycan residue and mod definition files
-            final Path dirTools = FragpipeLocations.get().getDirTools();
-            Path glycanDBfolder = Paths.get(dirTools.toString(), TabGlyco.glycanDBfolder);
-            Path modsFolder = Paths.get(dirTools.toString(), OPAIR_FOLDER, OPAIR_MODS_FOLDER);
+            Path glycanDBfolder = FragpipeLocations.get().getDirGlycanDatabases();
+            Path modsFolder = FragpipeLocations.get().path(OPAIR_FOLDER + "/" + OPAIR_MODS_FOLDER);
             Path residuesPath = glycanDBfolder.resolve(GlycoMassLoader.GLYCAN_RESIDUES_NAME);
             if (!Files.exists(residuesPath)) {
                 if (Fragpipe.headless) {
@@ -208,12 +207,21 @@ public class CmdOPair  extends CmdBase {
             cmd.add("-s " + psmPath);
             cmd.add("-o " + group.outputDir(workdir));          // output dir relative to group
 
-            ProcessBuilder pb = new ProcessBuilder(cmd);
-            pb.directory(wd.toFile());
-
-            pbis.add(PbiBuilder.from(pb));
+            pbis.add(PbiBuilder.from(opairProcess(cmd, wd)));
         }
         isConfigured = true;
         return true;
+    }
+
+    /**
+     * The O-Pair process, run from {@code wd}. O-Pair is a .NET program, so the process carries
+     * the dotnet telemetry opt-out whether it is started through the dotnet CLI (Linux) or as its
+     * own executable (Windows).
+     */
+    static ProcessBuilder opairProcess(List<String> cmd, Path wd) {
+        ProcessBuilder pb = new ProcessBuilder(cmd);
+        DotnetInfo.addTelemetryOptOut(pb);
+        pb.directory(wd.toFile());
+        return pb;
     }
 }

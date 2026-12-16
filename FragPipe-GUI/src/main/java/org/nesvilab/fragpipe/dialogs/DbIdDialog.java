@@ -104,7 +104,7 @@ public class DbIdDialog extends JDialog {
       boxPanel.add(radio);
     }
     textOther = new JTextField();
-    textOther.setToolTipText("<html>UniProt ID, similar to: UP000005640<br/>See http://www.uniprot.org/proteomes");
+    textOther.setToolTipText("<html>UniProt ID, similar to: UP000005640<br/>See https://www.uniprot.org/proteomes");
     boxPanel.add(textOther);
 
     JScrollPane scroll = new JScrollPane(boxPanel);

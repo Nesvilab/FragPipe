@@ -17,22 +17,16 @@
 
 package org.nesvilab.fragpipe.tools.fragger;
 
+import org.nesvilab.fragpipe.Edition;
 import org.nesvilab.fragpipe.Fragpipe;
 import org.nesvilab.fragpipe.FragpipeLocations;
-import org.nesvilab.fragpipe.api.Bus;
-import org.nesvilab.fragpipe.api.VersionFetcher;
 import org.nesvilab.fragpipe.exceptions.ValidationException;
-import org.nesvilab.fragpipe.messages.MessageMsfraggerUpdateAvailable;
-import org.nesvilab.fragpipe.messages.NoteConfigMsfragger;
-import org.nesvilab.utils.StringUtils;
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
+import org.nesvilab.fragpipe.tools.probe.JarProbe;
+import org.nesvilab.fragpipe.tools.probe.LicenseOutput;
 import java.nio.file.Path;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.apache.commons.lang3.JavaVersion;
 import org.apache.commons.lang3.SystemUtils;
 import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
@@ -42,9 +36,7 @@ import org.slf4j.LoggerFactory;
 public class Msfragger {
 
   private static final Logger log = LoggerFactory.getLogger(Msfragger.class);
-  public static final Pattern patternExpiryDate = Pattern.compile("Expiry date: (\\d{4}-\\d{2}-\\d{2}).");
-  public static final Pattern patternCustomer = Pattern.compile("Customer: ([^.]+).");
-  public static final Pattern patternMode = Pattern.compile("Mode: ([^.]+).");
+  private static final String NA = LicenseOutput.NA;
 
   public static Version getVersion(Path jar) throws Exception {
     // only validate Fragger version if the current Java version is 1.9 or higher
@@ -58,107 +50,25 @@ public class Msfragger {
   }
 
 
-  public static void checkUpdates(NoteConfigMsfragger m) {
-    final MsfraggerVerCmp vc = new MsfraggerVerCmp();
-    final String verLocal = m.version;
-    Thread t = new Thread(() -> {
-
-      MsfraggerVersionFetcherServer vfServer = new MsfraggerVersionFetcherServer();
-      MsfraggerVersionFetcherLocal vfLocal = new MsfraggerVersionFetcherLocal();
-      List<VersionFetcher> verFetchers = Arrays.asList(vfServer, vfLocal);
-      for (final VersionFetcher vf : verFetchers) {
-        if (vf == null) {
-          continue;
-        }
-        try {
-          final String verUpdated = vf.fetchVersion();
-          if (StringUtils.isNullOrWhitespace(verUpdated)) {
-            continue;
-          }
-          // we got a non-empty version from some version fetcher
-          if (vc.compare(verLocal, verUpdated) >= 0) {
-            continue; // our version is same or newer
-          }
-          // local version is older than the fetched version
-          String url = vf.getDownloadUrl();
-          final String manualDownloadUrl = !StringUtils.isNullOrWhitespace(url) ? url : vfLocal.getDownloadUrl();
-          Bus.post(new MessageMsfraggerUpdateAvailable(verUpdated, manualDownloadUrl));
-          break;
-        } catch (Exception ex) {
-          // no biggie
-          log.warn("Something happened while checking for MSFragger updates");
-        }
-      }
-    });
-    t.start();
-  }
-
   private static Version testJar(String jarPath) throws Exception {
-
-    String verStr = null;
-    boolean isVersionParsed = false;
-    String license = "N/A";
-    String customer = "N/A";
-    String mode = "N/A";
-    String expiryDate = "N/A";
-    boolean isValid = true;
-
+    // An academic jar is named by its version; only a commercial one is run, to check its license.
     if (!jarPath.contains("-Commercial-")) {
-      license =  "Academic";
       Matcher m = MsfraggerVerCmp.regex.matcher(jarPath);
       if (m.find()) {
-        isVersionParsed = true;
-        verStr = m.group(2);
+        return new Version(true, m.group(2), Edition.ACADEMIC_LICENSE, NA, NA, NA, true);
       }
     }
 
-    if (!isVersionParsed) {
-      Path licensePath = FragpipeLocations.locateLicense();
-      ProcessBuilder pb;
-      if (licensePath == null) {
-        pb = new ProcessBuilder(Fragpipe.getBinJava(), "-jar", jarPath);
-      } else {
-        pb = new ProcessBuilder(Fragpipe.getBinJava(), "-jar", jarPath, "--license", licensePath.toAbsolutePath().normalize().toString());
-      }
-      pb.redirectErrorStream(true);
-      Process pr = pb.start();
-      pr.waitFor(5, TimeUnit.SECONDS);
-      try (BufferedReader in = new BufferedReader(new InputStreamReader(pr.getInputStream()))) {
-        String line;
-        while ((line = in.readLine()) != null) {
-          if (line.startsWith("The license ")) {
-            license = "Commercial";
-            if (line.endsWith(" is corrupted.") || line.endsWith(" is not valid for this product.") || line.contains(" has expired.")) {
-              isValid = false;
-            } else {
-              isValid = true;
-              Matcher m1 = patternExpiryDate.matcher(line);
-              Matcher m2 = patternCustomer.matcher(line);
-              Matcher m3 = patternMode.matcher(line);
-              if (m1.find()) {
-                expiryDate = m1.group(1);
-              }
-              if (m2.find()) {
-                customer = m2.group(1);
-              }
-              if (m3.find()) {
-                mode = m3.group(1);
-              }
-            }
-          } else if (line.startsWith("No license file found.")) {
-            isValid = false;
-          }
-         
-          Matcher m = MsfraggerVerCmp.regex2.matcher(line);
-          if (m.find()) {
-            isVersionParsed = true;
-            verStr = m.group(2);
-          }
-        }
-      }
+    Path licensePath = FragpipeLocations.locateLicense();
+    List<String> cmd = new ArrayList<>(Fragpipe.getJavaCmd());
+    cmd.add("-jar");
+    cmd.add(jarPath);
+    if (licensePath != null) {
+      cmd.add("--license");
+      cmd.add(licensePath.toAbsolutePath().normalize().toString());
     }
-
-    return new Version(isVersionParsed, verStr, license, customer, mode, expiryDate, isValid);
+    return JarProbe.run(cmd, jarPath.contains("-Commercial-") ? Edition.NO_LICENSE : Edition.ACADEMIC_LICENSE,
+        MsfraggerVerCmp.regex2);
   }
 
   public static class Version {
@@ -170,8 +80,17 @@ public class Msfragger {
     public final String mode;
     public final String expiryDate;
     public final boolean isValid;
+    /**
+     * What the tool said about its license, from the first word of the sentence on
+     * ({@link LicenseOutput#message}), or why it was not asked; null when nothing was said.
+     */
+    public final String licenseMessage;
 
     public Version(boolean isVersionParsed, String version, String license, String customer, String mode, String expiryDate, boolean isValid) {
+      this(isVersionParsed, version, license, customer, mode, expiryDate, isValid, null);
+    }
+
+    public Version(boolean isVersionParsed, String version, String license, String customer, String mode, String expiryDate, boolean isValid, String licenseMessage) {
       this.isVersionParsed = isVersionParsed;
       if (version != null) {
         this.version = new DefaultArtifactVersion(version);
@@ -183,6 +102,7 @@ public class Msfragger {
       this.mode = mode;
       this.expiryDate = expiryDate;
       this.isValid = isValid;
+      this.licenseMessage = licenseMessage;
     }
   }
 }

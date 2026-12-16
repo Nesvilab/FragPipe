@@ -20,6 +20,7 @@ package org.nesvilab.fragpipe.cmd;
 import org.nesvilab.fragpipe.Fragpipe;
 import org.nesvilab.fragpipe.FragpipeLocations;
 import org.nesvilab.fragpipe.api.InputLcmsFile;
+import org.nesvilab.fragpipe.tabs.ToolsFolder;
 import org.nesvilab.fragpipe.tools.opair.OPairParams;
 import org.nesvilab.fragpipe.util.PairScans;
 import org.nesvilab.utils.SwingUtils;
@@ -59,11 +60,12 @@ public class CmdPairScans extends CmdBase {
         OPairParams params) {
         initPreConfig();
 
-        final List<Path> classpathJars = FragpipeLocations.checkToolsMissing(Seq.of(jarFragpipe.toAbsolutePath().normalize().toString()).concat(JAR_DEPS));
-        if (classpathJars == null || classpathJars.isEmpty()) {
+        final List<Path> deps = FragpipeLocations.checkMissing(Seq.of(JAR_DEPS));
+        if (deps == null || deps.isEmpty()) {
             SwingUtils.showErrorDialog(component, "Could not find " + String.join(", ", JAR_DEPS) + " for scan pairing.", "Error");
             return false;
         }
+        final List<Path> classpathJars = Seq.of(jarFragpipe.toAbsolutePath().normalize()).concat(deps).toList();
 
         List<String> sup = new ArrayList<>(SUPPORTED_FORMATS);
         if (extLibsBruker != null) {
@@ -84,9 +86,9 @@ public class CmdPairScans extends CmdBase {
         } else {
             if (lcmsFiles.stream().anyMatch(f -> f.getPath().getFileName().toString().toLowerCase().endsWith(".d"))) {
                 if (Fragpipe.headless) {
-                    log.error("When processing .d files PairScans requires native Bruker libraries. Native libraries come with MSFragger zip download, contained in ext sub-directory.");
+                    log.error("When processing .d files PairScans requires native Bruker libraries, which come with MSFragger in its ext/bruker folder. " + ToolsFolder.reinstallAdvice());
                 } else {
-                    SwingUtils.showErrorDialog(component, "When processing .d files PairScans requires native Bruker libraries. Native libraries come with MSFragger zip download, contained in ext sub-directory.", NAME + " error");
+                    SwingUtils.showErrorDialog(component, "When processing .d files PairScans requires native Bruker libraries, which come with MSFragger in its ext/bruker folder. " + ToolsFolder.reinstallAdvice(), NAME + " error");
                 }
                 return false;
             }
@@ -97,9 +99,9 @@ public class CmdPairScans extends CmdBase {
         } else {
             if (lcmsFiles.stream().anyMatch(f -> f.getPath().getFileName().toString().toLowerCase().endsWith(".raw"))) {
                 if (Fragpipe.headless) {
-                    log.error("When processing .RAW files PairScans requires native Thermo libraries. Native libraries come with MSFragger zip download, contained in ext sub-directory.");
+                    log.error("When processing .RAW files PairScans requires native Thermo libraries, which come with MSFragger in its ext/thermo folder. " + ToolsFolder.reinstallAdvice());
                 } else {
-                    SwingUtils.showErrorDialog(component, "When processing .RAW files PairScans requires native Thermo libraries. Native libraries come with MSFragger zip download, contained in ext sub-directory.", NAME + " error");
+                    SwingUtils.showErrorDialog(component, "When processing .RAW files PairScans requires native Thermo libraries, which come with MSFragger in its ext/thermo folder. " + ToolsFolder.reinstallAdvice(), NAME + " error");
                 }
                 return false;
             }
@@ -107,7 +109,7 @@ public class CmdPairScans extends CmdBase {
 
         for (InputLcmsFile lcms : lcmsFiles) {
             List<String> cmd = new ArrayList<>();
-            cmd.add(Fragpipe.getBinJava());
+            cmd.addAll(Fragpipe.getJavaCmd());
             cmd.add("-Xmx" + ramGb + "G");
             if (!brukerLib.isEmpty()) {
                 cmd.add(brukerLib);
@@ -122,7 +124,6 @@ public class CmdPairScans extends CmdBase {
             cmd.add(nThreads + "");
             cmd.add(params.getActivation1());
             cmd.add(params.getActivation2());
-            cmd.add(String.valueOf(params.isReverseScanOrder()));
             cmd.add(String.valueOf(params.isSingleScanType()));
             ProcessBuilder pb = new ProcessBuilder(cmd);
             pbis.add(PbiBuilder.from(pb));

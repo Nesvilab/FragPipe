@@ -21,10 +21,15 @@ import org.nesvilab.fragpipe.Fragpipe;
 import org.nesvilab.fragpipe.tabs.TabMsfragger;
 import org.nesvilab.fragpipe.tools.enums.ActivationTypes;
 import org.nesvilab.utils.SwingUtils;
+import org.nesvilab.utils.swing.Card;
+import org.nesvilab.utils.swing.FieldWidth;
 import org.nesvilab.utils.swing.FileChooserUtils;
 import org.nesvilab.utils.swing.FormEntry;
+import org.nesvilab.utils.swing.FormGroup;
+import org.nesvilab.utils.swing.FormLayouts;
 import org.nesvilab.utils.swing.JPanelBase;
 import org.nesvilab.utils.swing.MigUtils;
+import org.nesvilab.utils.swing.Note;
 import org.nesvilab.utils.swing.UiCheck;
 import org.nesvilab.utils.swing.UiCombo;
 import org.nesvilab.utils.swing.UiSpinnerDouble;
@@ -33,14 +38,10 @@ import org.nesvilab.utils.swing.UiText;
 import org.nesvilab.utils.swing.UiUtils;
 import java.awt.Component;
 import java.awt.ItemSelectable;
-import java.awt.image.BufferedImage;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Stream;
-import javax.imageio.ImageIO;
-import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -52,7 +53,6 @@ import org.slf4j.LoggerFactory;
 public class OPairPanel extends JPanelBase {
     private static final Logger log = LoggerFactory.getLogger(OPairPanel.class);
     private static final String PREFIX = "opair.";
-    private JPanel pTop;
     private JPanel pContent;
     private static final MigUtils mu = MigUtils.get();
     private UiCheck checkRun;
@@ -65,7 +65,6 @@ public class OPairPanel extends JPanelBase {
     private static final String PROP_minIsotope = "min_isotope_error";
     private static final String PROP_maxIsotope = "max_isotope_error";
     private static final String PROP_glycoDB = "glyco_db";
-    private static final String PROP_reverseOrder = "reverse_scan_order";
     private static final String PROP_singleScanType = "single_scan_type";
     private static final String PROP_activation1 = "activation1";
     private static final String PROP_activation2 = "activation2";
@@ -81,7 +80,6 @@ public class OPairPanel extends JPanelBase {
     private UiSpinnerInt uiSpinnerMaxIsotope;
     private UiCombo uiComboActivation1;
     private UiCombo uiComboActivation2;
-    private UiCheck uiCheckReverseScanOrder;
     private UiCheck uiCheckSingleScanType;
     private UiCheck uiCheckFilterOxonium;
     private UiSpinnerDouble uiSpinnerOxoMinInt;
@@ -106,14 +104,17 @@ public class OPairPanel extends JPanelBase {
         return PREFIX;
     }
 
+    /**
+     * The card, titled by the Run check box: "O-glycan localization (O-Pair)" (until now "Run O-Pair", its tooltip, and
+     * the box's title "O-glycan Localization (using O-Pair)"). Under it a note, which the check box has never enabled,
+     * then {@link #pContent}, which it enables, 6 px below: two columns, the scan types, Max Glycans and Allowed sites
+     * at the left, the tolerances and isotope errors at the right; then the O-Pair database, the oxonium filter with
+     * its minimum abundance, and its custom rules file. The left column and the rows under the columns share one label
+     * column.
+     */
     @Override
     protected void init() {
-        mu.layout(this, mu.lcFillXNoInsetsTopBottom());
-        mu.border(this, "O-glycan Localization (using O-Pair)");
-
-        pTop = createPanelTop();
-
-        pContent = mu.newPanel(null, mu.lcFillXNoInsetsTopBottom());
+        final Note info = createPanelTop();
 
         uiSpinnerMS2Tol = UiSpinnerDouble.builder(20.0, 1, 1000.0, 1)
                 .setFormat(new DecimalFormat("0.#")).setCols(5).create();
@@ -141,9 +142,6 @@ public class OPairPanel extends JPanelBase {
         uiComboActivation2 = UiUtils.createUiCombo(ActivationTypes.values());
         FormEntry feActivation2 = new FormEntry(PROP_activation2, "Second activation type (child scan)", uiComboActivation2);
 
-        uiCheckReverseScanOrder = UiUtils.createUiCheck("Reverse paired scan order", false);
-        uiCheckReverseScanOrder.setName(PROP_reverseOrder);
-        uiCheckReverseScanOrder.setToolTipText("Use if localization scan type (e.g., ETD) comes before search scan type (e.g., HCD)");
         uiCheckSingleScanType = UiUtils.createUiCheck("Single scan type", false);
         uiCheckSingleScanType.setName(PROP_singleScanType);
         uiCheckSingleScanType.setToolTipText("Use if only one scan type (must be hybrid activation)");
@@ -156,7 +154,7 @@ public class OPairPanel extends JPanelBase {
                 "Value is ratio of oxonium ion intensity to spectrum base peak intensity");
 
         String tooltipGlycanDBFile = "Glycan database file in Byonic or pGlyco formats (.txt or .pdb). Will use internal default O-glycan list if not provided.";
-        uiTextOGlycanDBFile = UiUtils.uiTextBuilder().cols(85).create();
+        uiTextOGlycanDBFile = FieldWidth.set(UiUtils.uiTextBuilder().cols(85).create(), FieldWidth.FILL);
         FormEntry feGlycanDBFile = mu.feb(PROP_glycoDB, uiTextOGlycanDBFile)
                 .label("O-Pair database").tooltip(tooltipGlycanDBFile).create();
 
@@ -165,7 +163,7 @@ public class OPairPanel extends JPanelBase {
                 .label("Allowed sites").tooltip("Allowed residues. Default: ST").create();
 
         String tooltipOxoniumFilterFile = "(Optional) Load custom oxonium filter rules from file. Will use default filtering rules if not provided.";
-        uiTextOxoRuleFile = UiUtils.uiTextBuilder().cols(59).create();
+        uiTextOxoRuleFile = FieldWidth.set(UiUtils.uiTextBuilder().cols(59).create(), FieldWidth.FILL);
         List<FileFilter> oxoFilters = new ArrayList<>();
         FileFilter oxoFilter = new FileNameExtensionFilter("Oxonium filtering rules file (tsv)", "tsv");
         oxoFilters.add(oxoFilter);
@@ -183,48 +181,46 @@ public class OPairPanel extends JPanelBase {
                     }
                 });
 
-        mu.add(pContent, feActivation1.label(), mu.ccR());
-        mu.add(pContent, feActivation1.comp);
-        mu.add(pContent, feActivation2.label(), mu.ccR());
-        mu.add(pContent, feActivation2.comp);
-        mu.add(pContent, uiCheckReverseScanOrder);
-        mu.add(pContent, uiCheckSingleScanType).pushX().wrap();
+        // the scan types (Single scan type 16 px after the second), Max Glycans and Allowed sites at the left; the
+        // tolerances and isotope errors at the right
+        final FormGroup left = new FormGroup(1);
+        left.row(feActivation1);
+        left.row(feActivation2, uiCheckSingleScanType);
+        left.gapBefore(uiCheckSingleScanType, "para");
+        final JLabel labelAllowedSites = feAllowedSites.label();
+        left.row(feMaxGlycans, labelAllowedSites, feAllowedSites.comp);
+        left.gapBefore(labelAllowedSites, "para");
+        final FormGroup right = new FormGroup(1);
+        right.row(feMS1SpectraTol);
+        right.row(feMS2SpectraTol);
+        final JLabel labelMaxIsotope = feMaxIsotope.label();
+        right.row(feMinIsotope, labelMaxIsotope, feMaxIsotope.comp);
+        right.gapBefore(labelMaxIsotope, "para");
 
-        mu.add(pContent, feMS2SpectraTol.label(), mu.ccR());
-        mu.add(pContent, feMS2SpectraTol.comp);
-        mu.add(pContent, feMinIsotope.label(), mu.ccR());
-        mu.add(pContent, feMinIsotope.comp);
-        mu.add(pContent, feMaxIsotope.label(), mu.ccR());
-        mu.add(pContent, feMaxIsotope.comp).wrap();
+        // then the files, across the card: the O-Pair database; the oxonium filter, with the minimum abundance it
+        // applies beside it; the custom oxonium filtering rules
+        final FormGroup content = new FormGroup(1);
+        content.span(FormLayouts.columns(left, right));
+        content.unrel().row(feGlycanDBFile);
+        content.row(FormGroup.label(uiCheckFilterOxonium), feOxoMinInt.label(), feOxoMinInt.comp);
+        content.row(feOxoFiltersFile, btnBrosweOxoRuleFile);
+        FormGroup.alignLabels(left, content);
+        pContent = content;
 
-        mu.add(pContent, feMS1SpectraTol.label(), mu.ccR());
-        mu.add(pContent, feMS1SpectraTol.comp);
-        mu.add(pContent, feMaxGlycans.label(), mu.ccR());
-        mu.add(pContent, feMaxGlycans.comp);
-        mu.add(pContent, feAllowedSites.label(), mu.ccR());
-        mu.add(pContent, feAllowedSites.comp).wrap();
-
-        mu.add(pContent, feGlycanDBFile.label()).split().spanX();
-        mu.add(pContent, feGlycanDBFile.comp).wrap();
-
-        mu.add(pContent, uiCheckFilterOxonium);
-        mu.add(pContent, feOxoFiltersFile.label()).split().spanX();
-        mu.add(pContent, btnBrosweOxoRuleFile);
-        mu.add(pContent, feOxoFiltersFile.comp).wrap();
-        mu.add(pContent, feOxoMinInt.label(), mu.ccR());
-        mu.add(pContent, feOxoMinInt.comp);
-
-        mu.add(this, pTop).growX().wrap();
-        mu.add(this, pContent).growX().wrap();
+        // the note, then what the run check box enables 6 px below it: the note stays enabled, as beside the check box
+        final FormGroup block = new FormGroup(1);
+        block.span(info);
+        block.span(pContent);
+        final Card card = new Card(checkRun);
+        card.add(block);
+        FormLayouts.fill(this, card);
     }
 
-    private JPanel createPanelTop() {
-
-        JPanel p = mu.newPanel(null, mu.lcFillXNoInsetsTopBottom());
-
-        checkRun = new UiCheck("Run O-Pair", null, false);
+    /** The Run check box, the card's title, and the note under it, which it does not enable. */
+    private Note createPanelTop() {
+        checkRun = new UiCheck("O-glycan localization (O-Pair)", null, false);
+        checkRun.setToolTipText("Run O-Pair"); // its text until it titled the card
         checkRun.setName("run-opair");
-        JLabel info = new JLabel("<html>O-glycan localization with O-Pair. Requires <b>paired scan data</b>.");
 
         checkRun.addActionListener(e -> {
             if (isRun()) {
@@ -233,18 +229,8 @@ public class OPairPanel extends JPanelBase {
             }
         });
 
-        JLabel imageLabel = new JLabel();
-        try {
-            BufferedImage image = ImageIO.read(Objects.requireNonNull(getClass().getResource("/org/nesvilab/fragpipe/icons/icon-opair-120.png")));
-            imageLabel = new JLabel(new ImageIcon(image));
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-
-        mu.add(p, checkRun).split(2);
-        mu.add(p, info).gapLeft("80px");
-        mu.add(p, imageLabel, mu.ccR()).wrap();
-        return p;
+        // the title names the tool now; the icon keeps the old text
+        return new Note("Requires <b>paired scan data</b>.", "O-glycan localization with O-Pair. Requires paired scan data.");
     }
 
     public boolean isRun() {
@@ -266,7 +252,6 @@ public class OPairPanel extends JPanelBase {
         params.setMinIsotope(uiSpinnerMinIsotope.getActualValue());
         params.setMaxIsotope(uiSpinnerMaxIsotope.getActualValue());
         params.setOglycanDB(uiTextOGlycanDBFile.getNonGhostText());
-        params.setReverseScanOrder(uiCheckReverseScanOrder.isSelected());
         params.setSingleScanType(uiCheckSingleScanType.isSelected());
         params.setActivation1((String) uiComboActivation1.getSelectedItem());
         params.setActivation2((String) uiComboActivation2.getSelectedItem());

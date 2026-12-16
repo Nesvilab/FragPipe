@@ -22,6 +22,7 @@ import org.nesvilab.fragpipe.exceptions.ValidationException;
 import org.nesvilab.utils.ProcessUtils;
 import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 import org.slf4j.LoggerFactory;
+import java.util.Map;
 import java.util.StringJoiner;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -29,6 +30,15 @@ import java.util.regex.Pattern;
 public class DotnetInfo {
 
     public static final String COMMAND = "dotnet";
+    /**
+     * Environment that keeps the .NET CLI from reporting telemetry to Microsoft, printing its logo
+     * and running its first-use setup. Every dotnet process FragPipe starts carries it, in every
+     * edition; see {@link #addTelemetryOptOut(ProcessBuilder)}.
+     */
+    public static final Map<String, String> TELEMETRY_OPT_OUT = Map.of(
+            "DOTNET_CLI_TELEMETRY_OPTOUT", "1",
+            "DOTNET_NOLOGO", "1",
+            "DOTNET_SKIP_FIRST_TIME_EXPERIENCE", "1");
     private static final org.slf4j.Logger log = LoggerFactory.getLogger(DotnetInfo.class);
     private String command;
     private DefaultArtifactVersion version;
@@ -69,9 +79,24 @@ public class DotnetInfo {
         return version;
     }
 
-    private static DefaultArtifactVersion tryGetVersion(String cmd) throws UnexpectedException, ValidationException {
+    /**
+     * Adds {@link #TELEMETRY_OPT_OUT} to the environment of {@code pb}, modifying {@code pb}; the
+     * rest of its environment is left as it was.
+     */
+    public static void addTelemetryOptOut(ProcessBuilder pb) {
+        pb.environment().putAll(TELEMETRY_OPT_OUT);
+    }
+
+    /** The {@code dotnet --info} probe behind {@link #fromCommand(String)}, with the telemetry opt-out. */
+    static ProcessBuilder versionCommand(String cmd) {
         ProcessBuilder pb = new ProcessBuilder(cmd, "--info");
+        addTelemetryOptOut(pb);
         pb.redirectErrorStream(true);
+        return pb;
+    }
+
+    private static DefaultArtifactVersion tryGetVersion(String cmd) throws UnexpectedException, ValidationException {
+        ProcessBuilder pb = versionCommand(cmd);
 
         String printed;
         log.debug("Trying to check dotnet version: {}", String.join(" ", pb.command()));

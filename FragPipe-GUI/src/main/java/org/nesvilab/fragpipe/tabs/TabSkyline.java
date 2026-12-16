@@ -18,11 +18,10 @@
 package org.nesvilab.fragpipe.tabs;
 
 import org.nesvilab.fragpipe.tools.skyline.SkylinePanel;
+import org.nesvilab.utils.swing.FormLayouts;
 import org.nesvilab.utils.swing.JPanelWithEnablement;
-import org.nesvilab.utils.swing.MigUtils;
 
 public class TabSkyline extends JPanelWithEnablement {
-  private static MigUtils mu = MigUtils.get();
   public static final String TAB_PREFIX = "skyline.";
   private SkylinePanel panelSkyline;
 
@@ -35,10 +34,11 @@ public class TabSkyline extends JPanelWithEnablement {
   }
 
   private void init() {
-    mu.layout(this).fillX();
+    // the page: the Skyline card, as wide as the page
+    setLayout(FormLayouts.page());
 
     panelSkyline = new SkylinePanel();
 
-    mu.add(this, panelSkyline).growX().wrap();
+    add(panelSkyline);
   }
 }

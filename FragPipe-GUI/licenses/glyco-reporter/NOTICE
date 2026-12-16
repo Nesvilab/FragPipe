@@ -1,0 +1,10 @@
+GlycoReporter 0.3.2: third-party notices
+
+glycoreporter/glyco/unimod_glycans.txt holds accessions, masses, compositions and names of glycan modifications of
+Unimod (https://www.unimod.org/). GlycoReporter added each glycan's composition in FragPipe's notation on 2026-06-15.
+
+  Copyright (C) 2002-2006 Unimod; this information may be copied, distributed and/or
+  modified under certain conditions, but it comes WITHOUT ANY WARRANTY; see the
+  accompanying Design Science License for more details
+
+The Design Science License is license-texts/LicenseRef-Design-Science-License.txt.

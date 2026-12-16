@@ -1,0 +1,125 @@
+# Checks components.json against the FragPipe-tools releases, and the versions that the license lists and NOTICEs the
+# repository keeps name, when a push changes components.json, FragPipe-GUI/licenses/, lib/licenses/ or the list of the
+# GUI's libraries (lib/THIRD-PARTY-LICENSES.txt and lib/THIRD-PARTY-LICENSES-jars.txt).
+# The verify job: fetchTools downloads every pinned asset for Windows and Linux, academic and commercial, and checks
+# its sha256. A wrong or missing sha256 fails the run, and the log prints the actual value to paste into
+# components.json. An asset with no sha256, such as the placeholder <sha256> of a commercial build
+# FragPipe-tools does not publish yet, that its release does not have is not released yet: it is
+# listed as a warning and does not fail the run (fetchTools -PskipUnreleased). The downloads are
+# cached for release.yml (see .github/actions/tools-setup). The path filters below are the workflow's, not a job's, so
+# it also runs on a push that changes only FragPipe-GUI/licenses/, lib/licenses/ or the list of the libraries.
+# The headers job: the lists of what a component bundles (THIRD-PARTY-LICENSES.txt) and the NOTICEs kept for one, in
+# FragPipe-GUI/licenses/ and lib/licenses/, name in their first line the version they were made or checked for, the
+# list of the libraries names the jar of batmass-io it was made for, and the package build fails while one names another
+# than components.json pins. gradlew checkLicenseHeaders fails then,
+# naming each with the command that fixes it, so a tool update that leaves one behind shows as a failing check on its
+# pull request, and a push of the fix turns it green. It reads this checkout alone: no secret, no download.
+# Only Nesvilab/FragPipe-dev, which holds the packager GitHub App's secrets, runs the checks. tool-updates.yml starts
+# them by hand on the branches it pushes, since GitHub starts no workflow for a push made with github.token.
+name: Verify components
+
+on:
+  push:
+    # Branches only: tag pushes skip path filters and would always run.
+    branches:
+      - '**'
+    paths:
+      - components.json
+      - FragPipe-GUI/licenses/**
+      - lib/licenses/**
+      - lib/THIRD-PARTY-LICENSES.txt
+      - lib/THIRD-PARTY-LICENSES-jars.txt
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.repository == 'Nesvilab/FragPipe-dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # A newer push of components.json replaces the check of an older one.
+    concurrency:
+      group: verify-components-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Set up fetchTools
+        id: tools
+        uses: ./.github/actions/tools-setup
+        with:
+          client-id: ${{ secrets.PACKAGER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PACKAGER_APP_PRIVATE_KEY }}
+
+      # Every platform and edition is fetched, also after one fails, so one run lists every wrong
+      # sha256. fetchTools unpacks into tools/ of this checkout, which nothing uses afterwards. An
+      # asset not released yet is skipped, and listed once as a warning.
+      - name: Fetch every asset
+        working-directory: FragPipe-GUI
+        env:
+          GITHUB_TOKEN: ${{ steps.tools.outputs.token }}
+        run: |
+          set -o pipefail
+          failed=()
+          for platform in windows linux; do
+            for edition in academic commercial; do
+              if ! sh gradlew fetchTools -Pplatform="$platform" -Pedition="$edition" -PskipUnreleased=true 2>&1 \
+                  | tee "$RUNNER_TEMP/fetch-$platform-$edition.log"; then
+                failed+=("$platform $edition")
+              fi
+            done
+          done
+          # FetchToolsTask.UNRELEASED starts each such line.
+          { grep -h -o 'Not released yet, so not fetched.*' "$RUNNER_TEMP"/fetch-*.log || true; } | sort -u \
+            | while IFS= read -r line; do echo "::warning::$line"; done
+          for f in "${failed[@]}"; do
+            echo "::error::fetchTools failed for $f. Its output above names each asset whose sha256 does not match, with the actual value."
+          done
+          if [ ${#failed[@]} -gt 0 ]; then
+            exit 1
+          fi
+
+      - name: Save tools cache
+        uses: ./.github/actions/tools-cache-save
+        with:
+          cache-key: ${{ steps.tools.outputs.cache-key }}
+          restored: ${{ steps.tools.outputs.restored }}
+
+  headers:
+    if: github.repository == 'Nesvilab/FragPipe-dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # A newer push replaces the check of an older one.
+    concurrency:
+      group: verify-license-headers-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+
+      # Licenses.staleHeaders (buildSrc) checks the packages of every platform and edition; the failure names each
+      # stale list or NOTICE with the command that fixes it.
+      - name: Check the versions the license lists and NOTICEs name
+        working-directory: FragPipe-GUI
+        run: |
+          if ! sh gradlew checkLicenseHeaders; then
+            echo "::error::A license list or NOTICE in FragPipe-GUI/licenses/, lib/licenses/ or lib/ names another version than components.json pins, so the package build fails. The output above names each with the command that fixes it; commit the result to this branch."
+            exit 1
+          fi

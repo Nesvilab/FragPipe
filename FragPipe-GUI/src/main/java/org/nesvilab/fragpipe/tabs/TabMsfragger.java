@@ -17,25 +17,10 @@
 
 package org.nesvilab.fragpipe.tabs;
 
-import static org.nesvilab.fragpipe.tools.fragger.MsfraggerParams.ACTIVATION_TYPES;
-import static org.nesvilab.fragpipe.tools.fragger.MsfraggerParams.ACTIVATION_TYPE_ALL;
-import static org.nesvilab.fragpipe.tools.fragger.MsfraggerParams.ACTIVATION_TYPE_CID;
-import static org.nesvilab.fragpipe.tools.fragger.MsfraggerParams.ACTIVATION_TYPE_ECD;
-import static org.nesvilab.fragpipe.tools.fragger.MsfraggerParams.ACTIVATION_TYPE_ETD;
-import static org.nesvilab.fragpipe.tools.fragger.MsfraggerParams.ACTIVATION_TYPE_HCD;
-import static org.nesvilab.fragpipe.tools.fragger.MsfraggerParams.ANALYZER_TYPES;
-import static org.nesvilab.fragpipe.tools.fragger.MsfraggerParams.ANALYZER_TYPE_ALL;
-import static org.nesvilab.fragpipe.tools.fragger.MsfraggerParams.ANALYZER_TYPE_ASTMS;
-import static org.nesvilab.fragpipe.tools.fragger.MsfraggerParams.ANALYZER_TYPE_FTMS;
-import static org.nesvilab.fragpipe.tools.fragger.MsfraggerParams.ANALYZER_TYPE_ITMS;
-import static org.nesvilab.fragpipe.tools.fragger.MsfraggerParams.GLYCO_OPTIONS;
-import static org.nesvilab.fragpipe.tools.fragger.MsfraggerParams.GLYCO_OPTION_labile;
-import static org.nesvilab.fragpipe.tools.fragger.MsfraggerParams.GLYCO_OPTION_nglycan;
-import static org.nesvilab.fragpipe.tools.fragger.MsfraggerParams.GLYCO_OPTION_off;
-import static org.nesvilab.fragpipe.tools.fragger.MsfraggerParams.PROP_group_variable;
-import static org.nesvilab.fragpipe.tools.fragger.MsfraggerParams.PROP_mass_offsets_detailed;
-import static org.nesvilab.fragpipe.util.MassOffsetUtils.floatArrToString;
+import static org.nesvilab.fragpipe.tools.fragger.MsfraggerParams.*;
 
+import com.formdev.flatlaf.FlatClientProperties;
+import com.formdev.flatlaf.util.UIScale;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
@@ -47,6 +32,8 @@ import java.awt.event.HierarchyEvent;
 import java.awt.event.HierarchyListener;
 import java.awt.event.ItemEvent;
 import java.awt.image.BufferedImage;
+import java.io.BufferedReader;
+import java.io.FileReader;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.file.Path;
@@ -67,6 +54,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -77,6 +65,7 @@ import javax.swing.DefaultCellEditor;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
@@ -86,32 +75,31 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.SwingUtilities;
 import javax.swing.border.LineBorder;
-import javax.swing.border.TitledBorder;
 import javax.swing.filechooser.FileFilter;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.TableCellEditor;
-import net.miginfocom.layout.CC;
-import net.miginfocom.layout.LC;
-import net.miginfocom.swing.MigLayout;
 import org.apache.commons.lang3.ArrayUtils;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 import org.jooq.lambda.Seq;
+import org.nesvilab.fragpipe.Features;
 import org.nesvilab.fragpipe.Fragpipe;
 import org.nesvilab.fragpipe.api.Bus;
 import org.nesvilab.fragpipe.api.FragpipeCacheUtils;
 import org.nesvilab.fragpipe.api.ModsTable;
 import org.nesvilab.fragpipe.api.ModsTableModel;
 import org.nesvilab.fragpipe.api.SearchTypeProp;
-import org.nesvilab.fragpipe.dialogs.DetailedOffsetEditDialog;
+import org.nesvilab.fragpipe.dialogs.GlycanEditorUi;
+import org.nesvilab.fragpipe.dialogs.MassOffsetsEditorDialog;
 import org.nesvilab.fragpipe.messages.MessageMsfraggerParamsUpdate;
 import org.nesvilab.fragpipe.messages.MessagePrecursorSelectionMode;
 import org.nesvilab.fragpipe.messages.MessageSearchType;
 import org.nesvilab.fragpipe.messages.MessageValidityMassCalibration;
-import org.nesvilab.fragpipe.messages.NoteConfigDbsplit;
 import org.nesvilab.fragpipe.messages.NoteConfigMsfragger;
 import org.nesvilab.fragpipe.params.Props.Prop;
 import org.nesvilab.fragpipe.params.ThisAppProps;
+import org.nesvilab.fragpipe.theme.FragPipeTheme;
+import org.nesvilab.fragpipe.theme.Spacing;
 import org.nesvilab.fragpipe.tools.enums.CleavageType;
 import org.nesvilab.fragpipe.tools.enums.FraggerOutputType;
 import org.nesvilab.fragpipe.tools.enums.FraggerPrecursorMassMode;
@@ -119,21 +107,38 @@ import org.nesvilab.fragpipe.tools.enums.IntensityTransform;
 import org.nesvilab.fragpipe.tools.enums.MassTolUnits;
 import org.nesvilab.fragpipe.tools.enums.PrecursorMassTolUnits;
 import org.nesvilab.fragpipe.tools.enums.RemovePrecursorPeak;
+import org.nesvilab.fragpipe.tools.fragger.CommonMods;
+import org.nesvilab.fragpipe.tools.fragger.CommonModsCombo;
 import org.nesvilab.fragpipe.tools.fragger.EnzymeProvider;
+import org.nesvilab.fragpipe.tools.fragger.LegacyMassOffsets;
+import org.nesvilab.fragpipe.tools.fragger.MassOffsetRow;
+import org.nesvilab.fragpipe.tools.fragger.MassOffsetSearch;
+import org.nesvilab.fragpipe.tools.fragger.MassOffsetsCheck;
+import org.nesvilab.fragpipe.tools.fragger.MassOffsetsField;
+import org.nesvilab.fragpipe.tools.fragger.MassOffsetsFile;
 import org.nesvilab.fragpipe.tools.fragger.Mod;
 import org.nesvilab.fragpipe.tools.fragger.MsfraggerEnzyme;
 import org.nesvilab.fragpipe.tools.fragger.MsfraggerParams;
+import org.nesvilab.fragpipe.tools.fragger.OffsetSites;
+import org.nesvilab.fragpipe.tools.glyco.GlycanDefinitionsCheck;
 import org.nesvilab.fragpipe.util.MassOffsetUtils;
 import org.nesvilab.fragpipe.util.SDRFtable;
 import org.nesvilab.utils.MapUtils;
 import org.nesvilab.utils.StringUtils;
 import org.nesvilab.utils.SwingUtils;
+import org.nesvilab.utils.swing.Card;
 import org.nesvilab.utils.swing.DocumentFilters;
+import org.nesvilab.utils.swing.FieldWidth;
 import org.nesvilab.utils.swing.FileChooserUtils;
 import org.nesvilab.utils.swing.FileNameEndingFilter;
 import org.nesvilab.utils.swing.FormEntry;
+import org.nesvilab.utils.swing.FormGroup;
+import org.nesvilab.utils.swing.FormLayouts;
+import org.nesvilab.utils.swing.GroupHeader;
+import org.nesvilab.utils.swing.HeaderGrid;
 import org.nesvilab.utils.swing.JPanelBase;
 import org.nesvilab.utils.swing.MigUtils;
+import org.nesvilab.utils.swing.Note;
 import org.nesvilab.utils.swing.UiCheck;
 import org.nesvilab.utils.swing.UiCombo;
 import org.nesvilab.utils.swing.UiSpinnerDouble;
@@ -160,14 +165,13 @@ public class TabMsfragger extends JPanelBase {
       "Mass delta (editable)", "Max occurrences (editable)"};
   private static final String[] TABLE_FIX_MODS_COL_NAMES = {"Enabled", "Site",
       "Mass delta (editable)"};
-  public static final String[] TABLE_OFFSET_COL_NAMES = {"Mass", "Sites", "Diagnostic ions", "Peptide remainders", "Fragment remainders"};
   private static final String PROP_misc_adjust_precurosr_mass = "misc.adjust-precursor-mass";
   private static final String PROP_misc_slice_db = "misc.slice-db";
   private static final String PROP_misc_ram = "misc.ram";
   private static final String PROP_misc_fragger_remove_precursor_range_lo = "misc.fragger.remove-precursor-range-lo";
   private static final String PROP_misc_fragger_remove_precursor_range_hi = "misc.fragger.remove-precursor-range-hi";
-  private static final String PROP_misc_fragger_digest_mass_lo = "misc.fragger.digest-mass-lo";
-  private static final String PROP_misc_fragger_digest_mass_hi = "misc.fragger.digest-mass-hi";
+  private static final String PROP_misc_fragger_precursor_mz_lo = "misc.fragger.precursor-mz-lo";
+  private static final String PROP_misc_fragger_precursor_mz_hi = "misc.fragger.precursor-mz-hi";
   private static final String PROP_misc_fragger_clear_mz_lo = "misc.fragger.clear-mz-lo";
   private static final String PROP_misc_fragger_clear_mz_hi = "misc.fragger.clear-mz-hi";
   private static final String PROP_misc_fragger_precursor_charge_lo = "misc.fragger.precursor-charge-lo";
@@ -180,11 +184,8 @@ public class TabMsfragger extends JPanelBase {
   private static final Map<String, Function<String, String>> CONVERT_TO_GUI;
   private static final String[] CALIBRATE_LABELS = {"None", "Mass calibration", "Mass calibration, parameter optimization"};
   private static final String[] MASS_DIFF_TO_VAR_MOD = {"No", "Yes, keep delta mass", "Yes, remove delta mass"};
-  private static final String[] GROUP_VARIABLE = {"None", "Number of enzymatic termini", "Protein evidence from FASTA file"};
   private static final String[] DEISOTOPE = {"No", "Yes", "Yes, use charge 1 and 2 for undeisotoped peaks"};
   private static final int[] MASS_DIFF_TO_VAR_MOD_MAP = {0, 2, 1};
-  private static final List<String> GLYCO_OPTIONS_UI = Arrays
-      .asList(GLYCO_OPTION_off, GLYCO_OPTION_nglycan, GLYCO_OPTION_labile);
   private static final List<String> ACTIVATION_TYPES_UI = Arrays
           .asList(ACTIVATION_TYPE_ALL, ACTIVATION_TYPE_HCD, ACTIVATION_TYPE_ETD, ACTIVATION_TYPE_CID, ACTIVATION_TYPE_ECD);
   private static final List<String> ANALYZER_TYPES_UI = Arrays.asList(ANALYZER_TYPE_ALL, ANALYZER_TYPE_FTMS, ANALYZER_TYPE_ITMS, ANALYZER_TYPE_ASTMS);
@@ -208,12 +209,14 @@ public class TabMsfragger extends JPanelBase {
   }
 
   public static final List<MsfraggerEnzyme> ENZYMES = new EnzymeProvider().get();
+  // Enzymes that should automatically switch the digestion to non-specific cleavage when selected from the dropdown.
+  private static final Set<String> ENZYMES_FORCING_NONSPECIFIC = new HashSet<>(Arrays.asList("nonspecific", "HTA"));
   private static String[] PROPS_MISC = {
       PROP_misc_adjust_precurosr_mass,
       PROP_misc_slice_db,
       PROP_misc_ram,
-      PROP_misc_fragger_digest_mass_lo,
-      PROP_misc_fragger_digest_mass_hi,
+      PROP_misc_fragger_precursor_mz_lo,
+      PROP_misc_fragger_precursor_mz_hi,
       PROP_misc_fragger_remove_precursor_range_lo,
       PROP_misc_fragger_remove_precursor_range_hi,
       PROP_misc_fragger_clear_mz_lo,
@@ -223,6 +226,15 @@ public class TabMsfragger extends JPanelBase {
   };
 
   UiCombo uiComboMassDiffToVariableMod;
+
+  /** Width of every number field on this tab, in digits: room for the values the built-in workflows set ("5,000"). */
+  private static final int DIGITS = 6;
+  private static final String LOAD_RULES_TOOLTIP = "<html>Load one of default definitions of enzyme cleavage rules.\n"
+      + "You can still edit the name and rules manually after loading.\n"
+      + "<b>Note about custom enzymes:</b> To use an enzyme not listed in\n"
+      + "the digestion rules drop-down menu, enter the custom cleavage rules\n"
+      + "but be sure to set the enzyme's 'Name' field to 'nonspecific'.\n"
+      + "Select 'ENZYMATIC' from the 'Cleavage' drop-down menu.";
 
   private static String itos(int i) {
     return Integer.toString(i);
@@ -238,14 +250,6 @@ public class TabMsfragger extends JPanelBase {
     CONVERT_TO_FILE.put(MsfraggerParams.PROP_write_mzbin_all, s -> itos(Boolean.parseBoolean(s) ? 1 : 0));
     CONVERT_TO_FILE.put(MsfraggerParams.PROP_mass_diff_to_variable_mod, s -> itos(
         MASS_DIFF_TO_VAR_MOD_MAP[ArrayUtils.indexOf(MASS_DIFF_TO_VAR_MOD, s)]));
-    CONVERT_TO_FILE.put(MsfraggerParams.PROP_group_variable, s -> {
-      for (int i = 0; i < GROUP_VARIABLE.length; ++i) {
-        if (s.equalsIgnoreCase(GROUP_VARIABLE[i])) {
-          return itos(i);
-        }
-      }
-      return "0";
-    });
     CONVERT_TO_FILE.put(MsfraggerParams.PROP_deisotope, s -> {
       for (int i = 0; i < DEISOTOPE.length; ++i) {
         if (s.equalsIgnoreCase(DEISOTOPE[i])) {
@@ -277,6 +281,7 @@ public class TabMsfragger extends JPanelBase {
     CONVERT_TO_FILE.put(MsfraggerParams.PROP_intensity_transform, s -> itos(
         IntensityTransform.get(s)));
     CONVERT_TO_FILE.put(MsfraggerParams.PROP_check_spectral_files, s -> itos(Boolean.parseBoolean(s) ? 1 : 0));
+    CONVERT_TO_FILE.put(MsfraggerParams.PROP_combine_ms3, s -> itos(Boolean.parseBoolean(s) ? 1 : 0));
     CONVERT_TO_FILE.put(MsfraggerParams.PROP_reuse_dia_fragment_peaks, s -> itos(Boolean.parseBoolean(s) ? 1 : 0));
     CONVERT_TO_FILE.put(MsfraggerParams.PROP_require_precursor, s -> itos(Boolean.parseBoolean(s) ? 1 : 0));
     CONVERT_TO_FILE.put(MsfraggerParams.PROP_activation_filter, s -> ACTIVATION_TYPES.get(ACTIVATION_TYPES_UI.indexOf(ACTIVATION_MAP.get(s.toUpperCase()))));
@@ -289,35 +294,19 @@ public class TabMsfragger extends JPanelBase {
     CONVERT_TO_FILE.put(MsfraggerParams.PROP_fragment_ion_series, ionStr -> ionStr.trim().replaceAll("[\\s,;]+",","));
     CONVERT_TO_FILE.put(MsfraggerParams.PROP_labile_fragment_ion_series, ionStr -> ionStr.trim().replaceAll("[\\s,;]+",","));
 
-    CONVERT_TO_FILE.put(MsfraggerParams.PROP_labile_search_mode, s -> GLYCO_OPTIONS.get(GLYCO_OPTIONS_UI.indexOf(s)));
-    CONVERT_TO_FILE.put(MsfraggerParams.PROP_mass_offsets, s -> {
-      Set<String> tt = new TreeSet<>();
-      if (s == null || s.trim().isEmpty()) {
-        return "0";
-      }
-      for (String part : s.trim().split("[\\s/]+")) {
-        tt.add(String.valueOf(Float.parseFloat(part))); // Parsing the values to float and converting back to String to make sure that MSFragger will get the value with the same string representation.
-      }
-      return String.join("/", tt);
-    });
-    CONVERT_TO_FILE.put(MsfraggerParams.PROP_mass_offsets_detailed, s -> {
+    CONVERT_TO_FILE.put(MsfraggerParams.PROP_extended_aas, s -> {
       if (s == null || s.trim().isEmpty()) {
         return "";
       } else {
         return s;
       }
     });
-    CONVERT_TO_FILE.put(MsfraggerParams.PROP_use_detailed_offsets, s -> itos(Boolean.parseBoolean(s) ? 1 : 0));
-    CONVERT_TO_FILE.put(MsfraggerParams.PROP_Y_type_masses, s -> s.replaceAll("[\\s]+", "/"));
-    CONVERT_TO_FILE.put(MsfraggerParams.PROP_diagnostic_fragments, s -> s.replaceAll("[\\s]+", "/"));
-    CONVERT_TO_FILE.put(MsfraggerParams.PROP_remainder_masses, s -> s.replaceAll("[\\s]+", "/"));
     CONVERT_TO_FILE.put(MsfraggerParams.PROP_deneutralloss, s -> s.toLowerCase().contentEquals("yes") ? "1" : "0");
 
     CONVERT_TO_GUI.put(MsfraggerParams.PROP_write_calibrated_mzml, s -> Boolean.toString(Integer.parseInt(s) > 0));
     CONVERT_TO_GUI.put(MsfraggerParams.PROP_write_uncalibrated_mzml, s -> Boolean.toString(true));
     CONVERT_TO_GUI.put(MsfraggerParams.PROP_write_mzbin_all, s -> Boolean.toString(Integer.parseInt(s) > 0));
     CONVERT_TO_GUI.put(MsfraggerParams.PROP_mass_diff_to_variable_mod, s-> MASS_DIFF_TO_VAR_MOD[MASS_DIFF_TO_VAR_MOD_MAP[Integer.parseInt(s)]]);
-    CONVERT_TO_GUI.put(MsfraggerParams.PROP_group_variable, s-> GROUP_VARIABLE[Integer.parseInt(s)]);
     CONVERT_TO_GUI.put(MsfraggerParams.PROP_deisotope, s-> DEISOTOPE[Integer.parseInt(s)]);
     CONVERT_TO_GUI.put(MsfraggerParams.PROP_precursor_mass_units, s -> PrecursorMassTolUnits.fromParamsFileRepresentation(s).name());
     CONVERT_TO_GUI.put(MsfraggerParams.PROP_fragment_mass_units, s -> MassTolUnits.fromFileToUi(s).name());
@@ -338,6 +327,7 @@ public class TabMsfragger extends JPanelBase {
     CONVERT_TO_GUI.put(MsfraggerParams.PROP_remove_precursor_peak, s -> RemovePrecursorPeak.get(Integer.parseInt(s)));
     CONVERT_TO_GUI.put(MsfraggerParams.PROP_intensity_transform, s -> IntensityTransform.get(Integer.parseInt(s)));
     CONVERT_TO_GUI.put(MsfraggerParams.PROP_check_spectral_files, s -> Boolean.toString(Integer.parseInt(s) > 0));
+    CONVERT_TO_GUI.put(MsfraggerParams.PROP_combine_ms3, s -> Boolean.toString(Integer.parseInt(s) > 0));
     CONVERT_TO_GUI.put(MsfraggerParams.PROP_reuse_dia_fragment_peaks, s -> Boolean.toString(Integer.parseInt(s) > 0));
     CONVERT_TO_GUI.put(MsfraggerParams.PROP_require_precursor, s -> Boolean.toString(Integer.parseInt(s) > 0));
     CONVERT_TO_GUI.put(MsfraggerParams.PROP_activation_filter, s -> ACTIVATION_TYPES_UI.get(ACTIVATION_TYPES.indexOf(ACTIVATION_MAP.get(s.toUpperCase()))));
@@ -348,24 +338,13 @@ public class TabMsfragger extends JPanelBase {
     CONVERT_TO_GUI.put(MsfraggerParams.PROP_output_format, s -> FraggerOutputType.fromValueInParamsFile(s).name());
     CONVERT_TO_GUI.put(MsfraggerParams.PROP_report_alternative_proteins, s -> Boolean.toString(Integer.parseInt(s) > 0));
 
-    CONVERT_TO_GUI.put(MsfraggerParams.PROP_labile_search_mode, s -> GLYCO_OPTIONS_UI.get(GLYCO_OPTIONS.indexOf(s)));
-    CONVERT_TO_GUI.put(MsfraggerParams.PROP_mass_offsets, text -> {
-      if (text == null || text.trim().isEmpty()) {
-        return "0";
-      }
-      return String.join(" ", text.trim().split("/"));
-    });
-    CONVERT_TO_GUI.put(MsfraggerParams.PROP_mass_offsets_detailed, text -> {
+    CONVERT_TO_GUI.put(MsfraggerParams.PROP_extended_aas, text -> {
       if (text == null || text.trim().isEmpty()) {
         return "";
       } else {
         return text;
       }
     });
-    CONVERT_TO_GUI.put(MsfraggerParams.PROP_use_detailed_offsets, s -> Boolean.toString(Integer.parseInt(s) > 0));
-    CONVERT_TO_GUI.put(MsfraggerParams.PROP_Y_type_masses, text -> String.join(" ", text.split("/")));
-    CONVERT_TO_GUI.put(MsfraggerParams.PROP_diagnostic_fragments, text -> String.join(" ", text.split("/")));
-    CONVERT_TO_GUI.put(MsfraggerParams.PROP_remainder_masses, text -> String.join(" ", text.split("/")));
     CONVERT_TO_GUI.put(MsfraggerParams.PROP_labile_fragment_ion_series, text -> {
       if (text == null || text.trim().isEmpty()) {
         return "b,y";
@@ -395,7 +374,6 @@ public class TabMsfragger extends JPanelBase {
   private UiText uiTextLabileIonSeries;
   private UiText uiTextCustomIonSeries;
   private JLabel labelCustomIonSeries;
-  private Map<Component, Boolean> enablementMapping = new HashMap<>();
 
   private UiCombo uiComboEnzymes;
   private UiText uiTextCuts;
@@ -410,30 +388,30 @@ public class TabMsfragger extends JPanelBase {
   private UiCombo uiComboSense2;
   private UiText uiTextEnzymeName2;
 
-  private UiText uiTextMassOffsets;
-  private UiText uiTextRemainderMasses;
-  public UiCheck uiCheckMassOffsetFile;
-  public UiCombo uiComboGlyco;
+  /** The mass offsets as entered (saved in workflows as {@code msfragger.mass_offsets_detailed}) */
+  private MassOffsetsField massOffsetsField;
+  private UiCheck uiCheckAdjustOffsets;
+  private JLabel labelOffsetsWarnings;
+  /** The labile modification settings, enabled only when the offsets make a labile search */
+  private JPanel pLabileParams;
+  private UiText uiTextFragmentIonSeries;
   private UiSpinnerDouble uiSpinnerPrecTolLo;
   private UiSpinnerDouble uiSpinnerPrecTolHi;
   private UiSpinnerDouble uiSpinnerFragTol;
   private UiCombo uiComboPrecursorTolUnits;
   private final Map<String, String> cache = new HashMap<>();
   private UiText uiTextIsoErr;
-  private UiText epMassOffsets;
-  private UiText epDetailedMassOffsets;
-  private UiText uiTextRestrictDeltamassTo;
-  private JPanel pOffsetRegular;
-  private JPanel pOffsetDetailed;
+  private UiText epExtendedAAs;
   private JPanel pTop;
   private JPanel pBasic;
   private JPanel pMods;
   private JPanel pAdvanced;
   private UiCheck uiCheckWriteCalibratedMzml;
-  private UiCombo uiComboGroupVariable;
   private UiSpinnerInt uiSpinnerOutputReportTopNDda;
   private UiSpinnerInt uiSpinnerOutputReportTopNDia1;
   private UiSpinnerInt uiSpinnerOutputReportTopNDdaPlus;
+  /** The width of a number field {@link #DIGITS} digits wide, in pixels, measured once in {@link #init()} */
+  private int numberWidth;
 
   @Override
   protected ItemSelectable getRunCheckbox() {
@@ -454,18 +432,9 @@ public class TabMsfragger extends JPanelBase {
     return uiTextIsoErr;
   }
 
+  /** True if any mass offset other than zero is searched */
   public boolean isMassOffsetSearch() {
-    if (SwingUtils.isEnabledAndChecked(uiCheckMassOffsetFile)) {
-      return true;
-    }
-
-    Object selected = uiComboPrecursorTolUnits.getSelectedItem();
-    if (selected == null || StringUtils.isNullOrWhitespace((String) selected)) {
-      return false;
-    }
-
-    String[] massOffsetStrings = (epMassOffsets).getNonGhostText().trim().split("[/\\s]+");
-    return massOffsetStrings.length > 1 || Math.abs(Double.parseDouble(massOffsetStrings[0])) > 0.01;
+    return getMassOffsetSearch().isMassOffsetSearch();
   }
 
   public boolean isOpenSearch() {
@@ -483,6 +452,14 @@ public class TabMsfragger extends JPanelBase {
 
   public boolean isLocalizeDeltaMass() {
     return SwingUtils.isEnabledAndChecked(uiCheckLocalizeDeltaMass);
+  }
+
+  /**
+   * Whether MSFragger searches extended amino acids: never in a build without them ({@link Features#EXTENDED_AMINO_ACIDS}),
+   * which has no field for them.
+   */
+  public boolean isUseExtendedAAs() {
+    return epExtendedAAs != null && !epExtendedAAs.getNonGhostText().trim().isEmpty();
   }
 
   private static void actionChangeMassMode(ItemEvent e) {
@@ -505,7 +482,6 @@ public class TabMsfragger extends JPanelBase {
   @Override
   protected void initMore() {
     updateEnabledStatus(this, false); // will get enabled once we receive NoteConfigMsfragger
-    updateEnabledStatus(uiSpinnerDbsplit, false); // only gets enabled when DbSlice2 is initialized
 
     updateEnabledStatus(uiTextCustomIonSeries, true);
     updateEnabledStatus(labelCustomIonSeries, true);
@@ -541,32 +517,59 @@ public class TabMsfragger extends JPanelBase {
       }
     });
 
-    // enable/disable the mass offset file UI
-    SwingUtils.setDisablementUpdater(this, pOffsetRegular, uiCheckMassOffsetFile);
-    SwingUtils.setEnablementUpdater(this, pOffsetDetailed, uiCheckMassOffsetFile);
+    // the mass offsets summary depends on the offsets and on the settings they are searched with
+    massOffsetsField.addChangeListener(e -> refreshMassOffsetsSummary());
+    uiCheckAdjustOffsets.addItemListener(e -> refreshMassOffsetsSummary());
+    tableFixMods.model.addTableModelListener(e -> refreshMassOffsetsSummary());
+    uiCheckLocalizeDeltaMass.addItemListener(e -> refreshMassOffsetsSummary());
+    if (epExtendedAAs != null) { // not built without Features.EXTENDED_AMINO_ACIDS
+      SwingUtils.addChangeListener(epExtendedAAs, e -> refreshMassOffsetsSummary());
+    }
+    uiComboPrecursorTolUnits.addItemListener(e -> refreshMassOffsetsSummary());
+    uiSpinnerPrecTolLo.addChangeListener(e -> refreshMassOffsetsSummary());
+    uiSpinnerPrecTolHi.addChangeListener(e -> refreshMassOffsetsSummary());
+    refreshMassOffsetsSummary();
   }
 
   @Override
   protected void init() {
-    this.setLayout(new MigLayout(new LC().fillX()));
+    setLayout(FormLayouts.page());
+    numberWidth = FieldWidth.px(new UiSpinnerInt(0, 0, 1, 1), DIGITS);
 
     pTop = createPanelTop();
-    pContent = createPanelContent();
     pBasic = createPanelBasicOptions();
     pMods = createPanelMods();
     pAdvanced = createPanelAdvancedOptions();
+    // the three cards, which Run MSFragger enables; the bar with Run MSFragger stays above them
+    pContent = FormLayouts.stack(pBasic, pMods, pAdvanced);
 
-    mu.add(this, pTop).growX().wrap();
-    mu.add(this, pContent).growX().wrap();
-    mu.add(pContent, pBasic).growX().wrap();
-    mu.add(pContent, pMods).growX().wrap();
-    mu.add(pContent, pAdvanced).growX().wrap();
+    add(pTop);
+    add(pContent);
   }
 
-  /** Top panel with checkbox, buttons and RAM+Threads spinners. */
-  private JPanel createPanelTop() {
-    JPanel pTop = new JPanel(new MigLayout(new LC().fillX()));
+  /** A text field as wide as the number fields: a short text in a column of number spinners. */
+  private <T extends JComponent> T numberWide(T c) {
+    return FieldWidth.setPx(c, numberWidth);
+  }
 
+  /** A number field {@link #DIGITS} digits wide. */
+  private static <T extends JComponent> T num(T c) {
+    return FieldWidth.setChars(c, DIGITS);
+  }
+
+  /** The number field of {@code fe}, {@link #DIGITS} digits wide. */
+  private static FormEntry num(FormEntry fe) {
+    num(fe.comp);
+    return fe;
+  }
+
+  /** The "-" between the two ends of a range. */
+  private static JLabel dash() {
+    return new JLabel("-");
+  }
+
+  /** The tab's bar: Run MSFragger and Digestion only, and the MSFragger logo at the right. */
+  private JPanel createPanelTop() {
     checkRun = new UiCheck("Run MSFragger", null, true);
     checkRun.setName("run-msfragger");
     checkRun.addActionListener(e -> {
@@ -577,7 +580,7 @@ public class TabMsfragger extends JPanelBase {
 
     checkDigestOnly = new UiCheck("Digestion only", null, false);
     checkDigestOnly.setName("digest-only");
-    checkDigestOnly.setToolTipText("Digest the proteins into peptides without running database search. Mostly for spectral library prediction.");
+    checkDigestOnly.setToolTipText("Digest the proteins into peptides without running database search. Mostly for the full FASTA-based predicted library.");
 
     JLabel imageLabel = new JLabel();
     try {
@@ -587,22 +590,10 @@ public class TabMsfragger extends JPanelBase {
       ex.printStackTrace();
     }
 
-    mu.add(pTop, checkRun);
-    mu.add(pTop, imageLabel, mu.ccR()).gapRight("50").wrap();
-    mu.add(pTop, checkDigestOnly).wrap();
-
-    return pTop;
+    return FormLayouts.toggleBar(imageLabel, checkRun, checkDigestOnly);
   }
 
-  private JPanel createPanelContent() {
-    pContent = new JPanel();
-    pContent.setLayout(new MigLayout(new LC().fillX()));
-    return pContent;
-  }
-
-  private JPanel createPanelBasicPeakMatch() {
-    JPanel p = mu.newPanel("Peak matching", true);
-
+  private FormGroup createPanelBasicPeakMatch() {
     // precursor mass tolerance
     List<String> units = Seq.of(PrecursorMassTolUnits.values()).map(PrecursorMassTolUnits::name).toList();
     uiComboPrecursorTolUnits = UiUtils.createUiCombo(units);
@@ -655,47 +646,28 @@ public class TabMsfragger extends JPanelBase {
     // mass calibrate
     uiComboMassCalibrate = UiUtils.createUiCombo(CALIBRATE_LABELS);
     FormEntry feCalibrate = mu.feb(MsfraggerParams.PROP_calibrate_mass, uiComboMassCalibrate)
-        .label("<html>Calibration and optimization").create();
+        .label("Calibration and optimization").create();
 
-    uiTextIsoErr = UiUtils.uiTextBuilder().cols(10).filter("[^\\d/-]+").text("-1/0/1/2").create();
+    uiTextIsoErr = numberWide(UiUtils.uiTextBuilder().cols(10).filter("[^\\d/-]+").text("-1/0/1/2").create());
     FormEntry feIsotopeError = mu.feb(MsfraggerParams.PROP_isotope_error, uiTextIsoErr)
         .label("Isotope error")
         .tooltip("<html>String of the form 0/1/2/3 indicating which isotopic\n"
             + "peak selection errors MSFragger will try to correct.")
         .create();
 
-    mu.add(p, fePrecTolUnits.label(), mu.ccR());
-    mu.add(p, fePrecTolUnits.comp).split(4);
-    mu.add(p, fePrecTolLo.comp);
-    mu.add(p, new JLabel("-"));
-    mu.add(p, fePrecTolHi.comp);
-    mu.add(p, feFragTolUnits.label(), mu.ccR()).gapLeft("10px");
-    mu.add(p, feFragTolUnits.comp).split(2);
-    mu.add(p, feFragTol.comp).pushX().wrap();
-
-    mu.add(p, feCalibrate.label(), mu.ccR());
-    mu.add(p, feCalibrate.comp);
-    mu.add(p, feIsotopeError.label(), mu.ccR());
-    mu.add(p, feIsotopeError.comp).spanX().wrap();
-
-    return p;
+    final FormGroup g = new FormGroup("Peak matching");
+    g.row(fePrecTolUnits, num(fePrecTolLo), dash(), num(fePrecTolHi));
+    g.row(feFragTolUnits, num(feFragTol));
+    g.row(feCalibrate);
+    g.row(feIsotopeError);
+    return g;
   }
 
-  private JPanel createPanelDigest() {
-    // Digest panel
-    JPanel p = mu.newPanel("Protein digestion", true);
-
+  private FormGroup createPanelDigest() {
     uiComboEnzymes = UiUtils.createUiCombo(ENZYMES.stream().map(msfe -> msfe.name).collect(Collectors.toList()));
     Optional<MsfraggerEnzyme> trypsin = ENZYMES.stream().filter(e -> e.name.toLowerCase().startsWith("trypsin")).min(Comparator.comparing(o -> o.name));
     trypsin.ifPresent(msfraggerEnzyme -> uiComboEnzymes.setSelectedItem(msfraggerEnzyme.name));
-    FormEntry feEnzymeList = mu.feb(PROP_misc_fragger_enzyme_dropdown_1, uiComboEnzymes)
-        .label("Load rules")
-        .tooltip("<html>Load one of default definitions of enzyme cleavage rules.\n"
-            + "You can still edit the name and rules manually after loading.\n"
-            + "<b>Note about custom enzymes:</b> To use an enzyme not listed in\n"
-            + "the digestion rules drop-down menu, enter the custom cleavage rules\n"
-            + "but be sure to set the 'Enzyme name' field to 'nonspecific'.\n"
-            + "Select 'ENZYMATIC' from the 'Cleavage' drop-down menu.").create();
+    mu.feb(PROP_misc_fragger_enzyme_dropdown_1, uiComboEnzymes).tooltip(LOAD_RULES_TOOLTIP).create();
     uiComboEnzymes.addItemListener(event -> {
       if (event.getStateChange() == ItemEvent.SELECTED) {
         Object item = event.getItem();
@@ -712,7 +684,7 @@ public class TabMsfragger extends JPanelBase {
         uiTextCuts.setText(enzyme.cut);
         uiTextNocuts.setText(enzyme.nocuts);
         uiComboSense.setSelectedItem(enzyme.sense);
-        if ("nonspecific".equals(item)) {
+        if (ENZYMES_FORCING_NONSPECIFIC.contains(item)) {
           uiComboCleavage.setSelectedItem(CleavageType.NONSPECIFIC.name());
         } else if (uiComboCleavage.getSelectedItem() != null) {
           uiComboCleavage.setSelectedItem(uiComboCleavage.getSelectedItem().toString());
@@ -722,14 +694,7 @@ public class TabMsfragger extends JPanelBase {
 
     uiComboEnzymes2 = UiUtils.createUiCombo(ENZYMES.stream().map(msfe -> msfe.name).collect(Collectors.toList()));
     trypsin.ifPresent(msfraggerEnzyme -> uiComboEnzymes2.setSelectedItem(msfraggerEnzyme.name));
-    FormEntry feEnzymeList2 = mu.feb(PROP_misc_fragger_enzyme_dropdown_2, uiComboEnzymes2)
-        .label("Load rules")
-        .tooltip("<html>Load one of default definitions of enzyme cleavage rules.\n"
-            + "You can still edit the name and rules manually after loading.\n"
-            + "<b>Note about custom enzymes:</b> To use an enzyme not listed in\n"
-            + "the digestion rules drop-down menu, enter the custom cleavage rules\n"
-            + "but be sure to set the 'Enzyme name' field to 'nonspecific'.\n"
-            + "Select 'ENZYMATIC' from the 'Cleavage' drop-down menu.").create();
+    mu.feb(PROP_misc_fragger_enzyme_dropdown_2, uiComboEnzymes2).tooltip(LOAD_RULES_TOOLTIP).create();
     uiComboEnzymes2.addItemListener(event -> {
       if (event.getStateChange() == ItemEvent.SELECTED) {
         Object item = event.getItem();
@@ -746,7 +711,7 @@ public class TabMsfragger extends JPanelBase {
         uiTextCuts2.setText(enzyme.cut);
         uiTextNocuts2.setText(enzyme.nocuts);
         uiComboSense2.setSelectedItem(enzyme.sense);
-        if ("nonspecific".equals(item)) {
+        if (ENZYMES_FORCING_NONSPECIFIC.contains(item)) {
           uiComboCleavage.setSelectedItem(CleavageType.NONSPECIFIC.name());
         } else if (uiComboCleavage.getSelectedItem() != null) {
           uiComboCleavage.setSelectedItem(uiComboCleavage.getSelectedItem().toString());
@@ -808,16 +773,17 @@ public class TabMsfragger extends JPanelBase {
       }
     };
 
+    // the enzymes' fields are in a grid under one row of headers, each with its full label in its tooltip
     uiTextEnzymeName = new UiText();
-    FormEntry feEnzymeName = mu.feb(MsfraggerParams.PROP_search_enzyme_name_1, uiTextEnzymeName).label("Enzyme name 1").create();
+    mu.feb(MsfraggerParams.PROP_search_enzyme_name_1, uiTextEnzymeName).tooltip("Enzyme name 1").create();
     uiTextCuts = UiUtils.uiTextBuilder().cols(6).filter("[^A-Z@]", "@").text("KR").create();
     uiTextCuts.addFocusListener(enzymeSpecFocusListener);
-    FormEntry feCuts = mu.feb(MsfraggerParams.PROP_search_enzyme_cut_1, uiTextCuts).label("Cuts 1")
-        .tooltip("Enter capital letters for amino acids where the enzyme cuts, or ‘@’ if none.").create();
+    mu.feb(MsfraggerParams.PROP_search_enzyme_cut_1, uiTextCuts)
+        .tooltip("Cuts 1: enter capital letters for amino acids where the enzyme cuts, or ‘@’ if none.").create();
     uiTextNocuts = UiUtils.uiTextBuilder().cols(3).filter("[^A-Z@]", "@").text("P").create();
     uiTextNocuts.addFocusListener(enzymeSpecFocusListener);
-    FormEntry feNocuts = mu.feb(MsfraggerParams.PROP_search_enzyme_nocut_1, uiTextNocuts).label("No cuts 1")
-        .tooltip("Amino acids before which the enzyme won’t cut, or ‘@’ if none.").create();
+    mu.feb(MsfraggerParams.PROP_search_enzyme_nocut_1, uiTextNocuts)
+        .tooltip("No cuts 1: amino acids before which the enzyme won’t cut, or ‘@’ if none.").create();
 
     List<String> cleavageTypeNames = Arrays.stream(CleavageType.values()).map(Enum::name)
         .collect(Collectors.toList());
@@ -825,226 +791,91 @@ public class TabMsfragger extends JPanelBase {
     FormEntry feCleavageType = mu.feb(MsfraggerParams.PROP_num_enzyme_termini, uiComboCleavage).label("Cleavage").create();
     UiSpinnerInt uiSpinnerMissedCleavages = new UiSpinnerInt(2, 0, 1000, 1);
     uiSpinnerMissedCleavages.setColumns(2);
-    FormEntry feMissedCleavages = mu.feb(MsfraggerParams.PROP_allowed_missed_cleavage_1, uiSpinnerMissedCleavages).label("Missed cleavages 1").create();
+    mu.feb(MsfraggerParams.PROP_allowed_missed_cleavage_1, uiSpinnerMissedCleavages).tooltip("Missed cleavages 1").create();
     uiComboSense = UiUtils.createUiCombo(new String[]{"N","C"});
-    FormEntry feSense = mu.feb(MsfraggerParams.PROP_search_enzyme_sense_1, uiComboSense).label("Sense 1").create();
+    mu.feb(MsfraggerParams.PROP_search_enzyme_sense_1, uiComboSense).tooltip("Sense 1").create();
 
     uiTextEnzymeName2 = new UiText();
-    FormEntry feEnzymeName2 = mu.feb(MsfraggerParams.PROP_search_enzyme_name_2, uiTextEnzymeName2).label("Enzyme name 2").create();
+    mu.feb(MsfraggerParams.PROP_search_enzyme_name_2, uiTextEnzymeName2).tooltip("Enzyme name 2").create();
     uiTextCuts2 = UiUtils.uiTextBuilder().cols(6).filter("[^A-Z@]", "@").text("KR").create();
     uiTextCuts2.addFocusListener(enzymeSpecFocusListener2);
-    FormEntry feCuts2 = mu.feb(MsfraggerParams.PROP_search_enzyme_cut_2, uiTextCuts2).label("Cuts 2")
-        .tooltip("Enter capital letters for amino acids where the enzyme cuts, or ‘@’ if none. Leave empty to not use this enzyme.").create();
+    mu.feb(MsfraggerParams.PROP_search_enzyme_cut_2, uiTextCuts2)
+        .tooltip("Cuts 2: enter capital letters for amino acids where the enzyme cuts, or ‘@’ if none. Leave empty to not use this enzyme.").create();
     uiTextNocuts2 = UiUtils.uiTextBuilder().cols(3).filter("[^A-Z@]", "@").text("P").create();
     uiTextNocuts2.addFocusListener(enzymeSpecFocusListener2);
-    FormEntry feNocuts2 = mu.feb(MsfraggerParams.PROP_search_enzyme_nocut_2, uiTextNocuts2).label("No cuts 2")
-        .tooltip("Amino acids before which the enzyme won’t cut, or ‘@’ if none. Leave empty to not use this enzyme.").create();
+    mu.feb(MsfraggerParams.PROP_search_enzyme_nocut_2, uiTextNocuts2)
+        .tooltip("No cuts 2: amino acids before which the enzyme won’t cut, or ‘@’ if none. Leave empty to not use this enzyme.").create();
 
 
     UiSpinnerInt uiSpinnerMissedCleavages2 = new UiSpinnerInt(2, 0, 1000, 1);
     uiSpinnerMissedCleavages2.setColumns(2);
-    FormEntry feMissedCleavages2 = mu.feb(MsfraggerParams.PROP_allowed_missed_cleavage_2, uiSpinnerMissedCleavages2).label("Missed cleavages 2").create();
+    mu.feb(MsfraggerParams.PROP_allowed_missed_cleavage_2, uiSpinnerMissedCleavages2).tooltip("Missed cleavages 2").create();
     uiComboSense2 = UiUtils.createUiCombo(new String[]{"N","C"});
-    FormEntry feSense2 = mu.feb(MsfraggerParams.PROP_search_enzyme_sense_2, uiComboSense2).label("Sense 2").create();
+    mu.feb(MsfraggerParams.PROP_search_enzyme_sense_2, uiComboSense2).tooltip("Sense 2").create();
 
     FormEntry feClipM = mu.feb(MsfraggerParams.PROP_clip_nTerm_M, new UiCheck("Clip N-term M", null))
         .tooltip("Trim protein N-terminal Methionine as a variable modification").create();
 
 
 
-    FormEntry fePepLenMin = mu.feb(MsfraggerParams.PROP_digest_min_length, new UiSpinnerInt(7, 0, 1000, 1, 3))
+    // MSFragger refuses a minimum length below 1, so the spinner does not offer one
+    FormEntry fePepLenMin = mu.feb(MsfraggerParams.PROP_digest_min_length, new UiSpinnerInt(7, 1, 1000, 1, 3))
         .label("Peptide length").create();
-    FormEntry fePepLenMax = mu.feb(MsfraggerParams.PROP_digest_max_length, new UiSpinnerInt(50, 0, 1000, 1, 3))
+    FormEntry fePepLenMax = mu.feb(MsfraggerParams.PROP_digest_max_length, new UiSpinnerInt(50, 1, 1000, 1, 3))
         .create();
-    UiSpinnerDouble uiSpinnerDigestMassLo = new UiSpinnerDouble(200, 0, 50000, 100,
-        new DecimalFormat("0.#"));
-    uiSpinnerDigestMassLo.setColumns(6);
-    FormEntry fePepMassLo = mu.feb(PROP_misc_fragger_digest_mass_lo, uiSpinnerDigestMassLo).label("Peptide mass range (Da)").create();
-    UiSpinnerDouble uiSpinnerDigestMassHi = new UiSpinnerDouble(5000, 0, 50000, 100,
-        new DecimalFormat("0.#"));
-    uiSpinnerDigestMassHi.setColumns(6);
-    FormEntry fePepMassHi = mu.feb(PROP_misc_fragger_digest_mass_hi, uiSpinnerDigestMassHi).create();
 
     uiSpinnerDbsplit = new UiSpinnerInt(1, 1, 9999, 1, 2);
-    FormEntry feDbsplit = mu.feb(PROP_misc_slice_db, uiSpinnerDbsplit).label("<html>Split database")
+    FormEntry feDbsplit = mu.feb(PROP_misc_slice_db, uiSpinnerDbsplit).label("Split database")
         .tooltip("<html>Split database into smaller chunks.\n"
             + "Only use for very large databases (200MB+) or<br/>non-specific digestion.").create();
 
 
-    mu.add(p, feCleavageType.label(), mu.ccL()).span(2).split(13);
-    mu.add(p, feCleavageType.comp).minWidth("100px");
-    mu.add(p, feClipM.comp).wrap();
-    mu.add(p, feClipM.comp).wrap();
+    final FormGroup g = new FormGroup("Protein digestion", 2);
+    g.row(feCleavageType, feClipM.comp);
+    g.gapBefore(feClipM.comp, "para");
 
-    JPanel p2 = mu.newPanel(null, true);
-    // BEGIN enzyme 1
-    mu.add(p2, feEnzymeName.label(), mu.ccL()).span(2).split(2);
-    mu.add(p2, feEnzymeName.comp, mu.ccL()).minWidth("100px");
-    mu.add(p2, feEnzymeList.label(), mu.ccR());
-    mu.add(p2, feEnzymeList.comp);
-    mu.add(p2, feCuts.label()).gapLeft("5px");
-    mu.add(p2, feCuts.comp);
-    mu.add(p2, feNocuts.label());
-    mu.add(p2, feNocuts.comp);
-    mu.add(p2, feMissedCleavages.label(), mu.ccL());
-    mu.add(p2, feMissedCleavages.comp).split(2);
-    mu.add(p2, feSense.label(), mu.ccL());
-    mu.add(p2, feSense.comp).split(2).spanX().wrap();
-
-    // BEGIN enzyme 2
-    mu.add(p2, feEnzymeName2.label(), mu.ccL()).span(2).split(2);
-    mu.add(p2, feEnzymeName2.comp, mu.ccL()).minWidth("120px");
-    mu.add(p2, feEnzymeList2.label(), mu.ccR());
-    mu.add(p2, feEnzymeList2.comp);
-    mu.add(p2, feCuts2.label()).gapLeft("5px");
-    mu.add(p2, feCuts2.comp);
-    mu.add(p2, feNocuts2.label());
-    mu.add(p2, feNocuts2.comp);
-    mu.add(p2, feMissedCleavages2.label(), mu.ccL());
-    mu.add(p2, feMissedCleavages2.comp).split(2);
-    mu.add(p2, feSense2.label(), mu.ccL());
-    mu.add(p2, feSense2.comp).split(2).spanX().wrap();
-// END enzyme 2
-    mu.add(p,p2).wrap();
-
-    mu.add(p, fePepLenMin.label(), mu.ccL()).split(12);
-    mu.add(p, fePepLenMin.comp).split(3);
-    mu.add(p, new JLabel("-"));
-    mu.add(p, fePepLenMax.comp);
-    mu.add(p, fePepMassLo.label(), mu.ccR());
-    mu.add(p, fePepMassLo.comp).split(3);
-    mu.add(p, new JLabel("-"));
-    mu.add(p, fePepMassHi.comp);
-
-    mu.add(p, feDbsplit.label()).gapLeft("10px").split(2);
-    mu.add(p, feDbsplit.comp).pushX().wrap();
-
-    return p;
-  }
-
-  /** Panel with all the basic options. */
-  private JPanel createPanelBasicOptions() {
-      JPanel pBase = mu.newPanel("Common options (advanced options are at the end of the page)", true);
-      mu.add(pBase, createPanelBasicPeakMatch()).growX().wrap();
-      mu.add(pBase, createPanelDigest()).growX().wrap();
-
-      return pBase;
-  }
-
-  private JPanel createPanelGlyco() {
-    JPanel p = mu.newPanel("Glyco/Labile mods", mu.lcFillXNoInsetsTopBottom());
-
-    uiComboGlyco = UiUtils.createUiCombo(GLYCO_OPTIONS_UI);
-    FormEntry feGlycoSearchMode = mu.feb(uiComboGlyco)
-        .name(MsfraggerParams.PROP_labile_search_mode)
-        .label("Labile modification search mode")
-            .tooltip("labile mode assumes delta mass will dissociate from peptide\n" +
-                    "during MS2. Uses restrict delta mass parameter to determine allowed sites.\n" +
-                    "Allows diagnostic and Y ions\n" +
-                    "nglycan mode overrides allowed sites to be the N-X-S/T sequon and\n" +
-                    "enables all other labile mode settings.")
-            .create();
-
-    final UiSpinnerDouble uiSpinnerMinInt = UiSpinnerDouble.builder(0, 0, 1, 0.1).setFormat("#.##")
-        .setCols(5).create();
-    FormEntry feOxoniumIonMinimumIntensity = mu.feb(uiSpinnerMinInt)
-        .name(MsfraggerParams.PROP_diagnostic_intensity_filter)
-        .label("Diagnostic ion minimum intensity")
-            .tooltip("Minimum diagnostic ion intensity to search for mass offsets/open search.\n" +
-                    "Summed intensity of all diagnostic fragment masses (below) from a spectrum.\n" +
-                    "Set to 0 to disable (all spectra will be searched for mass offsets/open search)")
-            .create();
-
-    final UiSpinnerInt uiSpinnerMinSeqMatches = new UiSpinnerInt(2, 0, 1000, 1, 4);
-    FormEntry feMinSeqMatches = mu.feb(MsfraggerParams.PROP_min_sequence_matches, uiSpinnerMinSeqMatches)
-            .label("Min sequence-specific ions")
-            .tooltip("<html>The minimum number of peptide sequence-specific ions (i.e., not Y ions)\n" +
-                    "required to record a match. Only used if peptide remainder ions are searched. Default: 2").create();
-
-    UiText ep1 = new UiText();
-    FormEntry feYIonMasses = mu.feb(ep1).name(MsfraggerParams.PROP_Y_type_masses)
-        .label("Peptide remainder masses")
-            .tooltip("List of possible peptide remainder ion (intact peptide + partially fragmented modification) masses\n" +
-                    "Provide as neutral masses. Should include 0 in most cases. Space or / separated\n" +
-                    "example: '0 203.0794 365.1322'")
-            .create();
-
-    UiText ep2 = new UiText();
-    FormEntry feOxoniumIons = mu.feb(ep2).name(MsfraggerParams.PROP_diagnostic_fragments)
-        .label("Diagnostic ion m/zs")
-            .tooltip("List of possible diagnostic fragment ions to consider. NOTE: provide as [M+H]+, NOT neutral masses.\n" +
-                    "Not used if Diagnostic Ion Minimum Intensity is 0\n" +
-                    "Space or / separated")
-            .create();
-
-    uiTextRemainderMasses = new UiText();
-    FormEntry feRemainderIons = mu.feb(MsfraggerParams.PROP_remainder_masses, uiTextRemainderMasses)
-            .label("Fragment remainder masses")
-            .tooltip("List of possible remainder fragment ions to consider. Provide as neutral masses.\n" +
-                    "Remainder masses are partial modification masses left on b/y ions\n" +
-                    "after fragmentation.\n ")
-            .create();
-
-      uiTextLabileIonSeries = new UiText(10);
-      uiTextLabileIonSeries.setText("b,y");
-      FormEntry feLabileIonSeries = mu.feb(MsfraggerParams.PROP_labile_fragment_ion_series, uiTextLabileIonSeries)
-              .label("Labile fragment ion series").tooltip(
-                      "Which peptide ion series to search for labile ions. REPLACES intact mods with labile remainder(s) as specified.\n"
-                              + "<b>Use spaces, commas or semicolons as delimiters</b>, e.g. \"b,y\"\n"
-                              + "This mostly depends on fragmentation method.\n"
-                              + "Typically \"b,y\" are used for CID and none for for ETD/ECD.\n"
-                              + "c,z can be added for very high supplemental activation in EThcD or similar.\n"
-                              + "others can be added for other fragmentation types (e.g., UVPD, EID, etc.).\n"
-                              + "MSFragger supports \"a,b,c,x,y,z\".").create();
-
-
-      uiComboGlyco.addItemListener(e -> {
-      // needs to be done after components to be turned on/off have been created
-      final String selected = (String)uiComboGlyco.getSelectedItem();
-      final boolean enabled = !MsfraggerParams.GLYCO_OPTION_off.equalsIgnoreCase(selected);
-      updateEnabledStatus(uiSpinnerMinInt, enabled);
-      updateEnabledStatus(ep1, enabled);
-      updateEnabledStatus(ep2, enabled);
-      updateEnabledStatus(uiTextRemainderMasses, enabled);
-      updateEnabledStatus(uiSpinnerMinSeqMatches, enabled);
-      updateEnabledStatus(uiTextLabileIonSeries, enabled);
-    });
-    // trigger the item listener on startup
-    // (done with indexes so that it breaks if the list and OFF option are changed)
-    int indexGlycoOff = MsfraggerParams.GLYCO_OPTIONS.indexOf(MsfraggerParams.GLYCO_OPTION_off);
-    uiComboGlyco.setSelectedItem(null);
-    uiComboGlyco.setSelectedItem(MsfraggerParams.GLYCO_OPTIONS.get(indexGlycoOff));
-
-
-    mu.add(p, feGlycoSearchMode.label(), mu.ccR());
-    mu.add(p, feGlycoSearchMode.comp);
-    mu.add(p, feOxoniumIonMinimumIntensity.label(), mu.ccR());
-    mu.add(p, feOxoniumIonMinimumIntensity.comp);
-    mu.add(p, feMinSeqMatches.label(), mu.ccR());
-    mu.add(p, feMinSeqMatches.comp);
-    mu.add(p, feLabileIonSeries.label(), mu.ccR());
-    mu.add(p, feLabileIonSeries.comp).wrap();
-    mu.add(p, feOxoniumIons.label(), mu.ccR());
-    mu.add(p, feOxoniumIons.comp).spanX().growX().wrap();
-    mu.add(p, feYIonMasses.label(), mu.ccR());
-    mu.add(p, feYIonMasses.comp).spanX().growX().wrap();
-    mu.add(p, feRemainderIons.label(), mu.ccR());
-    mu.add(p, feRemainderIons.comp).spanX().growX().wrap();
-
-    return p;
-  }
-
-  public static Object[][] convertOffsetsToTableData(List<MassOffsetUtils.MassOffset> offsets) {
-    Object[][] data = new Object[offsets.size()][TABLE_OFFSET_COL_NAMES.length];
-    for (int i = 0; i < offsets.size(); i++) {
-      MassOffsetUtils.MassOffset m = offsets.get(i);
-      data[i][0] = m.mass;
-      data[i][1] = m.getSiteStr();
-      data[i][2] = floatArrToString(m.diagnosticIons);
-      data[i][3] = floatArrToString(m.peptideRemainderIons);
-      data[i][4] = floatArrToString(m.fragmentRemainderIons);
+    // Cuts holds the longest built-in rules, "ALIVFM" (thermolysin) and "FYWLKR" (trypsin/chymotrypsin); the one-letter
+    // Sense combos are as narrow as their items; the name is as wide as the lower end of a range and its dash, plus one
+    // gap: with the grid's own 6 px between columns, Load rules then starts over the upper end of the Length range
+    // below
+    final int nameWidth = FieldWidth.px(uiSpinnerMissedCleavages, DIGITS) + UIScale.scale(Spacing.REL)
+        + dash().getPreferredSize().width;
+    for (UiText name : new UiText[] {uiTextEnzymeName, uiTextEnzymeName2}) {
+      FieldWidth.setPx(name, nameWidth);
     }
-    return data;
+    for (UiText cuts : new UiText[] {uiTextCuts, uiTextCuts2}) {
+      FieldWidth.setChars(cuts, 8);
+    }
+    for (UiText nocuts : new UiText[] {uiTextNocuts, uiTextNocuts2}) {
+      FieldWidth.setChars(nocuts, 6);
+    }
+    for (UiCombo sense : new UiCombo[] {uiComboSense, uiComboSense2}) {
+      sense.putClientProperty(FlatClientProperties.MINIMUM_WIDTH, 0);
+    }
+    final JLabel enzyme1 = new JLabel("Enzyme 1");
+    enzyme1.setToolTipText("Enzyme 1: name, cleavage rules, missed cleavages and sense");
+    final JLabel enzyme2 = new JLabel("Enzyme 2");
+    enzyme2.setToolTipText("Enzyme 2: name, cleavage rules, missed cleavages and sense");
+    final HeaderGrid enzymes = new HeaderGrid(new String[] {"", "Name", "Load rules", "Cuts", "No cuts", "Missed", "Sense"},
+        new Object[] {enzyme1, uiTextEnzymeName, uiComboEnzymes, uiTextCuts, uiTextNocuts,
+            num(uiSpinnerMissedCleavages), uiComboSense},
+        new Object[] {enzyme2, uiTextEnzymeName2, uiComboEnzymes2, uiTextCuts2, uiTextNocuts2,
+            num(uiSpinnerMissedCleavages2), uiComboSense2});
+    enzymes.header(5).setToolTipText("Missed cleavages");
+    g.span(enzymes, false);
+
+    g.row(FormGroup.label(fePepLenMin, "Length"), num(fePepLenMin.comp), dash(), num(fePepLenMax.comp),
+        num(feDbsplit));
+    return g;
+  }
+
+  /** The Common options card: peak matching and protein digestion side by side. */
+  private JPanel createPanelBasicOptions() {
+    final Card card = new Card("Common options");
+    final FormGroup peak = createPanelBasicPeakMatch();
+    final FormGroup digest = createPanelDigest();
+    card.add(FormLayouts.columns(peak, digest));
+    return card;
   }
 
   private static Object[][] convertModsToVarModsData(List<Mod> mods) {
@@ -1081,7 +912,7 @@ public class TabMsfragger extends JPanelBase {
 
     t.setToolTipText(
         "<html>Variable Modifications.<br/>\n" +
-            "Values:<br/>\n" +
+            "Site values:<br/>\n" +
             "<ul>\n" +
             "<li>A-Z amino acid codes</li>\n" +
             "<li>* is used to represent any amino acid</li>\n" +
@@ -1090,6 +921,9 @@ public class TabMsfragger extends JPanelBase {
             "<li>] is a modifier for protein C-terminal</li>\n" +
             "<li>n is a modifier for peptide N-terminal</li>\n" +
             "<li>c is a modifier for peptide C-terminal</li>\n" +
+            "<li>{regex} specifies a sequon motif, e.g. {N[^P][ST]}</li>\n" +
+            "<li>Residues and sequons may be combined, e.g. ST{N[^P][ST]}</li>\n" +
+            "<li>In a sequon, capture group 1 (if present) marks the modified residue</li>\n" +
             "</ul>\n" +
             "Syntax Examples:\n" +
             "<ul>\n" +
@@ -1159,13 +993,9 @@ public class TabMsfragger extends JPanelBase {
     return t;
   }
 
+  /** The Modifications card: the variable and the fixed modifications side by side, their tables ending level. */
   private JPanel createPanelMods() {
-    // Panel with modifications
-    JPanel pMods = new JPanel(new MigLayout(new LC().fillX()));
-    pMods.setBorder(new TitledBorder("Modifications"));
-
-    JPanel pVarmods = new JPanel(new MigLayout(new LC()));
-    pVarmods.setBorder(new TitledBorder("Variable modifications"));
+    final Card card = new Card("Modifications");
 
     FormEntry feMaxVarmodsPerMod = mu.feb(MsfraggerParams.PROP_max_variable_mods_per_peptide, new UiSpinnerInt(3, 0, 5, 1, 4))
         .label("Max variable mods on a peptide")
@@ -1182,18 +1012,23 @@ public class TabMsfragger extends JPanelBase {
     });
     JScrollPane varModsScroll = new JScrollPane(tableVarMods,
         JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-    //tableScrollVarMods.setPreferredSize(new Dimension(tableScrollVarMods.getPreferredSize().width, 140));
+    // six rows high, and no wider than its column
+    tableVarMods.setPreferredScrollableViewportSize(new Dimension(UIScale.scale(300), 6 * tableVarMods.getRowHeight()));
 
-    pVarmods.add(feMaxVarmodsPerMod.label(), new CC().alignX("right"));
-    pVarmods.add(feMaxVarmodsPerMod.comp);
-    pVarmods.add(feMaxCombos.label(), new CC().alignX("right"));
-    pVarmods.add(feMaxCombos.comp, new CC().alignX("right"));
-    pVarmods.add(feUseAllModsInFirstSearch.comp, new CC().wrap());
-    pVarmods
-        .add(varModsScroll, new CC().minHeight("100px").maxHeight("150px").spanX().wrap());
-
-    JPanel pFixmods = new JPanel(new MigLayout(new LC()));
-    pFixmods.setBorder(new TitledBorder("Fixed modifications"));
+    final FormGroup var = new FormGroup("Variable modifications", 3);
+    var.row(FormGroup.label(feMaxVarmodsPerMod, "Max variable mods"), num(feMaxVarmodsPerMod.comp), num(feMaxCombos),
+        FormGroup.NEXT, feUseAllModsInFirstSearch.comp);
+    var.row(
+        createCommonModsCombo(CommonMods.VARIABLE, "<html>Add a common variable modification to the table, with its usual sites and max occurrences.<br/>\n"
+            + "It goes in the first empty row (or overwrites a disabled mod if no row is empty). If the table already<br/>\n"
+            + "has the mod (same mass on any of its sites), that row is enabled instead.", CommonMods.VarMod::definition,
+            this::addCommonVarMod),
+        createResetModsButton("<html>Reset the variable modifications to the defaults:<br/>\n"
+            + defaultsHtml(CommonMods.DEFAULT_VARIABLE.stream().map(m -> m.name + ": " + m.definition()))
+            + "and, disabled:<br/>\n"
+            + defaultsHtml(CommonMods.DEFAULT_VARIABLE_DISABLED.stream().map(m -> m.name + ": " + m.definition()))
+            + "All other variable modifications are removed.", e -> resetVarMods()));
+    var.span(varModsScroll);
 
     tableFixMods = createTableFixMods();
     SwingUtilities.invokeLater(() -> {
@@ -1201,111 +1036,419 @@ public class TabMsfragger extends JPanelBase {
     });
     JScrollPane tableScrollFixMods = new JScrollPane(tableFixMods,
         JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-    pFixmods.add(tableScrollFixMods,
-        new CC().minHeight("100px").maxHeight("200px").growX().spanX().wrap());
+    // one row high, and as tall as the column leaves it: it ends level with the variable modifications table
+    tableFixMods.setPreferredScrollableViewportSize(new Dimension(UIScale.scale(300), tableFixMods.getRowHeight()));
 
-    pMods.add(pVarmods, new CC().wrap().growX());
-    pMods.add(pFixmods, new CC().wrap().growX());
+    final FormGroup fix = new FormGroup("Fixed modifications");
+    fix.row(
+        createCommonModsCombo(CommonMods.FIXED, "<html>Set a common fixed modification on its sites.<br/>\n"
+            + "Nothing is changed if one of those sites already has a different fixed modification.", CommonMods.FixedMod::definition,
+            this::addCommonFixedMod),
+        createResetModsButton("<html>Reset the fixed modifications to the defaults:<br/>\n"
+            + defaultsHtml(CommonMods.DEFAULT_FIXED.stream().map(m -> m.name + ": " + m.definition()))
+            + "All other sites are set to 0.", e -> resetFixedMods()));
+    fix.spanToBottom(tableScrollFixMods);
 
-    pContent.add(pMods, new CC().wrap().growX());
-
-    return pMods;
+    card.add(FormLayouts.columns(var, fix, true));
+    return card;
   }
 
-  /** Panel with all the advanced options. */
+  private static <T> JComboBox<Object> createCommonModsCombo(List<T> mods, String tooltip, Function<T, String> definition,
+      Consumer<T> onPick) {
+    return CommonModsCombo.create("Add common mod...", mods, tooltip, definition, onPick);
+  }
+
+  private static JButton createResetModsButton(String tooltip, java.awt.event.ActionListener action) {
+    JButton btn = new JButton("Reset to defaults");
+    btn.setToolTipText(tooltip);
+    btn.addActionListener(action);
+    return btn;
+  }
+
+  private static String defaultsHtml(Stream<String> defaults) {
+    return defaults.map(d -> "&nbsp;&nbsp;" + d + "<br/>\n").collect(Collectors.joining());
+  }
+
+  private void addCommonVarMod(CommonMods.VarMod mod) {
+    stopJTableEditing(tableVarMods);
+    final String title = "Add variable modification";
+    final Component parent = SwingUtils.findParentFrameForDialog(this);
+    CommonMods.VarPlan plan = CommonMods.planVariable(tableVarMods.model, mod);
+    switch (plan.action) {
+      case ALREADY_ENABLED:
+        JOptionPane.showMessageDialog(parent, String.format("%s is already enabled in row %d of the variable modifications table (%s).",
+            mod.name, plan.row + 1, CommonMods.describe(plan.current)), title, JOptionPane.INFORMATION_MESSAGE);
+        selectModsRow(tableVarMods, plan.row);
+        return;
+      case REPLACE_ENABLED:
+        selectModsRow(tableVarMods, plan.row);
+        if (JOptionPane.showConfirmDialog(parent, String.format("Row %d of the variable modifications table already has %s enabled as:\n"
+                + "    %s\nReplace it with the default definition?\n    %s",
+            plan.row + 1, mod.name, CommonMods.describe(plan.current), mod.definition()), title, JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+          return;
+        }
+        break;
+      case TABLE_FULL:
+        JOptionPane.showMessageDialog(parent, String.format("Cannot add %s: all %d variable modification rows hold enabled mods,\n"
+                + "and %d is the most MSFragger allows. Disable or delete one, then add %s again.",
+            mod.name, tableVarMods.model.getRowCount(), MsfraggerParams.VAR_MOD_COUNT_MAX, mod.name), title, JOptionPane.WARNING_MESSAGE);
+        return;
+      case OVERWRITE_DISABLED:
+        log.info("No empty variable mods row for {}: overwriting disabled mod {} in row {}", mod.name, CommonMods.describe(plan.current), plan.row + 1);
+        break;
+      default:
+        break;
+    }
+    CommonMods.applyVariable(tableVarMods.model, plan, mod);
+    selectModsRow(tableVarMods, plan.row);
+  }
+
+  private void addCommonFixedMod(CommonMods.FixedMod mod) {
+    stopJTableEditing(tableFixMods);
+    final String title = "Add fixed modification";
+    final Component parent = SwingUtils.findParentFrameForDialog(this);
+    CommonMods.FixedPlan plan = CommonMods.planFixed(tableFixMods.model, mod);
+    switch (plan.action) {
+      case CONFLICT:
+        JOptionPane.showMessageDialog(parent, String.format("Cannot add %s: these sites already have a fixed modification:\n%s\n"
+                + "Set them to 0 or disable them first, then add %s again.", mod.name,
+            plan.conflicts.stream().map(m -> "    " + m.sites + ": " + CommonMods.formatMass(m.massDelta)).collect(Collectors.joining("\n")),
+            mod.name), title, JOptionPane.WARNING_MESSAGE);
+        return;
+      case ALREADY_SET:
+        JOptionPane.showMessageDialog(parent, String.format("%s is already set (%s).", mod.name, mod.definition()), title,
+            JOptionPane.INFORMATION_MESSAGE);
+        return;
+      default:
+        CommonMods.setFixed(tableFixMods.model, mod);
+    }
+  }
+
+  private void resetVarMods() {
+    stopJTableEditing(tableVarMods);
+    List<Mod> lost = CommonMods.variableModsLostOnReset(tableVarMods.model);
+    List<Mod> disabled = CommonMods.variableModsDisabledOnReset(tableVarMods.model);
+    if (!lost.isEmpty() || !disabled.isEmpty()) {
+      StringBuilder msg = new StringBuilder("Reset the variable modifications to the defaults?");
+      if (!lost.isEmpty()) {
+        msg.append("\nThis removes:\n").append(lost.stream().map(m -> "    " + CommonMods.describe(m)).collect(Collectors.joining("\n")));
+      }
+      if (!disabled.isEmpty()) {
+        msg.append("\nThis disables:\n").append(disabled.stream().map(m -> "    " + CommonMods.describe(m)).collect(Collectors.joining("\n")));
+      }
+      if (JOptionPane.showConfirmDialog(SwingUtils.findParentFrameForDialog(this), msg.toString(), "Reset variable modifications",
+          JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) {
+        return;
+      }
+    }
+    CommonMods.resetVariable(tableVarMods.model);
+  }
+
+  private void resetFixedMods() {
+    stopJTableEditing(tableFixMods);
+    List<Mod> lost = CommonMods.fixedModsLostOnReset(tableFixMods.model);
+    if (!lost.isEmpty() && JOptionPane.showConfirmDialog(SwingUtils.findParentFrameForDialog(this),
+        "Reset the fixed modifications to the defaults? This removes:\n"
+            + lost.stream().map(m -> "    " + m.sites + ": " + CommonMods.formatMass(m.massDelta)).collect(Collectors.joining("\n")),
+        "Reset fixed modifications", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) {
+      return;
+    }
+    CommonMods.resetFixed(tableFixMods.model);
+  }
+
+  /** Select a row of a mods table and scroll it into view, to show what was added */
+  private static void selectModsRow(JTable table, int row) {
+    if (row < 0 || row >= table.getRowCount()) {
+      return;
+    }
+    table.setRowSelectionInterval(row, row);
+    table.scrollRectToVisible(table.getCellRect(row, 0, true));
+  }
+
+  /**
+   * The Advanced options card, in two columns: spectral processing and peak matching (advanced) in one grid at the
+   * left; mass offsets and labile modifications, open search and output in one grid at the right.
+   */
   private JPanel createPanelAdvancedOptions() {
-    JPanel p = mu.newPanel("Advanced options", new LC());
+    final Card card = new Card("Advanced options");
 
-    mu.add(p, createPanelMassOffsets()).growX().wrap();
-    mu.add(p, createPanelGlyco()).growX().wrap();
-    mu.add(p, createPanelAdvancedSpectral()).growX().wrap();
-    mu.add(p, createPanelAdvancedOpenSearch()).growX().wrap();
-    mu.add(p, createPanelAdvancedOutput()).growX().wrap();
-    mu.add(p, createPanelAdvancedPeakMatch()).growX().wrap();
+    final FormGroup right = new FormGroup("Mass offsets and labile modifications", 2);
+    addMassOffsets(right);
+    final FormGroup left = new FormGroup("Spectral processing", 2);
+    addSpectralProcessing(left);
+    right.para().span(new GroupHeader("Open search"));
+    addOpenSearch(right);
+    right.para().span(new GroupHeader("Output"));
+    addOutput(right);
+    left.para().span(new GroupHeader("Peak matching (advanced)"));
+    addPeakMatchAdvanced(left);
+    card.add(FormLayouts.columns(left, right));
+    if (Features.EXTENDED_AMINO_ACIDS) {
+      // Not built at all without them: a hidden field would still load msfragger.extended_amino_acids from a workflow.
+      card.add(createPanelExtendedAAs());
+    }
 
-    return p;
+    return card;
   }
 
-  private JPanel createPanelMassOffsets() {
-    JPanel p = mu.newPanel("Mass offsets", true);
+  private void addMassOffsets(FormGroup g) {
+    massOffsetsField = new MassOffsetsField();
+    FormEntry feOffsets = mu.feb(MsfraggerParams.PROP_mass_offsets_detailed, massOffsetsField).create();
 
-    // create separate panels for the regular vs detailed offset mode to allow enabling only one at a time
-    pOffsetRegular = mu.newPanel(null, mu.lcFillXNoInsetsTopBottom());
-    pOffsetDetailed = mu.newPanel(null, mu.lcFillXNoInsetsTopBottom());
+    JButton btnEdit = new JButton("Edit mass offsets...");
+    btnEdit.setToolTipText(SwingUtils.makeHtml("Open the mass offset table: add (including common offsets), paste, or remove offsets,\n"
+        + "and set their sites and ions."));
+    btnEdit.addActionListener(this::actionBtnEditDetailedOffsets);
+    JButton btnLoad = new JButton("Load...");
+    btnLoad.setToolTipText(SwingUtils.makeHtml("Load mass offsets from a file (.tsv or .csv table, or a .txt list of masses)\n"
+        + "and review them in the mass offset table."));
+    btnLoad.addActionListener(this::actionBtnLoadDetailedOffsets);
+    JButton btnSave = new JButton("Save...");
+    btnSave.setToolTipText(SwingUtils.makeHtml("Save the mass offsets to a .tsv or .csv file, e.g. to edit them in a spreadsheet\n"
+        + "or use them in other workflows."));
+    btnSave.addActionListener(this::actionBtnSaveDetailedOffsets);
+    JButton btnClear = new JButton("Clear");
+    btnClear.setToolTipText("Remove all mass offsets (only unmodified peptides, or any delta mass in an open search, are searched)");
+    btnClear.addActionListener(this::actionBtnClearOffsets);
+    JButton btnHelp = GlycanEditorUi.helpButton("How mass offsets work, with examples of sites and sequons",
+        MassOffsetsEditorDialog.HELP_TITLE, MassOffsetsEditorDialog.HELP);
 
-    uiTextRestrictDeltamassTo = UiUtils.uiTextBuilder().filter("[^A-Zal\\-nc\\[\\]^*]")
-        .cols(20).create();
-    FormEntry feRestrictDeltamassTo = mu.feb(uiTextRestrictDeltamassTo).name(MsfraggerParams.PROP_restrict_deltamass_to)
-        .tooltip("Allowed mod sites in Open Search / Mass Offset Search /Glyco mode").label("Restrict delta mass to")
+    uiCheckAdjustOffsets = UiUtils.createUiCheck("Adjust offset masses for fixed modifications", true);
+    FormEntry feAdjust = mu.feb(LegacyMassOffsets.PROP_ADJUST, uiCheckAdjustOffsets)
+        .tooltip(MassOffsetsEditorDialog.TOOLTIP_ADJUST).create();
+
+    final UiSpinnerDouble uiSpinnerMinInt = num(UiSpinnerDouble.builder(0, 0, 1, 0.1).setFormat("#.##")
+        .setCols(5).create());
+    FormEntry feOxoniumIonMinimumIntensity = mu.feb(uiSpinnerMinInt)
+        .name(MsfraggerParams.PROP_diagnostic_intensity_filter)
+        .label("Diagnostic ion minimum intensity")
+        .tooltip("For offsets with diagnostic ions: a spectrum is only searched for such an offset if the summed\n"
+            + "intensity of the offset's diagnostic ions is at least this fraction of the base peak (e.g. 0.1 = 10%).\n"
+            + "The diagnostic ions are then also removed from the spectrum before matching.\n"
+            + "0: diagnostic ions are not used, and every spectrum is searched for every offset.\n"
+            + "Offsets without diagnostic ions are always searched.")
         .create();
 
-    // mass offsets text field separately
-    String tooltipMassOffsets = "<html>Creates multiple precursor tolerance windows with<br>\n"
-        + "specified mass offsets. These values are multiplexed<br>\n"
-        + "with the isotope error option.<br><br>\n\n"
-        + "For example, value \"0/79.966\" can be used<br>\n"
-        + "as a restricted open search that looks for unmodified<br>\n"
-        + "and phosphorylated peptides (on any residue).<br><br>\n\n"
-        + "Setting isotope_error to 0/1/2 in combination<br>\n"
-        + "with this example will create search windows around<br>\n"
-        + "(0,1,2,79.966, 80.966, 81.966). Masses can be separated\n"
-        + " with \"/\" or space.";
+    final UiSpinnerInt uiSpinnerMinSeqMatches = num(new UiSpinnerInt(2, 0, 1000, 1, 4));
+    FormEntry feMinSeqMatches = mu.feb(MsfraggerParams.PROP_min_sequence_matches, uiSpinnerMinSeqMatches)
+        .label("Min sequence-specific ions")
+        .tooltip("For offsets with peptide remainders (Y ions): the minimum number of fragment ions other than Y ions\n"
+            + "(e.g. b and y ions) a match needs, so that Y ions alone cannot make a match. Default: 2.")
+        .create();
 
-    epMassOffsets = new UiText();
-    epMassOffsets.setPreferredSize(new Dimension(100, 25));
-    epMassOffsets.setBorder(new LineBorder(Color.LIGHT_GRAY, 1));
+    uiTextLabileIonSeries = numberWide(new UiText(10));
+    uiTextLabileIonSeries.setText("b,y");
+    FormEntry feLabileIonSeries = mu.feb(MsfraggerParams.PROP_labile_fragment_ion_series, uiTextLabileIonSeries)
+        .label("Labile fragment ion series")
+        .tooltip("For labile offsets (with diagnostic or remainder ions): the fragment ion types that lose the modification.\n"
+            + "For these, fragments containing the site are matched with the offset's fragment remainders (or, with no\n"
+            + "remainders other than 0, without the modification) instead of with the full offset mass. Other ion types\n"
+            + "in the 'Fragment ion series' keep the full modification.\n"
+            + "<b>Use spaces, commas or semicolons as delimiters</b>, e.g. \"b,y\". MSFragger supports \"a,b,c,x,y,z\".\n"
+            + "Typically \"b,y\" for HCD/CID. With ETD/ECD, where c and z ions keep labile modifications, leave c and z out;\n"
+            + "add them only for very high supplemental activation (e.g. EThcD). Other types for UVPD, EID, etc.")
+        .create();
 
-    uiTextMassOffsets = UiUtils.uiTextBuilder().filter("[^-\\(\\)\\./,\\d ]").text("0").create();
+    labelOffsetsWarnings = GlycanEditorUi.hint("");
 
-    FormEntry feMassOffsets = mu.feb(MsfraggerParams.PROP_mass_offsets, epMassOffsets)
-        .label("Mass offsets")
-        .tooltip(tooltipMassOffsets).create();
+    g.span(new Note("Mass shifts searched besides unmodified peptides (glycans, mods too large or labile for variable "
+        + "mods), with optional sites and diagnostic and remainder ions. Glyco&nbsp;tab glycans appear here.",
+        "Precursor mass shifts searched in addition to unmodified peptides, e.g. glycans or other "
+        + "modifications too large, varied, or labile for variable modifications. Each offset can be limited to sites (residues, "
+        + "termini, or {regex} sequons such as {N[^P][ST]}), and labile modifications can be given their diagnostic ions and "
+        + "the parts of the modification left on the peptide and on fragments. Glycan databases loaded on the Glyco tab are "
+        + "put here."));
+    g.row(btnEdit, btnLoad, btnSave, btnClear, btnHelp);
+    g.span(feOffsets.comp);
+    g.row(feAdjust.comp);
 
-    uiCheckMassOffsetFile = UiUtils.createUiCheck("Use detailed mass offsets", false);
-    String offsetCheckTip = "If checked, uses the provided detailed mass offset list to perform a mass offset search with specific allowed amino acids and/or fragment ions for each offset.";
-    FormEntry feCheckMassOffsetFile = mu.feb(MsfraggerParams.PROP_use_detailed_offsets, uiCheckMassOffsetFile).tooltip(offsetCheckTip).create();
-
-    epDetailedMassOffsets = new UiText();
-    epDetailedMassOffsets.setPreferredSize(new Dimension(100, 25));
-    epDetailedMassOffsets.setBorder(new LineBorder(Color.LIGHT_GRAY, 1));
-
-    String tooltipOffsetDetailed = "(Optional) Detailed mass offset list. Overrides mass offset information above if provided. Can be loaded from & saved to template files using the buttons.";
-    FormEntry feMassOffsetsDetailed = mu.feb(MsfraggerParams.PROP_mass_offsets_detailed, epDetailedMassOffsets)
-            .label("Detailed mass offsets")
-            .tooltip(tooltipOffsetDetailed).create();
-
-    JButton btnLoadOffsetsFile = new JButton("Load offsets");
-    btnLoadOffsetsFile.addActionListener(this::actionBtnLoadDetailedOffsets);
-    JButton btnSaveOffsetsFile = new JButton("Save offsets");
-    btnSaveOffsetsFile.addActionListener(this::actionBtnSaveDetailedOffsets);
-    JButton btnEditOffsetsTable = new JButton("Edit detailed mass offsets");
-    btnEditOffsetsTable.addActionListener(this::actionBtnEditDetailedOffsets);
-
-    mu.add(pOffsetRegular, feMassOffsets.comp).spanX().growX().pushX().wrap();
-    mu.add(pOffsetRegular, feRestrictDeltamassTo.label(), mu.ccR()).spanX().split(2);
-    mu.add(pOffsetRegular, feRestrictDeltamassTo.comp).growX().pushX().wrap();
-
-    mu.add(pOffsetDetailed, btnEditOffsetsTable).split();
-    mu.add(pOffsetDetailed, feMassOffsetsDetailed.comp).growX().pushX().wrap();
-    mu.add(pOffsetDetailed, btnLoadOffsetsFile).split();
-    mu.add(pOffsetDetailed, btnSaveOffsetsFile).split().wrap();
-
-    mu.add(p, pOffsetRegular).growX().wrap();
-    mu.add(p, feCheckMassOffsetFile.comp).split();
-    mu.add(p, pOffsetDetailed).growX().wrap();
-
-    return p;
+    JLabel labileHeading = new JLabel("Labile search settings (enabled when an offset has diagnostic or remainder ions)");
+    labileHeading.setToolTipText(SwingUtils.makeHtml("MSFragger's labile search mode is set automatically: off if no offset has "
+        + "diagnostic or remainder ions,\nlabile if every offset has them, and partial labile if only some do.\n"
+        + "These settings are only used, and only enabled, when it is not off."));
+    g.unrel().span(labileHeading, false);
+    // in a group of their own, so they can be enabled together with the labile search mode; its columns line up with
+    // the columns of the group around it
+    final FormGroup labile = new FormGroup(2);
+    labile.row(feOxoniumIonMinimumIntensity, feMinSeqMatches);
+    labile.row(feLabileIonSeries);
+    FormGroup.alignLabels(g, labile);
+    pLabileParams = labile;
+    g.span(pLabileParams);
+    g.span(labelOffsetsWarnings);
   }
 
-  private JPanel createPanelAdvancedSpectral() {
-    JPanel p = mu.newPanel("Spectral processing", true);
+  /** The search for the mass offsets as entered, with the current fixed modifications and precursor window */
+  public MassOffsetSearch getMassOffsetSearch() {
+    return MassOffsetSearch.of(massOffsetsField.getOffsets(), uiCheckAdjustOffsets.isSelected(),
+        MassOffsetSearch.residueFixedMods(getFixedModsTable()), isOpenSearchForOffsets());
+  }
 
+  /**
+   * True if the precursor window is an open search as MSFragger defines it for mass offsets (wider than 3 Da or
+   * 3000 ppm on either side): the zero offset then carries the delta mass, and non-zero offsets are not allowed.
+   */
+  public boolean isOpenSearchForOffsets() {
+    Object units = uiComboPrecursorTolUnits.getSelectedItem();
+    return units != null && LegacyMassOffsets.isOpenSearch(units.toString(),
+        Double.toString(uiSpinnerPrecTolLo.getActualValue()), Double.toString(uiSpinnerPrecTolHi.getActualValue()));
+  }
+
+  /** The other settings the mass offsets are checked against */
+  private MassOffsetsCheck.Context offsetsContext() {
+    MassOffsetsCheck.Context c = new MassOffsetsCheck.Context();
+    c.fixedMods = MassOffsetSearch.residueFixedMods(getFixedModsTable());
+    c.localizeDeltaMass = uiCheckLocalizeDeltaMass.isSelected();
+    c.openSearch = isOpenSearchForOffsets();
+    Set<String> extended = new HashSet<>();
+    if (isUseExtendedAAs()) {
+      for (String entry : epExtendedAAs.getNonGhostText().split(",")) {
+        String[] parts = entry.split(":");
+        if (parts.length >= 2 && !parts[0].trim().isEmpty()) {
+          extended.add(parts[0].trim());
+        }
+      }
+    }
+    c.extendedAas = extended;
+    return c;
+  }
+
+  /** Update the summary of the mass offsets, and the notes on how they will be searched */
+  private void refreshMassOffsetsSummary() {
+    if (massOffsetsField == null || uiCheckAdjustOffsets == null || tableFixMods == null
+        || uiCheckLocalizeDeltaMass == null) {
+      return;
+    }
+    List<MassOffsetUtils.MassOffset> offsets = massOffsetsField.getOffsets();
+    MassOffsetsCheck.Context ctx = offsetsContext();
+    MassOffsetsCheck check = MassOffsetsCheck.run(offsets.stream().map(MassOffsetRow::of).collect(Collectors.toList()),
+        uiCheckAdjustOffsets.isSelected(), ctx);
+    MassOffsetSearch search = getMassOffsetSearch();
+    List<MassOffsetUtils.MassOffset> nonZero = offsets.stream().filter(o -> !o.isZero()).collect(Collectors.toList());
+    if (pLabileParams != null) {
+      updateEnabledStatus(pLabileParams, search.getLabileMode() != MassOffsetSearch.LabileMode.OFF);
+    }
+
+    StringBuilder sb = new StringBuilder();
+    if (nonZero.isEmpty()) {
+      boolean zeroHasMore = offsets.stream().anyMatch(o -> o.isZero() && (o.hasLabileIons() || !o.allowedResidues.isEmpty()));
+      sb.append("<b>No mass offsets</b>: only unmodified peptides are searched (or every delta mass, in an open search).");
+      if (zeroHasMore) {
+        sb.append(" The zero offset has sites or ions, which apply to delta masses in open searches.");
+      }
+    } else {
+      sb.append("<b>").append(nonZero.size()).append(nonZero.size() == 1 ? " mass offset" : " mass offsets").append("</b>");
+      Set<String> sites = nonZero.stream().map(o -> o.allowedResidues).collect(Collectors.toCollection(java.util.LinkedHashSet::new));
+      if (sites.size() == 1) {
+        String s = sites.iterator().next();
+        sb.append(" on ").append(s.isEmpty() ? "any site" : escapeHtml(s));
+      } else {
+        sb.append(" on ").append(sites.size()).append(" different sites");
+      }
+      long labile = search.countLabile();
+      sb.append(" &middot; labile search: <b>").append(search.getLabileMode().label).append("</b>");
+      if (labile > 0 && labile < nonZero.size()) {
+        sb.append(" (").append(labile).append(" labile)");
+      }
+      long adjusted = search.countAdjusted();
+      if (adjusted > 0) {
+        sb.append(" &middot; ").append(adjusted).append(adjusted == 1 ? " offset" : " offsets").append(" adjusted for fixed modifications");
+      }
+      StringBuilder preview = new StringBuilder();
+      int shown = 0;
+      for (MassOffsetUtils.MassOffset o : nonZero) {
+        if (shown == 6) {
+          break;
+        }
+        if (preview.length() > 0) {
+          preview.append(", ");
+        }
+        preview.append(MassOffsetUtils.formatMass(o.mass));
+        if (sites.size() > 1 && !o.allowedResidues.isEmpty()) {
+          preview.append(" (").append(escapeHtml(o.allowedResidues)).append(")");
+        }
+        shown++;
+      }
+      if (nonZero.size() > shown) {
+        preview.append(", ... and ").append(nonZero.size() - shown).append(" more");
+      }
+      sb.append("<br/><span style='color:").append(FragPipeTheme.css(FragPipeTheme.secondaryForeground(new Color(0x6B6B6B))))
+          .append("'>").append(preview).append("</span>");
+    }
+    massOffsetsField.setSummary("<html>" + sb + "</html>");
+
+    List<String> notes = new ArrayList<>();
+    // an open window with non-zero offsets is fixed outside the offsets editor, so it is described here
+    String openSearchError = MassOffsetsCheck.openSearchOffsetsError(ctx.openSearch, offsets);
+    if (openSearchError != null) {
+      notes.add(warn(openSearchError));
+    }
+    long errors = check.count(GlycanDefinitionsCheck.Severity.ERROR) - (openSearchError != null ? 1 : 0);
+    if (errors > 0) {
+      notes.add(warn(errors + (errors == 1 ? " problem" : " problems")
+          + " with the offsets (MSFragger may not run): open 'Edit mass offsets' to see and fix " + (errors == 1 ? "it." : "them.")));
+    }
+    if (search.hasSearchedFragmentRemainders() && !ctx.localizeDeltaMass) {
+      notes.add(warn("Fragment remainders other than 0 need 'Localize mass shift (LOS)' (Open search)."));
+    }
+    if (search.hasUnusedZeroOffsetRules()) {
+      notes.add("The zero offset's sites and ions are only used in open searches.");
+    }
+    final String warnings = notes.isEmpty() ? "" : "<html>" + String.join("<br/>", notes) + "</html>";
+    if (!warnings.equals(labelOffsetsWarnings.getText())) {
+      labelOffsetsWarnings.setText(warnings);
+      FormLayouts.relayout(labelOffsetsWarnings); // the shown warnings can gain or lose a line
+    }
+    FormLayouts.setShown(labelOffsetsWarnings, !notes.isEmpty());
+  }
+
+  private static String warn(String text) {
+    return "<span style='color:#C62828'>" + escapeHtml(text) + "</span>";
+  }
+
+  private static String escapeHtml(String s) {
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+  }
+
+  private JPanel createPanelExtendedAAs() {
+    final FormGroup g = new FormGroup("Non-natural Amino Acids");
+
+    // fixed column count so the preferred width doesn't grow with the text and widen the whole panel
+    epExtendedAAs = FieldWidth.set(new UiText(20), FieldWidth.FILL);
+    epExtendedAAs.setBorder(new LineBorder(FragPipeTheme.inputBorderColor(Color.LIGHT_GRAY), 1));
+
+    String epExtendedAAsToolip = "<html>Define extended (non-canonical) amino acids in the format name:mass, name2:mass2, etc.<br>"
+        + "Names must match the FASTA file and may contain only letters, digits, and underscores (no commas or colons).<br>"
+        + "Leave blank to disable. When non-blank, extended AA definitions are passed to MSFragger and an edited<br>"
+        + "FASTA file (with extended AA names replaced by X) is generated for downstream tools.";
+    FormEntry feExtendedAAs = mu.feb(MsfraggerParams.PROP_extended_aas, epExtendedAAs)
+            .label("Extended amino acids definition")
+            .tooltip(epExtendedAAsToolip).create();
+
+    JButton btnLoadExtAAsFile = new JButton("Load AA Definitions");
+    btnLoadExtAAsFile.addActionListener(this::actionBtnLoadExtendedAAFile);
+    JButton btnSaveExtAAsFile = new JButton("Save AA Definitions");
+    btnSaveExtAAsFile.addActionListener(this::actionButtonSaveExtendedAAs);
+
+    g.row(feExtendedAAs);
+    g.row(btnLoadExtAAsFile, btnSaveExtAAsFile);
+
+    return g;
+  }
+
+  private void addSpectralProcessing(FormGroup g) {
     FormEntry feMinPeaks = mu.feb(MsfraggerParams.PROP_minimum_peaks, new UiSpinnerInt(15, 0, 1000, 1, 4))
         .label("Min peaks").create();
     FormEntry feUseTopN = mu.feb(MsfraggerParams.PROP_use_topN_peaks, new UiSpinnerInt(150, 0, 1000000, 10, 4)).label("Use top N peaks").create();
     UiSpinnerDouble spinnerMinRatio = new UiSpinnerDouble(0.01, 0, 1, 0.01, 2, new DecimalFormat("0.00"));
     spinnerMinRatio.setColumns(4);
     FormEntry feMinRatio = mu.feb(MsfraggerParams.PROP_minimum_ratio, spinnerMinRatio).label("Min ratio").create();
+    UiSpinnerDouble spinnerMinIntensity = new UiSpinnerDouble(0.0, 0, Double.MAX_VALUE, 100.0, 1, new DecimalFormat("0.#"));
+    spinnerMinIntensity.setColumns(4);
+    FormEntry feMinIntensity = mu.feb(MsfraggerParams.PROP_minimum_absolute_intensity, spinnerMinIntensity)
+        .label("Min intensity")
+        .tooltip("Filters out all peaks in experimental spectrum with absolute intensity less than this value. 0 disables this filter.")
+        .create();
     UiSpinnerDouble uiSpinnerClearRangeMzLo = UiUtils.spinnerDouble(0, 0, 100000, 10)
         .setCols(5).setFormat("#.###").create();
     FormEntry feClearRangeMzLo = mu.feb(PROP_misc_fragger_clear_mz_lo, uiSpinnerClearRangeMzLo)
@@ -1349,60 +1492,41 @@ public class TabMsfragger extends JPanelBase {
         .tooltip("Filter to include only scans matching the corresponding analyzer type.\nNOTE: only support mzML and raw format files.").create();
     FormEntry feCheckRequirePrecursor = mu.feb(MsfraggerParams.PROP_require_precursor, UiUtils.createUiCheck("Require precursor", true))
         .tooltip("If required, PSMs with no precursor peaks will be discarded. For DIA data type only.").create();
+    FormEntry feCheckCombineMs3 = mu.feb(MsfraggerParams.PROP_combine_ms3, UiUtils.createUiCheck("Combine MS3", false))
+        .tooltip("Combine MS2 and MS3 spectra from the same precursor prior to searching.").create();
 
-    mu.add(p, feActivationFilter.label()).split(2);
-    mu.add(p, feActivationFilter.comp);
-    mu.add(p, fePrecursorMassMode.label()).split(2);
-    mu.add(p, fePrecursorMassMode.comp);
-    mu.add(p, feCheckSpectralFiles.comp);
-    mu.add(p, feCheckRequirePrecursor.comp).pushX().wrap();
-
-    mu.add(p, feAnalyzerTypes.label()).split(2);
-    mu.add(p, feAnalyzerTypes.comp);
-    mu.add(p, feMinPeaks.label()).split(2);
-    mu.add(p, feMinPeaks.comp);
-    mu.add(p, feUseTopN.label()).split(2);
-    mu.add(p, feUseTopN.comp);
-    mu.add(p, feMinRatio.label()).split(2);
-    mu.add(p, feMinRatio.comp).wrap();
-
-    mu.add(p, feClearRangeMzLo.label()).split(4);
-    mu.add(p, feClearRangeMzLo.comp);
-    mu.add(p, new JLabel("-"));
-    mu.add(p, feClearRangeMzHi.comp);
-    mu.add(p, feIntensityTransform.label()).split(2);
-    mu.add(p, feIntensityTransform.comp);
-    mu.add(p, feCheckReuseDiaFragmentPeaks.comp).wrap();
-
-    mu.add(p, feRemovePrecPeak.label()).split(2);
-    mu.add(p, feRemovePrecPeak.comp);
-    mu.add(p, fePrecRemoveRangeLo.label()).split(4);
-    mu.add(p, fePrecRemoveRangeLo.comp);
-    mu.add(p, new JLabel("-"));
-    mu.add(p, fePrecRemoveRangeHi.comp).wrap();
-    return p;
+    g.row(feActivationFilter, feAnalyzerTypes);
+    g.row(fePrecursorMassMode, feIntensityTransform);
+    g.row(num(feMinPeaks), num(feUseTopN));
+    g.row(num(feMinRatio), num(feMinIntensity));
+    g.row(num(feClearRangeMzLo), dash(), num(feClearRangeMzHi), FormGroup.NEXT, feCheckReuseDiaFragmentPeaks.comp);
+    // the removal combo on a row of its own, so its width sets no column; its range under it
+    g.row(feRemovePrecPeak);
+    g.row(FormGroup.label(fePrecRemoveRangeLo, "Removal m/z range"), num(fePrecRemoveRangeLo.comp), dash(),
+        num(fePrecRemoveRangeHi), FormGroup.NEXT, feCheckCombineMs3.comp);
+    g.row(FormGroup.label(feCheckSpectralFiles.comp), feCheckRequirePrecursor.comp);
   }
 
 
-  /** Advanced peak matching panel */
-  private JPanel createPanelAdvancedPeakMatch() {
-    JPanel p = mu.newPanel("Advanced peak matching options", true);
-
+  /** Peak matching (advanced), in the Spectral processing grid. */
+  private void addPeakMatchAdvanced(FormGroup g) {
     FormEntry feMinFragsModeling = mu.feb(MsfraggerParams.PROP_min_fragments_modelling, new UiSpinnerInt(2, 0, 1000, 1, 4)).label("Min frags modeling").create();
     FormEntry feMinMatchedFrags = mu.feb(MsfraggerParams.PROP_min_matched_fragments, new UiSpinnerInt(4, 0, 1000, 1, 4)).label("Min matched frags").create();
 
-    FormEntry feIonSeries = mu.feb(MsfraggerParams.PROP_fragment_ion_series, new UiText(10))
+    uiTextFragmentIonSeries = numberWide(new UiText(10));
+    FormEntry feIonSeries = mu.feb(MsfraggerParams.PROP_fragment_ion_series, uiTextFragmentIonSeries)
         .label("Fragment ion series").tooltip(
             "Which peptide ion series to check against.\n"
                 + "<b>Use spaces, commas or semicolons as delimiters</b>, e.g. \"b,y\"\n"
                 + "This mostly depends on fragmentation method.\n"
                 + "Typically \"b,y\" are used for CID and \"c,z\" for ECD.\n"
-                + "MSFragger supports \"a,b,c,x,y,z,b-18,y-18,Y,b~,y~\" ion series.\n"
-                + "Y refers to capital Y ions for glyco mode.\n"
-                + "b~ and y~ refer to b and y ions with 203 modification for glyco mode.\n"
+                + "MSFragger supports \"a,b,c,x,y,z,b-18,y-18\" ion series.\n"
+                + "Y ions (intact peptide + a peptide remainder) are searched for the mass offsets with peptide remainders,\n"
+                + "whether or not Y is listed here.\n"
+                + "b~ and y~ (b and y ions with a 203.07937 remainder) are not used: give the offsets that fragment remainder instead.\n"
                 + "<b>you can define your own in 'Define custom ion series' field</b>.\n"
                 + "If you define custom series, you do not need to include the name here.").create();
-    uiTextCustomIonSeries = new UiText(10);
+    uiTextCustomIonSeries = FieldWidth.set(new UiText(10), FieldWidth.FILL);
     String tooltipCustomIonSeriesOriginal = "Custom ion series allow specification of arbitrary mass gains/losses\n"
         + "for N- and C-terminal ions. Separate multiple definitions by commas or semicolons.\n"
         + "<b>Format:</b> name terminus mass-delta\n"
@@ -1435,9 +1559,21 @@ public class TabMsfragger extends JPanelBase {
         .tooltip(tooltipPrecursorCHarge).create();
     FormEntry fePrecursorChargeHi = mu.feb(PROP_misc_fragger_precursor_charge_hi, new UiSpinnerInt(4, 0, 30, 1, 2))
         .tooltip(tooltipPrecursorCHarge).create();
-    FormEntry feOverrideCharge = mu.feb(MsfraggerParams.PROP_override_charge, new UiCheck("Override charge with precursor charge", null))
-        .tooltip("Ignores precursor charge and uses charge state\n" +
+    FormEntry feOverrideCharge = mu.feb(MsfraggerParams.PROP_override_charge, new UiCheck("Override charge", null))
+        .tooltip("Override charge with precursor charge:\n" +
+            "Ignores precursor charge and uses charge state\n" +
             "specified in precursor_charge range.").create();
+
+    final String tooltipPrecursorMz = "Observed precursor m/z range to search (precursor_mz_range).\n"
+        + "DDA: spectra whose precursor m/z is outside it are not searched.\n"
+        + "DIA and DDA+: isolation windows are narrowed to it.\n"
+        + "The low end must be below the high end.";
+    FormEntry fePrecursorMzLo = mu.feb(PROP_misc_fragger_precursor_mz_lo,
+            new UiSpinnerDouble(300, 0, 10000, 100, new DecimalFormat("0.#")))
+        .label("Precursor m/z (Th)").tooltip(tooltipPrecursorMz).create();
+    FormEntry fePrecursorMzHi = mu.feb(PROP_misc_fragger_precursor_mz_hi,
+            new UiSpinnerDouble(1800, 0, 10000, 100, new DecimalFormat("0.#")))
+        .tooltip(tooltipPrecursorMz).create();
 
     UiCombo uiComboDeisotope = UiUtils.createUiCombo(DEISOTOPE);
     FormEntry feDeisotope = mu.feb(MsfraggerParams.PROP_deisotope, uiComboDeisotope)
@@ -1461,34 +1597,19 @@ public class TabMsfragger extends JPanelBase {
       }
     });
 
-    mu.add(p, feMinFragsModeling.label(), mu.ccR());
-    mu.add(p, feMinFragsModeling.comp);
-    mu.add(p, feMinMatchedFrags.label(), mu.ccR());
-    mu.add(p, feMinMatchedFrags.comp);
-    mu.add(p, feMaxFragCharge.label(), mu.ccR());
-    mu.add(p, feMaxFragCharge.comp).pushX().wrap();
-    mu.add(p, feDeisotope.label(), mu.ccR());
-    mu.add(p, feDeisotope.comp);
-    mu.add(p, feIonSeries.label(), mu.ccR());
-    mu.add(p, feIonSeries.comp).growX();
-    mu.add(p, labelCustomIonSeries, mu.ccR());
-    mu.add(p, feCustomSeries.comp).spanX().growX().wrap();
-    mu.add(p, feComboDeneutralloss.label(), mu.ccR());
-    mu.add(p, feComboDeneutralloss.comp);
-    mu.add(p, feTrueTolUnits.label(), mu.ccR());
-    mu.add(p, feTrueTolUnits.comp).split(2);
-    mu.add(p, feTrueTol.comp).growX();
-    mu.add(p, feOverrideCharge.comp).split(4).spanX();
-    mu.add(p, fePrecursorChargeLo.comp);
-    mu.add(p, new JLabel("-"));
-    mu.add(p, fePrecursorChargeHi.comp).wrap();
-
-    return p;
+    g.row(num(feMinFragsModeling), num(feMinMatchedFrags));
+    g.row(num(feMaxFragCharge), feComboDeneutralloss);
+    g.row(feTrueTolUnits, num(feTrueTol), feIonSeries);
+    // the Deisotope combo on a row of its own, so its long items set no column
+    g.row(feDeisotope);
+    g.row(FormGroup.label(labelCustomIonSeries), feCustomSeries.comp);
+    // the check box shortened to fit the label column, so its range lines up with the m/z ranges above
+    g.row(FormGroup.label(feOverrideCharge.comp), num(fePrecursorChargeLo), dash(), num(fePrecursorChargeHi));
+    g.row(num(fePrecursorMzLo), dash(), num(fePrecursorMzHi));
   }
 
-  private JPanel createPanelAdvancedOutput() {
-    JPanel p = mu.newPanel("Advanced output options", true);
-
+  /** Output, in the mass offsets grid. */
+  private void addOutput(FormGroup g) {
     uiSpinnerOutputReportTopNDda = new UiSpinnerInt(1, 1, 10000, 1, 4);
     uiSpinnerOutputReportTopNDia1 = new UiSpinnerInt(5, 1, 10000, 1, 4);
     uiSpinnerOutputReportTopNDdaPlus = new UiSpinnerInt(5, 1, 7, 1, 4);
@@ -1525,36 +1646,14 @@ public class TabMsfragger extends JPanelBase {
     uiCheckWriteCalibratedMzml = UiUtils.createUiCheck("Write calibrated mzML", false);
     FormEntry feCheckWriteCalibratedMzml = mu.feb(MsfraggerParams.PROP_write_calibrated_mzml, uiCheckWriteCalibratedMzml).create();
 
-    uiComboGroupVariable = UiUtils.createUiCombo(Arrays.asList(GROUP_VARIABLE));
-    FormEntry feGroupVariable= mu.feb(uiComboGroupVariable)
-        .name(PROP_group_variable)
-        .label("Group variable")
-        .tooltip("Specify the variable to group PSMs for the FDR estimation.")
-        .create();
-
-    mu.add(p, feReportTopNDda.label(), mu.ccR());
-    mu.add(p, feReportTopNDda.comp);
-    mu.add(p, feReportAltProts.comp).gapLeft("20px");
-    mu.add(p, feOutputType.label(), mu.ccR()).gapLeft("10px");
-    mu.add(p, feOutputType.comp).pushX().wrap();
-
-    mu.add(p, feReportTopNDdaPlus.label(), mu.ccR());
-    mu.add(p, feReportTopNDdaPlus.comp);
-    mu.add(p, feCheckWriteCalibratedMzml.comp).gapLeft("20px");
-    mu.add(p, feGroupVariable.label(), mu.ccR()).gapLeft("10px");
-    mu.add(p, feGroupVariable.comp).wrap();
-
-    mu.add(p, feReportTopNDia1.label(), mu.ccR());
-    mu.add(p, feReportTopNDia1.comp);
-    mu.add(p, feOutputMaxExpect.label()).gapLeft("20px").split(2);
-    mu.add(p, feOutputMaxExpect.comp).wrap();
-
-    return p;
+    g.row(num(feReportTopNDda), feOutputType);
+    g.row(num(feReportTopNDdaPlus), num(feOutputMaxExpect));
+    g.row(num(feReportTopNDia1));
+    g.row(feReportAltProts.comp, FormGroup.NEXT, feCheckWriteCalibratedMzml.comp);
   }
 
-  private JPanel createPanelAdvancedOpenSearch() {
-    JPanel p = new JPanel(new MigLayout(new LC()));
-    p.setBorder(new TitledBorder("Open search options"));
+  /** Open search, in the mass offsets grid. */
+  private void addOpenSearch(FormGroup g) {
     FormEntry feTrackZeroTopN = mu.feb(MsfraggerParams.PROP_track_zero_topN,
         new UiSpinnerInt(0, 0, 1000, 5, 5)).label("Track zero top N").create();
     UiSpinnerDouble spinnerZeroBinAcceptExpect = new UiSpinnerDouble(0, 0, Double.MAX_VALUE, 0.1, 5,
@@ -1573,23 +1672,24 @@ public class TabMsfragger extends JPanelBase {
             .tooltip("Places/replaces delta mass with an assigned (variable) mod.\n" +
                     "*No*: off (default)\n" +
                     "*Yes, keep delta mass*: Adds a variable modification, but does NOT change the delta mass\n" +
-                    "Allows differential modeling of delta masses in PeptideProphet (used for glyco quant)\n" +
-                    "Does NOT work with PTM-Shepherd\n" +
+                    "Allows differential modeling of delta masses in PeptideProphet (extended mass model)\n" +
                     "MSFragger param value 2\n" +
                     "*Yes, remove delta mass*: Adds variable mod and changes delta mass to near 0\n" +
                     "PeptideProphet accmass modeling only (no modeling by delta mass)\n" +
-                    "Does NOT work with PTM-Shepherd\n" +
-                    "MSFragger param value 1")
+                    "MSFragger param value 1\n" +
+                    "With either Yes, IonQuant can quantify the mass shift as a modification,\n" +
+                    "and PTM-Shepherd needs Localize mass shift (LOS) checked")
             .create();
 
-    UiText uiTextShiftedIonsExclusion = new UiText();
+    // room for "(-0.00001,0.00001)", which built-in workflows set
+    UiText uiTextShiftedIonsExclusion = FieldWidth.setChars(new UiText(), 16);
     uiTextShiftedIonsExclusion.setDocument(DocumentFilters.getFilter("[A-Za-z]"));
     uiTextShiftedIonsExclusion.setText("(-1.5,3.5)");
     FormEntry feShiftedIonsExclusion = mu.feb(MsfraggerParams.PROP_delta_mass_exclude_ranges,
         uiTextShiftedIonsExclusion).label("Delta mass exclude range")
         .tooltip("<html>Range expressed like: (-1.5,3.5)").create();
 
-    uiCheckLocalizeDeltaMass = new UiCheck("<html>Localize mass shift (LOS)", null, false);
+    uiCheckLocalizeDeltaMass = new UiCheck("Localize mass shift (LOS)", null, false);
     FormEntry feLocalizeDeltaMass = mu.feb(MsfraggerParams.PROP_localize_delta_mass,
         uiCheckLocalizeDeltaMass)
         .tooltip("<html>Use additional shifted ion series when matching fragments.\n"
@@ -1598,23 +1698,11 @@ public class TabMsfragger extends JPanelBase {
             + "Regular ion series will still be used.\n"
             + "This option is <b>incompatible</b> with database splitting.").create();
 
-    mu.add(p, feComboMassDiffToVariableMod.label(), mu.ccR());
-    mu.add(p, feComboMassDiffToVariableMod.comp).split().spanX().wrap();
-
-    mu.add(p, feTrackZeroTopN.label(), mu.ccR());
-    mu.add(p, feTrackZeroTopN.comp).wrap();
-
-    mu.add(p, feZeroBinAcceptExpect.label(), mu.ccR());
-    mu.add(p, feZeroBinAcceptExpect.comp);
-    mu.add(p, feZeroBinMultExpect.label(), mu.ccR());
-    mu.add(p, feZeroBinMultExpect.comp).wrap();
-
-    mu.add(p, feShiftedIonsExclusion.label(), mu.ccR());
-    mu.add(p, feShiftedIonsExclusion.comp).growX().spanX().wrap();
-
-    mu.add(p, feLocalizeDeltaMass.comp).skip(1).wrap();
-
-    return p;
+    // the combo and LOS share one cell, so the combo widens no column
+    g.row(feComboMassDiffToVariableMod, feLocalizeDeltaMass.comp);
+    g.gapBefore(feLocalizeDeltaMass.comp, "para");
+    g.row(num(feTrackZeroTopN), feShiftedIonsExclusion);
+    g.row(num(feZeroBinAcceptExpect), num(feZeroBinMultExpect));
   }
 
   public static void setJTableColSize(JTable table, int colIndex, int minW, int maxW, int prefW) {
@@ -1638,6 +1726,11 @@ public class TabMsfragger extends JPanelBase {
 
   private void formFrom(MsfraggerParams params) {
     Map<String, String> map = confToUiMap(params);
+    // the params' mass offset settings, as the detailed offsets MSFragger searches with them
+    LegacyMassOffsets.Result offsets = LegacyMassOffsets.fromParams(params);
+    map.put(MsfraggerParams.PROP_mass_offsets_detailed, MassOffsetUtils.toListString(offsets.offsets));
+    map.put(LegacyMassOffsets.PROP_ADJUST, Boolean.toString(
+        !MassOffsetSearch.anyAdjusted(offsets.offsets, MassOffsetSearch.residueFixedMods(params.getFixedMods()))));
     Map<String, String> prependedMap = MapUtils.remapKeys(map, k -> StringUtils.prependOnce(k, TAB_PREFIX));
     Map<String, String> translatedMap = FragpipeCacheUtils.translateValuesToUi(prependedMap);
     formFrom(translatedMap);
@@ -1656,8 +1749,6 @@ public class TabMsfragger extends JPanelBase {
     TabWorkflow tabWorkflow = Fragpipe.getStickyStrict(TabWorkflow.class);
     map.put(MsfraggerParams.PROP_num_threads, itos(tabWorkflow.getThreads()));
 
-    map.put(MsfraggerParams.PROP_group_variable, getGroupVariable());
-
     MsfraggerParams params = paramsFromMap(map);
 
     // before collecting mods, make sure that no table cell editor is open
@@ -1668,6 +1759,10 @@ public class TabMsfragger extends JPanelBase {
     params.setVariableMods(modsVar);
     List<Mod> modsFix = formToMap(tableFixMods.model);
     params.setFixedMods(modsFix);
+
+    // the offsets as MSFragger searches them (adjusted for fixed mods)
+    MassOffsetSearch.of(massOffsetsField.getOffsets(), uiCheckAdjustOffsets.isSelected(), MassOffsetSearch.residueFixedMods(modsFix),
+        isOpenSearchForOffsets()).applyTo(params);
 
     return params;
   }
@@ -1713,71 +1808,51 @@ public class TabMsfragger extends JPanelBase {
     return modMassSet;
   }
 
-  public Set<Float> getFixedModMassSet() {
-    List<Mod> modsVar = formToMap(tableFixMods.model);
-    Set<Float> modMassSet = new TreeSet<>();
-    for (Mod mod : modsVar) {
-      if (mod != null && mod.isEnabled && mod.sites != null && !mod.sites.trim().isEmpty() && Math.abs(mod.massDelta) > 0.01) {
-        modMassSet.add(mod.massDelta);
-      }
-    }
-    return modMassSet;
+  /** The masses of the non-zero mass offsets, as searched (adjusted for fixed modifications) */
+  public Set<Float> getMassOffsetSet() {
+    return getMassOffsetSearch().nonZeroMasses();
   }
 
-  public Set<Float> getMassOffsetSet() {
+  /** The masses of the extended amino acids MSFragger searches: none without them ({@link #isUseExtendedAAs()}). */
+  public Set<Float> getExtendedAAMassSet() {
     Set<Float> outputSet = new TreeSet<>();
-    if (uiCheckMassOffsetFile.isSelected()) {
-      // detailed/fancy offset mode
-      ArrayList<MassOffsetUtils.MassOffset> offsets = getDetailedOffsets();
-      for (MassOffsetUtils.MassOffset offset: offsets) {
-        if (Math.abs(offset.mass) > 0.01f) {
-          outputSet.add(offset.mass);
-        }
-      }
-    } else {
-      // regular offset mode
-      String[] ss = epMassOffsets.getNonGhostText().trim().split("[/\\s]+");
-      for (String s : ss) {
-        if (s.isEmpty()) {
-          continue;
-        }
-        float v = Float.parseFloat(s);
-        if (Math.abs(v) > 0.01f) {
-          outputSet.add(v);
+    if (!isUseExtendedAAs()) {
+      return outputSet;
+    }
+    String extAAstr = epExtendedAAs.getNonGhostText().trim();
+    if (extAAstr.isEmpty()) {
+      return outputSet;
+    }
+    String[] entries = extAAstr.split(",\\s*");
+    for (String entry : entries) {
+      String[] parts = entry.split(":");
+      if (parts.length >= 2) {
+        try {
+          float mass = Float.parseFloat(parts[1].trim());
+          if (Math.abs(mass) > 0.01f) {
+            outputSet.add(mass);
+          }
+        } catch (NumberFormatException e) {
+          // skip invalid entries
         }
       }
     }
     return outputSet;
   }
 
-  public ArrayList<MassOffsetUtils.MassOffset> getDetailedOffsets() {
-    String offsetStr = epDetailedMassOffsets.getNonGhostText();
-    ArrayList<MassOffsetUtils.MassOffset> offsets = new ArrayList<>();
-    if (!offsetStr.isEmpty()) {
-      String[] splits = offsetStr.split(";");
-      for (String split: splits) {
-        offsets.add(new MassOffsetUtils.MassOffset(split));
-      }
-    }
-    return offsets;
+  /** The mass offsets as entered (copies; always with a zero offset) */
+  public List<MassOffsetUtils.MassOffset> getMassOffsetList() {
+    return massOffsetsField.getOffsets();
   }
 
-  public void setDetailedOffsets(String offsetsText) {
-    epDetailedMassOffsets.setText(offsetsText);
+  /** Replace the mass offsets (a zero offset is added if there is none) */
+  public void setMassOffsetList(List<MassOffsetUtils.MassOffset> offsets) {
+    massOffsetsField.setOffsets(offsets);
   }
 
-  public String getRegularOffsetStringFromDetailedOffsets() {
-    ArrayList<MassOffsetUtils.MassOffset> offsets = getDetailedOffsets();
-    String[] offsetStrs = Arrays.stream(offsets.toArray(new MassOffsetUtils.MassOffset[0])).map(offset -> Double.toString(offset.mass)).toArray(String[]::new);
-    return String.join("/", offsetStrs);
-  }
-
-  public void setMassOffsets(String offsetsText) {
-    epMassOffsets.setText(offsetsText);
-  }
-
-  public String getGroupVariable() {
-    return uiComboGroupVariable.getSelectedItem().toString();
+  /** Remove all mass offsets but zero */
+  public void clearMassOffsets() {
+    massOffsetsField.setOffsets(new ArrayList<>());
   }
 
 
@@ -1788,7 +1863,8 @@ public class TabMsfragger extends JPanelBase {
     MsfraggerParams p = new MsfraggerParams();
     final double[] precursorRemoveRange = new double[2];
     final double[] clearMzRange = new double[2];
-    final double[] digestMassRange = new double[2];
+    // MSFragger's own default, kept for a map without the keys
+    final double[] precursorMzRange = {300, 1800};
     final int[] precursorChargeRange = new int[2];
 
     for (Entry<String, String> e : map.entrySet()) {
@@ -1827,11 +1903,11 @@ public class TabMsfragger extends JPanelBase {
             case PROP_misc_fragger_clear_mz_hi:
               clearMzRange[1] = Double.parseDouble(v);
               break;
-            case PROP_misc_fragger_digest_mass_lo:
-              digestMassRange[0] = Double.parseDouble(v);
+            case PROP_misc_fragger_precursor_mz_lo:
+              precursorMzRange[0] = Double.parseDouble(v);
               break;
-            case PROP_misc_fragger_digest_mass_hi:
-              digestMassRange[1] = Double.parseDouble(v);
+            case PROP_misc_fragger_precursor_mz_hi:
+              precursorMzRange[1] = Double.parseDouble(v);
               break;
             case PROP_misc_fragger_precursor_charge_lo:
               precursorChargeRange[0] = Integer.parseInt(v);
@@ -1849,7 +1925,7 @@ public class TabMsfragger extends JPanelBase {
       }
     }
     p.setClearMzRange(clearMzRange);
-    p.setDigestMassRange(digestMassRange);
+    p.setPrecursorMzRange(precursorMzRange);
     p.setPrecursorCharge(precursorChargeRange);
     p.setRemovePrecursorRange(precursorRemoveRange);
 
@@ -1879,14 +1955,14 @@ public class TabMsfragger extends JPanelBase {
     // special treatment of some fields
     double[] precursorRemoveRange = params.getRemovePrecursorRange();
     double[] clearMzRange = params.getClearMzRange();
-    double[] digestMassRange = params.getDigestMassRange();
+    double[] precursorMzRange = params.getPrecursorMzRange();
     int[] precursorCharge = params.getPrecursorCharge();
     DecimalFormat fmt = new DecimalFormat("0.#");
     DecimalFormat fmt2 = new DecimalFormat("0.##");
     map.put(PROP_misc_fragger_clear_mz_lo, fmt.format(clearMzRange[0]));
     map.put(PROP_misc_fragger_clear_mz_hi, fmt.format(clearMzRange[1]));
-    map.put(PROP_misc_fragger_digest_mass_lo, fmt.format(digestMassRange[0]));
-    map.put(PROP_misc_fragger_digest_mass_hi, fmt.format(digestMassRange[1]));
+    map.put(PROP_misc_fragger_precursor_mz_lo, fmt.format(precursorMzRange[0]));
+    map.put(PROP_misc_fragger_precursor_mz_hi, fmt.format(precursorMzRange[1]));
     map.put(PROP_misc_fragger_precursor_charge_lo, fmt.format(precursorCharge[0]));
     map.put(PROP_misc_fragger_precursor_charge_hi, fmt.format(precursorCharge[1]));
     map.put(PROP_misc_fragger_remove_precursor_range_lo, fmt2.format(precursorRemoveRange[0]));
@@ -1900,16 +1976,9 @@ public class TabMsfragger extends JPanelBase {
     updateEnabledStatus(this, m.isValid());
   }
 
-  @Subscribe(sticky = true, threadMode = ThreadMode.MAIN_ORDERED)
-  public void on(NoteConfigDbsplit m) {
-    log.debug("Got NoteConfigDbsplit. Setting MSFragger tab DB Split option to enabled={}", m.isValid());
-    updateEnabledStatus(uiSpinnerDbsplit, m.isValid());
-  }
-
   @Subscribe
   public void on(MessageValidityMassCalibration msg) {
     log.debug("Got message 'MessageValidityMassCalibration' reading isValid = {} ", msg.isValid);
-    enablementMapping.put(uiComboMassCalibrate, msg.isValid);
     updateEnabledStatus(uiComboMassCalibrate, msg.isValid);
   }
 
@@ -1969,12 +2038,9 @@ public class TabMsfragger extends JPanelBase {
     uiSpinnerDbsplit.setValue(v);
   }
 
+  /** The searched mass offsets (including 0) separated by '/', e.g. for PTM-Shepherd */
   public String getMassOffsets() {
-    if (uiCheckMassOffsetFile.isSelected()) {
-      return getRegularOffsetStringFromDetailedOffsets();
-    } else {
-      return uiTextMassOffsets.getNonGhostText();
-    }
+    return getMassOffsetSearch().massOffsetsList();
   }
 
   public String getOutputFileExt() {
@@ -2001,88 +2067,108 @@ public class TabMsfragger extends JPanelBase {
 
   public List<Mod> getVarModsTable() { return formToMap(tableVarMods.model); }
 
-  private void actionBtnLoadDetailedOffsets(ActionEvent event) {
-    List<FileFilter> tsvFilters = new ArrayList<>();
-    FileFilter filter = new FileNameExtensionFilter("Mass offset file (.tsv or .txt)", "tsv", "txt");
-    tsvFilters.add(filter);
+  /**
+   * The variable mods table's model, an edit of a cell stopped first, for another panel to add mods to
+   * ({@link CommonMods#addVariables}). Must be called on the EDT.
+   */
+  public ModsTableModel getVarModsModel() {
+    stopJTableEditing(tableVarMods);
+    return tableVarMods.model;
+  }
 
-    String loc = Fragpipe.propsVarGet(PROP_FILECHOOSER_LAST_PATH);
-    JFileChooser fc = FileChooserUtils.builder("Select the Detailed Mass Offsets file to load")
-            .approveButton("Select").mode(FileChooserUtils.FcMode.FILES_ONLY)
-            .acceptAll(false).multi(false).filters(tsvFilters)
-            .paths(Stream.of(loc)).create();
+  public List<Mod> getFixedModsTable() { return formToMap(tableFixMods.model); }
 
-
-    String selectedPath;
-    int userSelection = fc.showOpenDialog(SwingUtils.findParentFrameForDialog(this));
-    if (JFileChooser.APPROVE_OPTION == userSelection) {
-      selectedPath = fc.getSelectedFile().toString();
-      try {
-        Fragpipe.propsVarSet(PROP_FILECHOOSER_LAST_PATH, selectedPath);
-        String offsetStr = MassOffsetUtils.parseOffsetsFile(selectedPath, this);
-        Fragpipe.propsVarSet(PROP_mass_offsets_detailed, offsetStr);
-        epDetailedMassOffsets.setText(offsetStr);
-      } catch (IOException ex) {
-        log.error(String.format("Could not load mass offsets from file %s", selectedPath));
-        SwingUtils.showErrorDialogWithStacktrace(ex, this);
+  /**
+   * Sets an enabled fixed mod of the given mass on each of the given sites, named as in the fixed mods table
+   * (e.g. "K (lysine)"), replacing what those sites had. Must be called on the EDT.
+   */
+  public void setFixedMod(float massDelta, String... sites) {
+    stopJTableEditing(tableFixMods);
+    Set<String> sitesToSet = new HashSet<>(Arrays.asList(sites));
+    for (int row = 0; row < tableFixMods.model.getRowCount(); row++) {
+      if (sitesToSet.contains(tableFixMods.model.getValueAt(row, 1))) {
+        tableFixMods.model.setValueAt(true, row, 0);
+        tableFixMods.model.setValueAt(massDelta, row, 2);
       }
     }
   }
 
-  private void actionBtnSaveDetailedOffsets(ActionEvent event) {
-    // get file path to save
-    FileNameEndingFilter filter = new FileNameEndingFilter("Mass offset file (.tsv)", "tsv");
-    Path savePath = TabWorkflow.getSaveFilePath(null, PROP_FILECHOOSER_LAST_PATH, filter, ".tsv", false, this);
+  /** Disables the variable mods whose mass is within the tolerance of the given mass. Must be called on the EDT. */
+  public void disableVarMods(float massDelta, float tolerance) {
+    stopJTableEditing(tableVarMods);
+    for (int row = 0; row < tableVarMods.model.getRowCount(); row++) {
+      Object mass = tableVarMods.model.getValueAt(row, 2);
+      if (mass instanceof Number && Math.abs(((Number) mass).floatValue() - massDelta) <= tolerance) {
+        tableVarMods.model.setValueAt(false, row, 0);
+      }
+    }
+  }
 
-    if (savePath == null) {
-      // user cancelled action
+  /** Load offsets from a file and open them in the editor to review (replacing or adding to the current ones) */
+  private void actionBtnLoadDetailedOffsets(ActionEvent event) {
+    List<FileFilter> filters = new ArrayList<>();
+    filters.add(new FileNameExtensionFilter("Mass offset tables and lists (.tsv, .csv, .txt)", "tsv", "csv", "txt"));
+    String loc = Fragpipe.propsVarGet(MassOffsetsEditorDialog.PROP_FILECHOOSER_LAST_PATH);
+    if (loc == null) {
+      loc = Fragpipe.propsVarGet(PROP_FILECHOOSER_LAST_PATH);
+    }
+    JFileChooser fc = FileChooserUtils.builder("Load mass offsets")
+        .approveButton("Load").mode(FileChooserUtils.FcMode.FILES_ONLY)
+        .acceptAll(true).multi(false).filters(filters)
+        .paths(Stream.of(loc)).create();
+    if (fc.showOpenDialog(SwingUtils.findParentFrameForDialog(this)) != JFileChooser.APPROVE_OPTION) {
       return;
     }
-
-    // parse detailed mass offset string
-    String offsetStr = epDetailedMassOffsets.getNonGhostText();
-    ArrayList<MassOffsetUtils.MassOffset> offsets = new ArrayList<>();
-    if (!offsetStr.isEmpty()) {
-      String[] splits = offsetStr.split(";");
-      for (String split: splits) {
-        offsets.add(new MassOffsetUtils.MassOffset(split));
-      }
-    }
-
-    // save to file
+    Path path = fc.getSelectedFile().toPath();
+    Fragpipe.propsVarSet(MassOffsetsEditorDialog.PROP_FILECHOOSER_LAST_PATH, path.toString());
+    MassOffsetsFile.ReadResult read;
     try {
-      PrintWriter out = new PrintWriter(savePath.toFile());
-      out.print("# Mass\tAllowed sites\tDiagnostic ions\tPeptide remainder ions\tFragment remainder ions\n");
-      for (MassOffsetUtils.MassOffset offset : offsets) {
-        out.print(offset.toFileString());
-      }
-      out.flush();
-      out.close();
+      read = MassOffsetsFile.read(path);
     } catch (IOException ex) {
-      log.error(String.format("Could not save mass offsets to file %s", savePath));
+      log.error("Could not load mass offsets from file {}", path, ex);
+      SwingUtils.showErrorDialog(this, "Could not read " + path + ":\n" + ex.getMessage(), "Load mass offsets");
+      return;
+    }
+    MassOffsetsEditorDialog.Result r = MassOffsetsEditorDialog.editLoaded(this, massOffsetsField.getOffsets(),
+        uiCheckAdjustOffsets.isSelected(), offsetsContext(), read, path.getFileName().toString());
+    applyEditorResult(r);
+  }
+
+  private void actionBtnSaveDetailedOffsets(ActionEvent event) {
+    FileNameEndingFilter filter = new FileNameEndingFilter("Mass offset table (.tsv, .csv)", "tsv", "csv");
+    Path savePath = TabWorkflow.getSaveFilePath(null, MassOffsetsEditorDialog.PROP_FILECHOOSER_LAST_PATH, filter, ".tsv", false, this);
+    if (savePath == null) {
+      return;
+    }
+    try {
+      MassOffsetsFile.write(savePath, massOffsetsField.getOffsets());
+    } catch (IOException ex) {
+      log.error("Could not save mass offsets to file {}", savePath, ex);
       SwingUtils.showErrorDialogWithStacktrace(ex, this);
     }
   }
 
-  /**
-   * Open a table dialog to edit detailed mass offsets.
-   */
-  private void actionBtnEditDetailedOffsets(ActionEvent actionEvent) {
-    DetailedOffsetEditDialog tableDialog = new DetailedOffsetEditDialog(SwingUtils.findParentFrame(this), getDetailedOffsets());
-
-    tableDialog.setVisible(true);
-    if (tableDialog.getDialogResult() != JOptionPane.OK_OPTION) {
+  private void actionBtnClearOffsets(ActionEvent event) {
+    long n = massOffsetsField.getOffsets().stream().filter(o -> !o.isZero()).count();
+    if (n > 0 && JOptionPane.showConfirmDialog(SwingUtils.findParentFrameForDialog(this),
+        "Remove all " + n + " mass offsets?", "Clear mass offsets", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) {
       return;
     }
+    clearMassOffsets();
+  }
 
-    // get new data
-    stopJTableEditing(tableDialog.table);
-    List<MassOffsetUtils.MassOffset> updatedOffsets = tableDialog.getModel().getOffsets();
+  /** Open the mass offset editor */
+  private void actionBtnEditDetailedOffsets(ActionEvent actionEvent) {
+    stopJTableEditing(tableFixMods);
+    applyEditorResult(MassOffsetsEditorDialog.edit(this, massOffsetsField.getOffsets(), uiCheckAdjustOffsets.isSelected(), offsetsContext()));
+  }
 
-    // save new offsets to parameters and GUI text field
-    String offsetStr = updatedOffsets.stream().map(MassOffsetUtils.MassOffset::toString).collect(Collectors.joining(MassOffsetUtils.DELIMITER));
-    Fragpipe.propsVarSet(PROP_mass_offsets_detailed, offsetStr);
-    epDetailedMassOffsets.setText(offsetStr);
+  private void applyEditorResult(MassOffsetsEditorDialog.Result r) {
+    if (r == null) {
+      return;
+    }
+    uiCheckAdjustOffsets.setSelected(r.adjustForFixedMods);
+    massOffsetsField.setOffsets(r.offsets);
   }
 
     private void loadDefaults(SearchTypeProp type) {
@@ -2093,6 +2179,101 @@ public class TabMsfragger extends JPanelBase {
 
     // reset some fields that are not part of Fragger config file
     uiSpinnerDbsplit.setValue(1);
+  }
+
+  private void actionBtnLoadExtendedAAFile(ActionEvent event) {
+    List<FileFilter> tsvFilters = new ArrayList<>();
+    FileFilter filter = new FileNameExtensionFilter("Text files (.tsv or .txt)", "tsv", "txt");
+    tsvFilters.add(filter);
+
+    String loc = Fragpipe.propsVarGet(PROP_FILECHOOSER_LAST_PATH);
+    JFileChooser fc = FileChooserUtils.builder("Select the Extended AA definitions file to load")
+            .approveButton("Select")
+            .mode(FileChooserUtils.FcMode.FILES_ONLY)
+            .acceptAll(false)
+            .multi(false)
+            .filters(tsvFilters)
+            .paths(Stream.of(loc))
+            .create();
+
+    int userSelection = fc.showOpenDialog(SwingUtils.findParentFrameForDialog(this));
+    if (JFileChooser.APPROVE_OPTION == userSelection) {
+      String selectedPath = fc.getSelectedFile().toString();
+      try {
+        Fragpipe.propsVarSet(PROP_FILECHOOSER_LAST_PATH, selectedPath);
+        String extAAstr = parseExtendedAAsFile(selectedPath);
+        epExtendedAAs.setText(extAAstr);
+      } catch (IOException ex) {
+        log.error("Failed to load AA definitions from file {}", selectedPath);
+        SwingUtils.showErrorDialogWithStacktrace(ex, this);
+      }
+    }
+  }
+
+  /**
+   * Parse extended AAs from file. File format:
+   * # comments
+   * name1\tmass1\n
+   * name2\tmass2\n
+   * ...
+   */
+  private static String parseExtendedAAsFile(String filePath) throws IOException {
+    ArrayList<String> inputs = new ArrayList<>();
+    try (BufferedReader in = new BufferedReader(new FileReader(filePath))) {
+      String line;
+      int lineNumber = 0;
+      while ((line = in.readLine()) != null) {
+        lineNumber++;
+        if (line.isEmpty() || line.startsWith("#")) {
+          continue;
+        }
+        String[] parts = line.split("\t");
+        if (parts.length < 2) {
+          throw new IOException("Invalid extended AA definition at line " + lineNumber
+              + ": expected at least 2 tab-separated columns");
+        }
+        String name = parts[0].trim();
+        String mass = parts[1].trim();
+        if (name.isEmpty() || mass.isEmpty()) {
+          throw new IOException("Invalid extended AA definition at line " + lineNumber
+              + ": name and mass must be non-empty");
+        }
+        inputs.add(name + ":" + mass);
+      }
+    }
+    return String.join(", ", inputs);
+  }
+
+  private void actionButtonSaveExtendedAAs(ActionEvent event) {
+    // get file path to save
+    FileNameEndingFilter filter = new FileNameEndingFilter("Text files (.tsv)", "tsv");
+    Path savePath = TabWorkflow.getSaveFilePath(null, PROP_FILECHOOSER_LAST_PATH, filter, ".tsv", false, this);
+
+    if (savePath == null) {
+      // user cancelled action
+      return;
+    }
+
+    // parse extended AAs string
+    String extAAstr = epExtendedAAs.getNonGhostText();
+    String[] entries = extAAstr.split(",\\s*");
+
+    // save to file
+    try (PrintWriter out = new PrintWriter(savePath.toFile())) {
+      out.print("# Name\tMass\n");
+      for (String entry : entries) {
+        String[] parts = entry.split(":");
+        if (parts.length >= 2) {
+          out.print(parts[0].trim() + "\t" + parts[1].trim() + "\n");
+        }
+      }
+      if (out.checkError()) {
+        throw new IOException("PrintWriter reported a write error for " + savePath);
+      }
+    } catch (IOException ex) {
+      log.error("Could not save extended AAs to file {}", savePath);
+      SwingUtils.showErrorDialogWithStacktrace(ex, this);
+    }
   }
 
   /**
@@ -2181,7 +2362,6 @@ public class TabMsfragger extends JPanelBase {
     ArrayList<String> mods = new ArrayList<>();
     List<Mod> modsVariable = formToMap(tableVarMods.model);
     List<Mod> modsFixed = formToMap(tableFixMods.model);
-    List<Mod> modsOffset = getOffsetsAsMods();
 
     Pattern aaPattern = Pattern.compile("([A-Z])");
     for (Mod mod : modsVariable) {
@@ -2226,18 +2406,15 @@ public class TabMsfragger extends JPanelBase {
         mods.add(modStr);
       }
     }
-    for (Mod offset : modsOffset) {
-      if (!(offset.massDelta == 0.0)) {
-        ArrayList<String> sites = Arrays.stream(offset.sites.split("")).collect(Collectors.toCollection(ArrayList::new));
-        String unimodName = SDRFtable.matchUnimod(offset.massDelta, sites);
-        String name = unimodName != null ? unimodName : String.format("offset:%.5f", offset.massDelta);
-        String glycoSite = "";
-        String offsetResidues = offset.sites;
-        if (Objects.equals(uiComboGlyco.getSelectedItem(), GLYCO_OPTION_nglycan)) {
-          glycoSite = "TS=N[^P][ST];";
-          offsetResidues = "N";
-        }
-        String modStr = String.format("NT=%s;MT=Variable;PP=%s;TA=%s;%sMM=%.5f", name, "Anywhere", offsetResidues, glycoSite, offset.massDelta);
+    for (MassOffsetUtils.MassOffset offset : getMassOffsetSearch().getSearched()) {
+      if (!offset.isZero()) {
+        String offsetResidues = OffsetSites.residues(offset.allowedResidues);
+        ArrayList<String> sites = Arrays.stream(offsetResidues.split("")).collect(Collectors.toCollection(ArrayList::new));
+        String unimodName = SDRFtable.matchUnimod(offset.mass, sites);
+        String name = unimodName != null ? unimodName : String.format("offset:%.5f", offset.mass);
+        List<String> sequons = OffsetSites.sequons(offset.allowedResidues);
+        String glycoSite = sequons.isEmpty() ? "" : "TS=" + sequons.get(0) + ";";
+        String modStr = String.format("NT=%s;MT=Variable;PP=%s;TA=%s;%sMM=%.5f", name, "Anywhere", offsetResidues, glycoSite, offset.mass);
         mods.add(modStr);
       }
     }
@@ -2245,28 +2422,13 @@ public class TabMsfragger extends JPanelBase {
   }
 
   /**
-   * Return a list of Mod objects from the mass offsets, including all site restrictions for regular and fancy
-   * offset modes.
-   * @return
+   * The mass offsets as searched (adjusted for fixed modifications), as Mod objects with the residues they can be on
+   * (every residue for offsets allowed anywhere; for sequons, the residues they can mark).
    */
   public List<Mod> getOffsetsAsMods(){
     ArrayList<Mod> offsetMods = new ArrayList<>();
-    if (uiCheckMassOffsetFile.isSelected()) {
-      // fancy/detailed offset mode
-      ArrayList<MassOffsetUtils.MassOffset> offsets = getDetailedOffsets();
-      for (MassOffsetUtils.MassOffset offset: offsets) {
-        offsetMods.add(new Mod(offset.mass, String.join("", offset.allowedResidues), true, 1));
-      }
-    } else {
-      // regular offset mode
-      Set<Float> offsetSet = getMassOffsetSet();
-      String offsetResidues = uiTextRestrictDeltamassTo.getNonGhostText().replace("-", "");
-      if (offsetResidues.matches("all")) {
-        offsetResidues = "ACDEFGHIKLMNPQRSTVWY";
-      }
-      for (float mass : offsetSet) {
-        offsetMods.add(new Mod(mass, offsetResidues, true, 1));
-      }
+    for (MassOffsetUtils.MassOffset offset : getMassOffsetSearch().getSearched()) {
+      offsetMods.add(new Mod((float) offset.mass, OffsetSites.residues(offset.allowedResidues), true, 1));
     }
     return offsetMods;
   }
@@ -2347,15 +2509,40 @@ public class TabMsfragger extends JPanelBase {
     }
   }
 
-  public String getProdTolString(String logText){
-    String unit = "";
-    double tolerance = -1;
-    boolean useTolFromLog = false;
+  /** The search settings an SDRF file records, as the GUI has them now. */
+  public SdrfSearch getSdrfSearch() {
+    final Object calibration = uiComboMassCalibrate.getSelectedItem();
+    return new SdrfSearch(getSDRFenzymes(), getSDRFmods(), getPrecTolString(),
+        calibration != null && calibration.equals("Mass calibration, parameter optimization"),
+        (String) uiComboFragTolUnits.getSelectedItem(), uiSpinnerFragTol.getActualValue());
+  }
 
-    // if param optimization was enabled, read the optimized fragment tolerance from log
-    Object calibration = uiComboMassCalibrate.getSelectedItem();
-    if (calibration != null) {
-      if (calibration.equals("Mass calibration, parameter optimization")) {
+  /** The search settings an SDRF file records, read when a run is configured, for the end of the run to write. */
+  public static final class SdrfSearch {
+    public final ArrayList<String> enzymes;
+    public final ArrayList<String> mods;
+    public final String precTol;
+    private final boolean optimizesParameters;
+    private final String fragTolUnit;
+    private final double fragTol;
+
+    SdrfSearch(ArrayList<String> enzymes, ArrayList<String> mods, String precTol, boolean optimizesParameters, String fragTolUnit, double fragTol) {
+      this.enzymes = enzymes;
+      this.mods = mods;
+      this.precTol = precTol;
+      this.optimizesParameters = optimizesParameters;
+      this.fragTolUnit = fragTolUnit;
+      this.fragTol = fragTol;
+    }
+
+    /** The fragment tolerance: the one MSFragger's parameter optimization found, from the run's log {@code logText}, else the one set. */
+    public String prodTolString(String logText) {
+      String unit = "";
+      double tolerance = -1;
+      boolean useTolFromLog = false;
+
+      // if param optimization was enabled, read the optimized fragment tolerance from log
+      if (optimizesParameters) {
         Pattern newFragTolPattern = Pattern.compile("New fragment_mass_tolerance = ([0-9\\.]+) ([\\w]+)");
         Matcher matcher = newFragTolPattern.matcher(logText);
         if (matcher.find()) {
@@ -2364,29 +2551,40 @@ public class TabMsfragger extends JPanelBase {
           useTolFromLog = true;
         }
       }
-    }
 
-    if (!useTolFromLog) {
-      // read original tolerance from MSFragger params
-      unit = (String) uiComboFragTolUnits.getSelectedItem();
-      if (unit == null || StringUtils.isNullOrWhitespace(unit)) {
-        return "";
+      if (!useTolFromLog) {
+        // read original tolerance from MSFragger params
+        unit = fragTolUnit;
+        if (unit == null || StringUtils.isNullOrWhitespace(unit)) {
+          return "";
+        }
+        tolerance = fragTol;
       }
-      tolerance = uiSpinnerFragTol.getActualValue();
-    }
 
-    if (unit.equals("PPM")) {
-      return String.format("%s %s", tolerance, unit.toLowerCase());
-    } else {
-      return String.format("%.2f %s", tolerance, unit);
+      if (unit.equals("PPM")) {
+        return String.format("%s %s", tolerance, unit.toLowerCase());
+      } else {
+        return String.format("%.2f %s", tolerance, unit);
+      }
     }
   }
 
   public static Map<String, String> getInstrumentMap(String logText) {
     Map<String, String> out = new HashMap<>();
-    Matcher matcher = pattern.matcher(logText);
-    while (matcher.find()) {
-      out.put(Paths.get(matcher.group(1)).getFileName().toString().trim(), matcher.group(2).trim());
+    // Process line-by-line with a cheap substring pre-filter instead of running the regex against
+    // the whole log. The pattern requires " Instrument = ", so a line lacking that substring can
+    // never match and is skipped in O(len). This avoids feeding the regex the very long single
+    // lines produced by large parameter values (e.g. a big glycan database yields a 680 KB
+    // mass_offsets_detailed line); "(.+): Scans .+ ..." backtracks catastrophically (O(len^2)) on
+    // such non-matching lines and could take hours. See the CLAUDE.md note on regex-over-log-text.
+    for (String line : logText.split("\r?\n", -1)) {
+      if (line.indexOf(" Instrument = ") < 0) {
+        continue;
+      }
+      Matcher matcher = pattern.matcher(line);
+      if (matcher.find()) {
+        out.put(Paths.get(matcher.group(1)).getFileName().toString().trim(), matcher.group(2).trim());
+      }
     }
     return out;
   }

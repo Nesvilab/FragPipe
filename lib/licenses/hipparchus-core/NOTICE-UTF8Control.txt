@@ -1,0 +1,5 @@
+org.hipparchus.exception.UTF8Control, in the jar of hipparchus-core, is adapted from BalusC's answer
+(https://stackoverflow.com/a/4660195) to the Stack Overflow question "How to use UTF-8 in resource properties with
+ResourceBundle" (https://stackoverflow.com/questions/4659929), under the Creative Commons Attribution-ShareAlike 2.5
+license (https://creativecommons.org/licenses/by-sa/2.5/), whose text is license-texts/CC-BY-SA-2.5.txt at the top
+of FragPipe.

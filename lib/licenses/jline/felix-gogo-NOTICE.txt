@@ -1,0 +1,23 @@
+jline's org.jline.builtins.Options comes from Apache Felix Gogo Shell, and org.jline.reader.EOFError and
+SyntaxError from Apache Felix Gogo Runtime. Their NOTICE files
+(https://github.com/apache/felix-dev/blob/master/gogo/shell/NOTICE and
+https://github.com/apache/felix-dev/blob/master/gogo/runtime/NOTICE):
+
+Apache Felix Gogo Shell
+Copyright 2011 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+Licensed under the Apache License 2.0.
+
+
+Apache Felix Gogo Runtime
+Copyright 2014 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+Licensed under the Apache License 2.0.
+
+This product includes software developped by
+Udo Klimaschewski (http://UdoJava.com/).
+Licensed under the MIT License.

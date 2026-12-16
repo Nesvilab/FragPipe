@@ -17,18 +17,11 @@
 
 package org.nesvilab.fragpipe.tabs;
 
-import static org.nesvilab.fragpipe.tabs.TabRun.mu;
-
 import org.nesvilab.fragpipe.tools.diatracer.DiaTracerPanel;
 import org.nesvilab.fragpipe.tools.umpire.UmpirePanel;
-import org.nesvilab.utils.SwingUtils;
+import org.nesvilab.utils.swing.FormLayouts;
 import org.nesvilab.utils.swing.JPanelWithEnablement;
-import java.awt.Dimension;
-import javax.swing.JEditorPane;
-import javax.swing.JPanel;
-import javax.swing.border.TitledBorder;
-import net.miginfocom.layout.LC;
-import net.miginfocom.swing.MigLayout;
+import org.nesvilab.utils.swing.Note;
 
 public class TabDiaPseudoMs2 extends JPanelWithEnablement {
 
@@ -45,20 +38,17 @@ public class TabDiaPseudoMs2 extends JPanelWithEnablement {
   }
 
   private void init() {
-    this.setLayout(new MigLayout(new LC().fillX()));
+    this.setLayout(FormLayouts.page());
 
     umpirePanel = new UmpirePanel();
     diaTracerPanel = new DiaTracerPanel();
 
-    JPanel textPanel = new JPanel(new MigLayout());
-    textPanel.setBorder(new TitledBorder("Notes"));
-    JEditorPane epInfo = SwingUtils.createClickableHtml("<b>PTM searches:</b><br>"
-        + "Change Mass defect filter to OFF<br><br>");
-    epInfo.setPreferredSize(new Dimension(500, 50));
-    textPanel.add(epInfo);
+    // the Notes box, which held only this advice for both tools' Mass defect filter, as a note above their cards
+    final Note notePtm = new Note("<b>PTM searches:</b> change Mass defect filter to OFF.",
+        "PTM searches:\nChange Mass defect filter to OFF");
 
-    mu.add(this, umpirePanel).growX().wrap();
-    mu.add(this, diaTracerPanel).growX().wrap();
-    mu.add(this, textPanel).growX().wrap();
+    add(notePtm);
+    add(umpirePanel);
+    add(diaTracerPanel);
   }
 }

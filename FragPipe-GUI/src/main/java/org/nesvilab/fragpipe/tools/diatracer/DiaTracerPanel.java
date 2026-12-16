@@ -17,36 +17,34 @@
 
 package org.nesvilab.fragpipe.tools.diatracer;
 
-import static org.nesvilab.utils.SwingUtils.isEnabledAndChecked;
-
-import org.nesvilab.fragpipe.Fragpipe;
 import org.nesvilab.fragpipe.api.Bus;
-import org.nesvilab.fragpipe.messages.NoteConfigCrystalC;
+import org.nesvilab.fragpipe.api.InputLcmsFile;
+import org.nesvilab.fragpipe.messages.MessageLcmsFilesList;
+import org.nesvilab.fragpipe.messages.MessageType;
+import org.nesvilab.fragpipe.messages.MessageUiRevalidate;
 import org.nesvilab.fragpipe.messages.NoteConfigDiaTracer;
 import org.nesvilab.fragpipe.messages.NoteConfigPeptideProphet;
-import org.nesvilab.fragpipe.messages.NoteConfigPtmProphet;
 import org.nesvilab.fragpipe.messages.NoteConfigPtmShepherd;
 import org.nesvilab.fragpipe.messages.NoteConfigTmtI;
 import org.nesvilab.fragpipe.tabs.TabWorkflow;
+import org.nesvilab.utils.swing.Card;
 import org.nesvilab.utils.swing.FormEntry;
+import org.nesvilab.utils.swing.FormGroup;
+import org.nesvilab.utils.swing.FormLayouts;
 import org.nesvilab.utils.swing.JPanelBase;
 import org.nesvilab.utils.swing.UiCheck;
 import org.nesvilab.utils.swing.UiSpinnerDouble;
 import org.nesvilab.utils.swing.UiSpinnerInt;
 import java.awt.Component;
 import java.awt.ItemSelectable;
-import java.awt.image.BufferedImage;
+import java.awt.event.HierarchyEvent;
 import java.text.DecimalFormat;
-import java.util.Objects;
-import javax.imageio.ImageIO;
-import javax.swing.ImageIcon;
-import javax.swing.JCheckBox;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.border.TitledBorder;
-import net.miginfocom.layout.CC;
-import net.miginfocom.layout.LC;
-import net.miginfocom.swing.MigLayout;
+import javax.swing.SwingUtilities;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
@@ -54,9 +52,8 @@ public class DiaTracerPanel extends JPanelBase {
 
   public static final String PREFIX = "diatracer.";
 
-  public JCheckBox checkRunDiaTracer;
-  private JPanel pTop;
   private JPanel p;
+  private JLabel labelStatus;
   private UiCheck uiCheckWriteIntermediateFiles;
   private UiSpinnerDouble uiSpinnerApexIM;
   private UiSpinnerInt uiSpinnerApexRT;
@@ -65,56 +62,176 @@ public class DiaTracerPanel extends JPanelBase {
   private UiSpinnerDouble uiSpinnerMs1MS2Corr;
   private UiSpinnerInt uiSpinnerRFMax;
 
+  // Set from bus messages, and the sticky diaTracer note arrives while the base class constructor
+  // registers this panel. So these fields have no initializers, which would overwrite what it set.
+  private volatile List<InputLcmsFile> inputs;
+  private volatile boolean available;
+  private volatile boolean refreshPending;
+
   public DiaTracerPanel() {
     Bus.postSticky(this);
   }
 
+  /**
+   * Whether some input is a .d typed DIA, GPF-DIA or DIA-Lib, which diaTracer converts for the steps
+   * that read its output. The input files alone decide it, whatever the workflow says. diaTracer
+   * itself runs only if MSFragger, MSBooster or Empirical Library is on
+   * ({@code FragpipeRun.isDiaTracerOutputRead}), and only on the .d with no output from an earlier
+   * run next to it.
+   */
   @Override
   public boolean isRun() {
-    return isEnabledAndChecked(checkRunDiaTracer);
+    return !DiaTracerOutput.converted(inputs()).isEmpty();
+  }
+
+  /** Whether diaTracer is configured and can run on this computer. */
+  public boolean isAvailable() {
+    return available;
   }
 
   @Subscribe(sticky = true, threadMode = ThreadMode.MAIN_ORDERED)
   public void on(NoteConfigDiaTracer m) {
-    updateEnabledStatus(this, m.isValid());
+    available = m.isValid();
+    scheduleRefresh();
   }
 
-  public boolean isChecked() {
-    return checkRunDiaTracer.isSelected();
+  // Posted on every change to the input files: added, removed, cleared, loaded from a manifest or a
+  // job, or given another data type.
+  @Subscribe(threadMode = ThreadMode.MAIN_ORDERED)
+  public void on(MessageLcmsFilesList m) {
+    if (m.type == MessageType.REQUEST) {
+      return;
+    }
+    // The table as it is now decides, not the list in the message. A post made while another message
+    // is handled is queued until that one is done, so after a loop that sets each row's data type, the
+    // message of every row arrives once the whole table has changed.
+    final TabWorkflow tabWorkflow = Bus.getStickyEvent(TabWorkflow.class);
+    final List<InputLcmsFile> files = tabWorkflow != null ? tabWorkflow.getLcmsFiles() : m.files;
+    if (files == null) {
+      return;
+    }
+    final boolean wasRun = isRun();
+    inputs = new ArrayList<>(files);
+    if (isRun() != wasRun) {
+      postDownstreamEnablement();
+    }
+    scheduleRefresh();
+  }
+
+  // Posted once a workflow is loaded. The workflow may have disabled the tools that process diaTracer
+  // output, e.g. through DIA-Umpire's checkbox, so they are enabled again if diaTracer output is used.
+  @Subscribe(threadMode = ThreadMode.MAIN_ORDERED)
+  public void on(MessageUiRevalidate m) {
+    if (isRun()) {
+      postDownstreamEnablement();
+    }
+    scheduleRefresh();
+  }
+
+  private List<InputLcmsFile> inputs() {
+    return inputs == null ? Collections.emptyList() : inputs;
+  }
+
+  private boolean hasDataType(String dataType) {
+    for (InputLcmsFile f : inputs()) {
+      if (dataType.equals(f.getDataType())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * diaTracer output is searched as DDA, so the tools that process DDA results are enabled while it is
+   * used. Once it is not, they are disabled again for DIA and DDA+ input.
+   */
+  private void postDownstreamEnablement() {
+    if (isRun()) {
+      Bus.post(new NoteConfigPeptideProphet(true));
+      Bus.post(new NoteConfigPtmShepherd(true));
+    } else if (hasDataType("DIA") || hasDataType("GPF-DIA") || hasDataType("DIA-Lib")) {
+      Bus.post(new NoteConfigPeptideProphet(false));
+      Bus.post(new NoteConfigPtmShepherd(false));
+      Bus.post(new NoteConfigTmtI(false));
+    } else if (hasDataType("DDA+")) {
+      Bus.post(new NoteConfigPeptideProphet(false));
+      Bus.post(new NoteConfigPtmShepherd(false));
+      Bus.post(new NoteConfigTmtI(false));
+    }
+  }
+
+  // Refreshes once on the Swing thread for a burst of messages, e.g. a loop over every row.
+  private void scheduleRefresh() {
+    if (refreshPending) {
+      return;
+    }
+    refreshPending = true;
+    SwingUtilities.invokeLater(() -> {
+      refreshPending = false;
+      refresh();
+    });
+  }
+
+  /** Shows whether diaTracer runs, and lets its parameters be edited only when it does. */
+  private void refresh() {
+    final List<InputLcmsFile> converted = DiaTracerOutput.converted(inputs());
+    // Output from an earlier run changes what the panel says only when diaTracer is not available, and
+    // then only when every .d has it.
+    boolean everyReused = !available && !converted.isEmpty();
+    for (int i = 0; everyReused && i < converted.size(); i++) {
+      everyReused = DiaTracerOutput.exists(converted.get(i));
+    }
+    final String status = statusText(converted.size(), everyReused ? converted.size() : 0, available,
+        NoteConfigDiaTracer.isUnsupportedPlatform);
+    if (!status.equals(labelStatus.getText())) {
+      labelStatus.setText(status);
+      FormLayouts.relayout(labelStatus); // a new text, of another width
+    }
+    updateEnabledStatus(p, parametersApply(converted.size(), available));
+  }
+
+  /**
+   * What the panel says about diaTracer.
+   *
+   * @param converted the number of .d typed DIA, GPF-DIA or DIA-Lib
+   * @param reused how many of them have output from an earlier run next to them
+   */
+  static String statusText(int converted, int reused, boolean available, boolean unsupportedPlatform) {
+    if (converted == 0) {
+      return "diaTracer does not run: no .d file is typed DIA, GPF-DIA or DIA-Lib.";
+    }
+    // The steps that read its output (FragpipeRun.isDiaTracerOutputRead)
+    final String readers = "MSFragger, MSBooster or Empirical Library is on";
+    if (available) {
+      return "diaTracer runs on " + dotDFiles(converted) + " typed DIA, GPF-DIA or DIA-Lib if " + readers + ".";
+    }
+    if (reused == converted) {
+      return "diaTracer output from an earlier run is reused for " + dotDFiles(converted) + ".";
+    }
+    final String needed = "diaTracer is needed for " + dotDFiles(converted) + " if " + readers + ", but it is ";
+    return unsupportedPlatform
+        ? needed + "available for Windows and Linux only."
+        : needed + "not valid. Fix it in the Config tab.";
+  }
+
+  /** Whether diaTracer's parameters apply: it is available and some .d is typed DIA, GPF-DIA or DIA-Lib. */
+  static boolean parametersApply(int converted, boolean available) {
+    return converted > 0 && available;
+  }
+
+  private static String dotDFiles(int n) {
+    return n + (n == 1 ? " .d file" : " .d files");
   }
 
   protected void init() {
-    this.setLayout(new MigLayout(new LC().flowY().fillX()));
-    this.setBorder(new TitledBorder("diaPASEF spectrum deconvolution"));
-
-    pTop = mu.newPanel(mu.lcFillXNoInsetsTopBottom());
-    p = mu.newPanel(mu.lcFillXNoInsetsTopBottom());
-
-    checkRunDiaTracer = new UiCheck("Run diaTracer for timsTOF data", null, false);
-    checkRunDiaTracer.setName(PREFIX + "run-diatracer");
-    pTop.add(checkRunDiaTracer, new CC().spanX().wrap());
-
-    checkRunDiaTracer.addItemListener(e -> {
-      if (isRun()) {
-        Bus.post(new NoteConfigCrystalC(true));
-        Bus.post(new NoteConfigPeptideProphet(true));
-        Bus.post(new NoteConfigPtmProphet(true));
-        Bus.post(new NoteConfigPtmShepherd(true));
-      } else {
-        TabWorkflow tabWorkflow = Fragpipe.getStickyStrict(TabWorkflow.class);
-        if (tabWorkflow.hasDataType("DIA") || tabWorkflow.hasDataType("GPF-DIA") || tabWorkflow.hasDataType("DIA-Lib")) {
-          Bus.post(new NoteConfigCrystalC(false));
-          Bus.post(new NoteConfigPeptideProphet(false));
-          Bus.post(new NoteConfigPtmProphet(false));
-          Bus.post(new NoteConfigPtmShepherd(false));
-          Bus.post(new NoteConfigTmtI(false));
-        } else if (tabWorkflow.hasDataType("DDA+")) {
-          Bus.post(new NoteConfigCrystalC(false));
-          Bus.post(new NoteConfigPeptideProphet(false));
-          Bus.post(new NoteConfigPtmProphet(true));
-          Bus.post(new NoteConfigPtmShepherd(false));
-          Bus.post(new NoteConfigTmtI(false));
-        }
+    // Not named, so it is not saved to workflows: whether diaTracer runs is decided by the input files
+    // and the steps that read its output.
+    labelStatus = new JLabel(statusText(0, 0, false, false));
+    // Output from an earlier run can be added or deleted at any time, so it is looked for again
+    // whenever the panel is shown.
+    addHierarchyListener(e -> {
+      if ((e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0 && isShowing()) {
+        scheduleRefresh();
       }
     });
 
@@ -150,31 +267,25 @@ public class DiaTracerPanel extends JPanelBase {
         .label("RF max")
         .create();
 
-    mu.add(p, feApexIm.label()).alignX("right").split(2);
-    mu.add(p, feApexIm.comp);
-    mu.add(p, feApexRt.label()).alignX("right").split(2);
-    mu.add(p, feApexRt.comp);
-    mu.add(p, feWriteIntermediateFiles.comp).alignX("left").wrap();
-    mu.add(p, feRFMax.label()).alignX("right").split(2);
-    mu.add(p, feRFMax.comp);
-    mu.add(p, feMs1MS2Corr.label()).alignX("right").split(2);
-    mu.add(p, feMs1MS2Corr.comp);
-    mu.add(p, feMassDefectFilter.comp).alignX("left").split(3);
-    mu.add(p, feMassDefectOffset.label());
-    mu.add(p, feMassDefectOffset.comp);
+    // p, which getEnablementToggleComponent returns and refresh enables: the same controls as before, in two rows of
+    // left-aligned label columns; the two check boxes, which show their own text, are controls of the second pair,
+    // 16 px after its spinner, so they start at one x and Mass defect offset follows its filter
+    final FormGroup g = new FormGroup(2);
+    final JLabel lblOffset = feMassDefectOffset.label();
+    g.row(feApexIm, feApexRt, feWriteIntermediateFiles.comp);
+    g.gapBefore(feWriteIntermediateFiles.comp, "para");
+    g.row(feRFMax, feMs1MS2Corr, feMassDefectFilter.comp, lblOffset, feMassDefectOffset.comp);
+    g.gapBefore(feMassDefectFilter.comp, "para");
+    g.gapBefore(lblOffset, "para");
+    p = g;
+    updateEnabledStatus(p, false);
 
-    JLabel imageLabel = new JLabel();
-    try {
-      BufferedImage image = ImageIO.read(Objects.requireNonNull(getClass().getResource("/org/nesvilab/fragpipe/icons/diatracer_logo.png")));
-      imageLabel = new JLabel(new ImageIcon(image));
-    } catch (Exception ex) {
-      ex.printStackTrace();
-    }
-
-    mu.add(pTop, p).pushX();
-    mu.add(pTop, imageLabel, mu.ccR()).gapRight("50").wrap();
-
-    this.add(pTop, new CC().growX().spanX().wrap());
+    // no Run control: the input files and the steps that read its output decide whether diaTracer
+    // runs, so the card has a plain title
+    final Card card = new Card("diaPASEF spectrum deconvolution");
+    card.add(labelStatus);
+    card.add(p);
+    FormLayouts.fill(this, card);
   }
 
   public boolean writeIntermediateFiles() {
@@ -206,9 +317,11 @@ public class DiaTracerPanel extends JPanelBase {
   }
 
 
+  // No checkbox: whether diaTracer runs is decided by the input files and the steps that read its
+  // output.
   @Override
   protected ItemSelectable getRunCheckbox() {
-    return checkRunDiaTracer;
+    return null;
   }
 
   @Override

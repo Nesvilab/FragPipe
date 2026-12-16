@@ -24,6 +24,16 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * A PTMProphet localization string of one modification, as psm.tsv holds it, e.g.
+ * {@code ALRAS(0.3032)ES(0.6968)GI} or {@code n(1.0000)AADISK}: each residue letter, and each
+ * {@code n} or {@code c} terminal marker, is a position, with its site probability in the
+ * parentheses behind it when it has one. With k the float sum of the probabilities rounded to a
+ * whole count, the k heaviest positions, the later one first between equal probabilities, are where
+ * the modifications sit, and a site is localized when its probability is at or above the threshold.
+ * Two strings rank by the number of those sites that are localized, then by their summed
+ * probability, then by the string, as in IonQuant and FragDIA.
+ */
 public class LocalizedPeptide implements Comparable<LocalizedPeptide> {
 
   private static final Pattern pattern = Pattern.compile("[cnA-Z](\\(([0-9.]+)\\))?");
@@ -72,13 +82,23 @@ public class LocalizedPeptide implements Comparable<LocalizedPeptide> {
     for (int i = probSiteMap.length - 1; i > probSiteMap.length - 1 - mods; --i) {
       float tt = Float.intBitsToFloat((int) (probSiteMap[i] >>> 32));
       bestSites[probSiteMap.length - 1 - i] = (int) probSiteMap[i];
-      if (tt > localizationProbT) {
+      if (tt >= localizationProbT) {
         ++t1;
       }
       t2 += tt;
     }
     localizedSites = t1;
     sumOfBestProbabilities = t2;
+  }
+
+  /**
+   * Whether every one of the k heaviest positions of {@code localizedPeptide} is localized, at or
+   * above {@code localizationProbT}. True when k is 0, as when the probabilities sum to less than
+   * one half.
+   */
+  public static boolean allSitesLocalized(String localizedPeptide, float localizationProbT) {
+    final LocalizedPeptide p = new LocalizedPeptide(localizedPeptide, "", localizationProbT);
+    return p.localizedSites == p.bestSites.length;
   }
 
   public String getSequence() {

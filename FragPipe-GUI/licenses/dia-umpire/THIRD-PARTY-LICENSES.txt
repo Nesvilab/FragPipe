@@ -1,0 +1,871 @@
+Third-party licenses of dia-umpire 2.4.0
+
+Packages by license
+[Apache-2.0]
+  ca.umontreal.iro.simul:ssj 3.3.1, com.compomics:utilities 3.43.18,
+  com.googlecode.gentyref:gentyref 1.1.0, com.vseravno.solna:solna 0.5.1,
+  commons-io:commons-io 2.8.0, org.apache.commons:commons-lang3 3.12.0,
+  org.apache.commons:commons-math3 3.6.1, org.apache.logging.log4j:log4j-api 2.26.1,
+  org.apache.logging.log4j:log4j-core 2.26.1,
+  org.systemsbiology (DIA-Umpire/src/ExternalPackages/org/systemsbiology),
+  psidev.psi.tools:ontology-manager 2.0.5-SNAPSHOT, psidev.psi.tools:validator 2.0.5-SNAPSHOT,
+  uk.ac.ebi.jmzml:jmzml 1.7.4
+[Apache-2.0 (PureJavaCrc32C: Intel Corporation's notice, "the BSD license")]
+  commons-codec:commons-codec 1.15
+[CDDL-1.1 OR GPL-2.0-only WITH Classpath-exception-2.0]
+  javax.activation:javax.activation-api 1.2.0, javax.xml.bind:jaxb-api 2.4.0-b180830.0359
+[EPL-1.0 OR BSD-3-Clause]
+  org.eclipse.collections:eclipse-collections 11.0.0,
+  org.eclipse.collections:eclipse-collections-api 11.0.0:
+    Copyright (c) 2007, Eclipse Foundation, Inc. and its licensors.
+    All rights reserved.
+[GPL-2.0-or-later]
+  JAligner (DIA-Umpire/src/ExternalPackages/JAligner), javaml 0.1.5
+[GPL-3.0-only AND GPL-2.0-or-later]
+  javastat beta1.4
+[LGPL-2.1]
+  JSci (in javastat beta1.4) 1.1
+[LGPL-2.1-or-later AND Apache-2.0]
+  org.jfree:jfreechart 1.5.3
+[LicenseRef-Public-Domain (corejava.Console: Sun's notice of 1996, for non-commercial use)]
+  com.github.rwl:optimization 1.3
+[LicenseRef-Public-Domain AND LicenseRef-Indiana-University-Extreme-Lab-1.1.1 AND xpp]
+  xmlpull:xmlpull 1.1.3.4d_b4_min
+[LicenseRef-Sun-JLF-Graphics]
+  Java Look and Feel Graphics Repository (icons of JAligner and jsc) 1.0:
+    Copyright 2000 by Sun Microsystems, Inc. All Rights Reserved.
+[NOASSERTION]
+  Gene Ontology (cv/gene_ontology.obo) 2005-08-19, jMEF (DIA-Umpire/src/ExternalPackages/jMEF), jsc,
+  org.hupo.psi.ms.traml (DIA-Umpire/src/ExternalPackages/org/hupo),
+  PSI-MI controlled vocabulary (cv/psi-mi25.obo) 2005-10-25,
+  Sequence Ontology (ontologies/so-20090901.obo) 2009-09-01,
+  SortedListLib (DIA-Umpire/src/ExternalPackages/SortedListLib)
+
+Source code of the packages under CDDL, EPL, GPL, LGPL or MPL only
+  JAligner (DIA-Umpire/src/ExternalPackages/JAligner): https://github.com/Nesvilab/DIA-Umpire/tree/42564be2f19b42ab111b1d61fcbb5bd0434798b8/DIA-Umpire/src/ExternalPackages/JAligner
+  javaml 0.1.5: https://downloads.sourceforge.net/project/java-ml/java-ml/0.1.5/javaml-0.1.5.zip
+  javastat beta1.4: https://downloads.sourceforge.net/project/javastat/javastat_statgraphics/javastat_statgraphics_beta1.4/javastat_statgraphics_beta1.4.00.zip
+  javax.activation:javax.activation-api 1.2.0: https://repo1.maven.org/maven2/javax/activation/javax.activation-api/1.2.0/javax.activation-api-1.2.0-sources.jar
+  javax.xml.bind:jaxb-api 2.4.0-b180830.0359: https://repo1.maven.org/maven2/javax/xml/bind/jaxb-api/2.4.0-b180830.0359/jaxb-api-2.4.0-b180830.0359-sources.jar
+  JSci (in javastat beta1.4) 1.1: no public copy of the source of JSci 1.1 is known
+  org.jfree:jfreechart 1.5.3: https://repo1.maven.org/maven2/org/jfree/jfreechart/1.5.3/jfreechart-1.5.3-sources.jar
+
+Standard license texts, in license-texts/ at the top of FragPipe: Apache-2.0, BSD-2-Clause, BSD-3-Clause, CDDL-1.1, Classpath-exception-2.0, EPL-1.0, GPL-2.0, GPL-2.0-only, GPL-2.0-or-later, GPL-3.0-only, LGPL-2.1, LGPL-2.1-or-later, LicenseRef-Public-Domain, LicenseRef-Sun-JLF-Graphics, Minpack, xpp
+
+Other license texts
+
+====================================================================================================
+[1]
+  ca.umontreal.iro.simul:ssj 3.3.1
+----------------------------------------------------------------------------------------------------
+This file is part of SSJ.
+
+Copyright (C) 2008-2018  Pierre L'Ecuyer and Université de Montréal
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+====================================================================================================
+[2]
+  ca.umontreal.iro.simul:ssj 3.3.1
+----------------------------------------------------------------------------------------------------
+SSJ: Stochastic Simulation in Java
+
+
+The rights on some parts of SSJ are held by specific individuals or
+organizations, listed in the SPECIFIC ATTRIBUTIONS below. The rest of SSJ is
+subject to the following copyright:
+
+Copyright (c) 2000-2018  Pierre L'Ecuyer and Universite de Montreal
+
+
+SPECIFIC ATTRIBUTIONS
+
+The code from Rijndael_Properties.java and marked portions of the code from
+Rijndael_Algorithm.java are sujbect to the following copyright:
+
+Copyright (c) 1997, 1998  Systemics Ltd on behalf of the Cryptix Development Team. All rights reserved.
+
+====================================================================================================
+[3]
+  com.github.rwl:optimization 1.3
+----------------------------------------------------------------------------------------------------
+    Uncmin_f77.java copyright claim:
+
+    This software is based on the public domain UNCMIN routines.
+    It was translated from FORTRAN to Java by a US government employee
+    on official time.  Thus this software is also in the public domain.
+
+
+    The translator's mail address is:
+
+    Steve Verrill
+    USDA Forest Products Laboratory
+    1 Gifford Pinchot Drive
+    Madison, Wisconsin
+    53705
+
+
+    The translator's e-mail address is:
+
+    steve@ws13.fpl.fs.fed.us
+
+
+***********************************************************************
+
+DISCLAIMER OF WARRANTIES:
+
+THIS SOFTWARE IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND.
+THE TRANSLATOR DOES NOT WARRANT, GUARANTEE OR MAKE ANY REPRESENTATIONS
+REGARDING THE SOFTWARE OR DOCUMENTATION IN TERMS OF THEIR CORRECTNESS,
+RELIABILITY, CURRENCY, OR OTHERWISE. THE ENTIRE RISK AS TO
+THE RESULTS AND PERFORMANCE OF THE SOFTWARE IS ASSUMED BY YOU.
+IN NO CASE WILL ANY PARTY INVOLVED WITH THE CREATION OR DISTRIBUTION
+OF THE SOFTWARE BE LIABLE FOR ANY DAMAGE THAT MAY RESULT FROM THE USE
+OF THIS SOFTWARE.
+
+Sorry about that.
+
+***********************************************************************
+
+
+History:
+
+Date        Translator        Changes
+
+4/14/98     Steve Verrill     Translated
+
+====================================================================================================
+[4]
+  com.github.rwl:optimization 1.3
+----------------------------------------------------------------------------------------------------
+Gary Cornell and Cay S. Horstmann, Core Java (Book/CD-ROM)
+Published By SunSoft Press/Prentice-Hall
+Copyright (C) 1996 Sun Microsystems Inc.
+All Rights Reserved. ISBN 0-13-565755-5
+
+Permission to use, copy, modify, and distribute this
+software and its documentation for NON-COMMERCIAL purposes
+and without fee is hereby granted provided that this
+copyright notice appears in all copies.
+
+THE AUTHORS AND PUBLISHER MAKE NO REPRESENTATIONS OR
+WARRANTIES ABOUT THE SUITABILITY OF THE SOFTWARE, EITHER
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE, OR NON-INFRINGEMENT. THE AUTHORS
+AND PUBLISHER SHALL NOT BE LIABLE FOR ANY DAMAGES SUFFERED
+BY LICENSEE AS A RESULT OF USING, MODIFYING OR DISTRIBUTING
+THIS SOFTWARE OR ITS DERIVATIVES.
+
+====================================================================================================
+[5]
+  commons-codec:commons-codec 1.15
+----------------------------------------------------------------------------------------------------
+Apache Commons Codec
+Copyright 2002-2020 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (https://www.apache.org/).
+
+src/test/org/apache/commons/codec/language/DoubleMetaphoneTest.java
+contains test data from http://aspell.net/test/orig/batch0.tab.
+Copyright (C) 2002 Kevin Atkinson (kevina@gnu.org)
+
+===============================================================================
+
+The content of package org.apache.commons.codec.language.bm has been translated
+from the original php source code available at http://stevemorse.org/phoneticinfo.htm
+with permission from the original authors.
+Original source copyright:
+Copyright (c) 2008 Alexander Beider & Stephen P. Morse.
+
+====================================================================================================
+[6]
+  commons-codec:commons-codec 1.15
+----------------------------------------------------------------------------------------------------
+Some portions of this file Copyright (c) 2004-2006 Intel Corportation
+and licensed under the BSD license.
+
+====================================================================================================
+[7]
+  commons-io:commons-io 2.8.0
+----------------------------------------------------------------------------------------------------
+Apache Commons IO
+Copyright 2002-2020 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (https://www.apache.org/).
+
+====================================================================================================
+[8]
+  javastat beta1.4
+----------------------------------------------------------------------------------------------------
+ JavaStat_StatGraphics: beta Version 1.4,
+ April 10, 2009
+
+(C)opyright 2004-2009, by Tung Hai University.
+
+1.  Introduction
+
+JavaStat_StatGraphics, implemented using Java, is an open-source software
+for performing statistics. JavaStat_StatGraphics is licensed under the terms of the GNU General
+Public License (GPL). A copy of the license is included in the distribution.
+The software can be downloaded from the web site http://www2.thu.edu.tw/~wenwei/ .
+
+====================================================================================================
+[9]
+  javastat beta1.4
+----------------------------------------------------------------------------------------------------
+ This class is based on DistLib.
+ DistLib : A C Library of Special Functions
+ Copyright (C) 1998 Ross Ihaka
+
+ This program is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; either version 2 of the License, or
+ (at your option) any later version.
+
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+
+ You should have received a copy of the GNU General Public License
+ along with this program; if not, write to the Free Software
+ Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+
+====================================================================================================
+[10]
+  javax.activation:javax.activation-api 1.2.0
+----------------------------------------------------------------------------------------------------
+[license-texts/CDDL-1.1.txt]
+[license-texts/GPL-2.0.txt]
+
+How to Apply These Terms to Your New Programs
+
+If you develop a new program, and you want it to be of the greatest
+possible use to the public, the best way to achieve this is to make it
+free software which everyone can redistribute and change under these terms.
+
+To do so, attach the following notices to the program. It is safest to
+attach them to the start of each source file to most effectively convey
+the exclusion of warranty; and each file should have at least the
+"copyright" line and a pointer to where the full notice is found.
+
+    One line to give the program's name and a brief idea of what it does.
+    Copyright (C) <year> <name of author>
+
+    This program is free software; you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation; either version 2 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful, but
+    WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+    General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program; if not, write to the Free Software
+    Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335 USA
+
+Also add information on how to contact you by electronic and paper mail.
+
+If the program is interactive, make it output a short notice like this
+when it starts in an interactive mode:
+
+    Gnomovision version 69, Copyright (C) year name of author
+    Gnomovision comes with ABSOLUTELY NO WARRANTY; for details type
+    `show w'. This is free software, and you are welcome to redistribute
+    it under certain conditions; type `show c' for details.
+
+The hypothetical commands `show w' and `show c' should show the
+appropriate parts of the General Public License. Of course, the commands
+you use may be called something other than `show w' and `show c'; they
+could even be mouse-clicks or menu items--whatever suits your program.
+
+You should also get your employer (if you work as a programmer) or your
+school, if any, to sign a "copyright disclaimer" for the program, if
+necessary. Here is a sample; alter the names:
+
+    Yoyodyne, Inc., hereby disclaims all copyright interest in the
+    program `Gnomovision' (which makes passes at compilers) written by
+    James Hacker.
+
+    signature of Ty Coon, 1 April 1989
+    Ty Coon, President of Vice
+
+This General Public License does not permit incorporating your program
+into proprietary programs. If your program is a subroutine library, you
+may consider it more useful to permit linking proprietary applications
+with the library. If this is what you want to do, use the GNU Library
+General Public License instead of this License.
+
+#
+
+Certain source files distributed by Oracle America, Inc. and/or its
+affiliates are subject to the following clarification and special
+exception to the GPLv2, based on the GNU Project exception for its
+Classpath libraries, known as the GNU Classpath Exception, but only
+where Oracle has expressly included in the particular source file's
+header the words "Oracle designates this particular file as subject to
+the "Classpath" exception as provided by Oracle in the LICENSE file
+that accompanied this code."
+
+You should also note that Oracle includes multiple, independent
+programs in this software package. Some of those programs are provided
+under licenses deemed incompatible with the GPLv2 by the Free Software
+Foundation and others.  For example, the package includes programs
+licensed under the Apache License, Version 2.0.  Such programs are
+licensed to you under their original licenses.
+
+Oracle facilitates your further distribution of this package by adding
+the Classpath Exception to the necessary parts of its GPLv2 code, which
+permits you to use that code in combination with other independent
+modules not licensed under the GPLv2.  However, note that this would
+not permit you to commingle code under an incompatible license with
+Oracle's GPLv2 licensed code by, for example, cutting and pasting such
+code into a file also containing Oracle's GPLv2 licensed code and then
+distributing the result.  Additionally, if you were to remove the
+Classpath Exception from any of the files to which it applies and
+distribute the result, you would likely be required to license some or
+all of the other code in that distribution under the GPLv2 as well, and
+since the GPLv2 is incompatible with the license terms of some items
+included in the distribution by Oracle, removing the Classpath
+Exception could therefore effectively compromise your ability to
+further distribute the package.
+
+Proceed with caution and we recommend that you obtain the advice of a
+lawyer skilled in open source matters before removing the Classpath
+Exception or making modifications to this package which may
+subsequently be redistributed and/or involve the use of third party
+software.
+
+CLASSPATH EXCEPTION
+Linking this library statically or dynamically with other modules is
+making a combined work based on this library.  Thus, the terms and
+conditions of the GNU General Public License version 2 cover the whole
+combination.
+
+As a special exception, the copyright holders of this library give you
+permission to link this library with independent modules to produce an
+executable, regardless of the license terms of these independent
+modules, and to copy and distribute the resulting executable under
+terms of your choice, provided that you also meet, for each linked
+independent module, the terms and conditions of the license of that
+module.  An independent module is a module which is not derived from or
+based on this library.  If you modify this library, you may extend this
+exception to your version of the library, but you are not obligated to
+do so.  If you do not wish to do so, delete this exception statement
+from your version.
+
+====================================================================================================
+[11]
+  javax.xml.bind:jaxb-api 2.4.0-b180830.0359
+----------------------------------------------------------------------------------------------------
+[license-texts/CDDL-1.1.txt]
+[license-texts/GPL-2.0.txt]
+
+
+How to Apply These Terms to Your New Programs
+
+If you develop a new program, and you want it to be of the greatest possible use to the public, the best way to achieve this is to make it free software which everyone can redistribute and change under these terms.
+
+To do so, attach the following notices to the program. It is safest to attach them to the start of each source file to most effectively convey the exclusion of warranty; and each file should have at least the "copyright" line and a pointer to where the full notice is found.
+
+   One line to give the program's name and a brief idea of what it does.
+
+   Copyright (C)
+
+   This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
+
+   This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+   You should have received a copy of the GNU General Public License along with this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
+
+Also add information on how to contact you by electronic and paper mail.
+
+If the program is interactive, make it output a short notice like this when it starts in an interactive mode:
+
+   Gnomovision version 69, Copyright (C) year name of author
+   Gnomovision comes with ABSOLUTELY NO WARRANTY; for details type `show w'. This is free software, and you are welcome to redistribute it under certain conditions; type `show c' for details.
+
+The hypothetical commands `show w' and `show c' should show the appropriate parts of the General Public License. Of course, the commands you use may be called something other than `show w' and `show c'; they could even be mouse-clicks or menu items--whatever suits your program.
+
+You should also get your employer (if you work as a programmer) or your school, if any, to sign a "copyright disclaimer" for the program, if necessary. Here is a sample; alter the names:
+
+   Yoyodyne, Inc., hereby disclaims all copyright interest in the program `Gnomovision' (which makes passes at compilers) written by James Hacker.
+
+   signature of Ty Coon, 1 April 1989
+   Ty Coon, President of Vice
+
+This General Public License does not permit incorporating your program into proprietary programs. If your program is a subroutine library, you may consider it more useful to permit linking proprietary applications with the library. If this is what you want to do, use the GNU Library General Public License instead of this License.
+
+
+"CLASSPATH" EXCEPTION TO THE GPL VERSION 2
+
+Certain source files distributed by Oracle are subject to the following clarification and special exception to the GPL Version 2, but only where Oracle has expressly included in the particular source file's header the words "Oracle designates this particular file as subject to the "Classpath" exception as provided by Oracle in the License file that accompanied this code."
+
+Linking this library statically or dynamically with other modules is making a combined work based on this library.  Thus, the terms and conditions of the GNU General Public License Version 2 cover the whole combination.
+
+As a special exception, the copyright holders of this library give you permission to link this library with independent modules to produce an executable, regardless of the license terms of these independent modules, and to copy and distribute the resulting executable under terms of your choice, provided that you also meet, for each linked independent module, the terms and conditions of the license of that module.  An independent module is a module which is not derived from or based on this library.  If you modify this library, you may extend this exception to your version of the library, but you are not obligated to do so.  If you do not wish to do so, delete this exception statement from your version.
+
+====================================================================================================
+[12]
+  org.apache.commons:commons-lang3 3.12.0
+----------------------------------------------------------------------------------------------------
+Apache Commons Lang
+Copyright 2001-2021 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (https://www.apache.org/).
+
+====================================================================================================
+[13]
+  org.apache.commons:commons-math3 3.6.1
+----------------------------------------------------------------------------------------------------
+                                 Apache License
+[license-texts/Apache-2.0.txt]
+
+
+Apache Commons Math includes the following code provided to the ASF under the
+Apache License 2.0:
+
+ - The inverse error function implementation in the Erf class is based on CUDA
+   code developed by Mike Giles, Oxford-Man Institute of Quantitative Finance,
+   and published in GPU Computing Gems, volume 2, 2010 (grant received on
+   March 23th 2013)
+ - The LinearConstraint, LinearObjectiveFunction, LinearOptimizer,
+   RelationShip, SimplexSolver and SimplexTableau classes in package
+   org.apache.commons.math3.optimization.linear include software developed by
+   Benjamin McCann (http://www.benmccann.com) and distributed with
+   the following copyright: Copyright 2009 Google Inc. (grant received on
+   March 16th 2009)
+ - The class "org.apache.commons.math3.exception.util.LocalizedFormatsTest" which
+   is an adapted version of "OrekitMessagesTest" test class for the Orekit library
+ - The "org.apache.commons.math3.analysis.interpolation.HermiteInterpolator"
+   has been imported from the Orekit space flight dynamics library.
+
+===============================================================================
+
+
+
+APACHE COMMONS MATH DERIVATIVE WORKS:
+
+The Apache commons-math library includes a number of subcomponents
+whose implementation is derived from original sources written
+in C or Fortran.  License terms of the original sources
+are reproduced below.
+
+===============================================================================
+For the lmder, lmpar and qrsolv Fortran routine from minpack and translated in
+the LevenbergMarquardtOptimizer class in package
+org.apache.commons.math3.optimization.general
+Original source copyright and license statement:
+
+[license-texts/Minpack.txt]
+===============================================================================
+
+Copyright and license statement for the odex Fortran routine developed by
+E. Hairer and G. Wanner and translated in GraggBulirschStoerIntegrator class
+in package org.apache.commons.math3.ode.nonstiff:
+
+
+Copyright (c) 2004, Ernst Hairer
+
+[license-texts/BSD-2-Clause.txt]
+===============================================================================
+
+Copyright and license statement for the original Mersenne twister C
+routines translated in MersenneTwister class in package
+org.apache.commons.math3.random:
+
+   Copyright (C) 1997 - 2002, Makoto Matsumoto and Takuji Nishimura,
+   All rights reserved.
+
+   Redistribution and use in source and binary forms, with or without
+   modification, are permitted provided that the following conditions
+   are met:
+
+     1. Redistributions of source code must retain the above copyright
+        notice, this list of conditions and the following disclaimer.
+
+     2. Redistributions in binary form must reproduce the above copyright
+        notice, this list of conditions and the following disclaimer in the
+        documentation and/or other materials provided with the distribution.
+
+     3. The names of its contributors may not be used to endorse or promote
+        products derived from this software without specific prior written
+        permission.
+
+   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+   "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+   LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+   A PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR
+   CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+   EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+   PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+   PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+   LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+   NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+   SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+===============================================================================
+
+The initial code for shuffling an array (originally in class
+"org.apache.commons.math3.random.RandomDataGenerator", now replaced by
+a method in class "org.apache.commons.math3.util.MathArrays") was
+inspired from the algorithm description provided in
+"Algorithms", by Ian Craw and John Pulham (University of Aberdeen 1999).
+The textbook (containing a proof that the shuffle is uniformly random) is
+available here:
+  http://citeseerx.ist.psu.edu/viewdoc/download;?doi=10.1.1.173.1898&rep=rep1&type=pdf
+
+===============================================================================
+License statement for the direction numbers in the resource files for Sobol sequences.
+
+-----------------------------------------------------------------------------
+Licence pertaining to sobol.cc and the accompanying sets of direction numbers
+
+-----------------------------------------------------------------------------
+Copyright (c) 2008, Frances Y. Kuo and Stephen Joe
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+
+    * Redistributions in binary form must reproduce the above copyright
+      notice, this list of conditions and the following disclaimer in the
+      documentation and/or other materials provided with the distribution.
+
+    * Neither the names of the copyright holders nor the names of the
+      University of New South Wales and the University of Waikato
+      and its contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS ``AS IS'' AND ANY
+EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+===============================================================================
+
+The initial commit of package "org.apache.commons.math3.ml.neuralnet" is
+an adapted version of code developed in the context of the Data Processing
+and Analysis Consortium (DPAC) of the "Gaia" project of the European Space
+Agency (ESA).
+===============================================================================
+
+The initial commit of the class "org.apache.commons.math3.special.BesselJ" is
+an adapted version of code translated from the netlib Fortran program, rjbesl
+http://www.netlib.org/specfun/rjbesl by R.J. Cody at Argonne National
+Laboratory (USA).  There is no license or copyright statement included with the
+original Fortran sources.
+===============================================================================
+
+
+The BracketFinder (package org.apache.commons.math3.optimization.univariate)
+and PowellOptimizer (package org.apache.commons.math3.optimization.general)
+classes are based on the Python code in module "optimize.py" (version 0.5)
+developed by Travis E. Oliphant for the SciPy library (http://www.scipy.org/)
+Copyright © 2003-2009 SciPy Developers.
+
+SciPy license
+Copyright © 2001, 2002 Enthought, Inc.
+All rights reserved.
+
+Copyright © 2003-2013 SciPy Developers.
+All rights reserved.
+
+[license-texts/BSD-3-Clause.txt]
+===============================================================================
+
+====================================================================================================
+[14]
+  org.apache.commons:commons-math3 3.6.1
+----------------------------------------------------------------------------------------------------
+Apache Commons Math
+Copyright 2001-2016 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+This product includes software developed for Orekit by
+CS Systèmes d'Information (http://www.c-s.fr/)
+Copyright 2010-2012 CS Systèmes d'Information
+
+====================================================================================================
+[15]
+  org.apache.logging.log4j:log4j-api 2.26.1
+----------------------------------------------------------------------------------------------------
+Apache Log4j API
+Copyright 1999-2026 The Apache Software Foundation
+
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+====================================================================================================
+[16]
+  org.apache.logging.log4j:log4j-core 2.26.1
+----------------------------------------------------------------------------------------------------
+Apache Log4j Core
+Copyright 1999-2012 Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+ResolverUtil.java
+Copyright 2005-2006 Tim Fennell
+
+====================================================================================================
+[17]
+  org.eclipse.collections:eclipse-collections 11.0.0,
+  org.eclipse.collections:eclipse-collections-api 11.0.0
+----------------------------------------------------------------------------------------------------
+<!--
+  ~ Copyright (c) 2021 Goldman Sachs.
+  ~ All rights reserved. This program and the accompanying materials
+  ~ are made available under the terms of the Eclipse Public License v1.0
+  ~ and Eclipse Distribution License v. 1.0 which accompany this distribution.
+  ~ The Eclipse Public License is available at http://www.eclipse.org/legal/epl-v10.html
+  ~ and the Eclipse Distribution License is available at
+  ~ http://www.eclipse.org/org/documents/edl-v10.php.
+  -->
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1"/>
+<title>About Eclipse Collections 7.0</title>
+</head>
+<body lang="EN-US">
+<h1>Eclipse Collections 7.0</h1>
+<h2>Eclipse Collections initial release</h2>
+<p>Dec 24 2015<p>
+<h2>About</h2>
+<p><a href="http://www.eclipse.org/collections/">Eclipse Collections</a>
+  is a collections framework for Java. It has JDK-compatible
+  List, Set and Map implementations with a rich API, additional types not found
+  in the JDK like Bags, Multimaps and set of utility classes that work with any
+  JDK compatible Collections, Arrays, Maps or Strings. The iteration protocol was
+  inspired by the Smalltalk collection framework. </p>
+
+<h2>License </h2>
+
+<p>The Eclipse Foundation makes available all content in this module (&quot;Content&quot;).
+    Unless otherwise indicated below, the Content is provided to you under the terms
+    and conditions of the Eclipse Public License Version 1.0 (&quot;EPL&quot;) and
+    Eclipse Distribution License Version 1.0 (“EDL”). A copy of the EPL is available at
+    <a href="http://www.eclipse.org/legal/epl-v10.html"> http://www.eclipse.org/legal/epl-v10.html</a>
+    and a copy of the EDL is available at <a href="http://www.eclipse.org/org/documents/edl-v10.php">
+    http://www.eclipse.org/org/documents/edl-v10.php</a>.  For purposes of the EPL, "Program"
+    will mean the Content.</p>
+<p>If you did not receive this Content directly from the Eclipse Foundation, the
+  Content is being redistributed by another party (&quot;Redistributor&quot;)
+  and different terms and conditions may apply to your use of any object code
+  in the Content. Check the Redistributor&#8217;s license that was provided with
+  the Content. If no such license exists, contact the Redistributor. Unless otherwise
+  indicated below, the terms and conditions of the EPL and EDL still apply to any source
+  code in the Content and such source code may be obtained at <a href="http://www.eclipse.org">http://www.eclipse.org</a>.</p>
+
+====================================================================================================
+[18]
+  org.jfree:jfreechart 1.5.3
+----------------------------------------------------------------------------------------------------
+ ===========================================================
+JFreeChart : a free chart library for the Java(tm) platform
+===========================================================
+
+(C) Copyright 2000-2020, by Object Refinery Limited and Contributors.
+
+Project Info:  http://www.jfree.org/jfreechart/index.html
+
+JSON.simple
+-----------
+The code in this file originates from the JSON.simple project by
+FangYidong<fangyidong@yahoo.com.cn>:
+
+    https://code.google.com/p/json-simple/
+
+which is licensed under the Apache Software License version 2.0.
+
+It has been modified locally and repackaged under
+org.jfree.data.json.impl.* to avoid conflicts with any other version that
+may be present on the classpath.
+
+====================================================================================================
+[19]
+  org.systemsbiology (DIA-Umpire/src/ExternalPackages/org/systemsbiology)
+----------------------------------------------------------------------------------------------------
+Copyright (c) 2010 Institute for Systems Biology
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+Contact info:
+Mi-Youn K. Brusniak
+Insitute for Systems Biology
+1441 North 34th St.
+Seattle, WA  98103  USA
+mbrusniak@systemsbiology.org
+
+====================================================================================================
+[20]
+  xmlpull:xmlpull 1.1.3.4d_b4_min
+----------------------------------------------------------------------------------------------------
+XMLPULL API IS FREE
+-------------------
+
+All of the XMLPULL API source code, compiled code, and documentation
+contained in this distribution *except* for tests (see separate LICENSE_TESTS.txt)
+are in the Public Domain.
+
+XMLPULL API comes with NO WARRANTY or guarantee of fitness for any purpose.
+
+Initial authors:
+
+  Stefan Haustein
+  Aleksander Slominski
+
+2001-12-12
+
+====================================================================================================
+[21]
+  xmlpull:xmlpull 1.1.3.4d_b4_min
+----------------------------------------------------------------------------------------------------
+Indiana University Extreme! Lab Software License
+
+Version 1.1.1
+
+Copyright (c) 2002 Extreme! Lab, Indiana University. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+   this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in
+   the documentation and/or other materials provided with the distribution.
+
+3. The end-user documentation included with the redistribution, if any,
+   must include the following acknowledgment:
+
+  "This product includes software developed by the Indiana University
+  Extreme! Lab (http://www.extreme.indiana.edu/)."
+
+Alternately, this acknowledgment may appear in the software itself,
+if and wherever such third-party acknowledgments normally appear.
+
+4. The names "Indiana Univeristy" and "Indiana Univeristy Extreme! Lab"
+must not be used to endorse or promote products derived from this
+software without prior written permission. For written permission,
+please contact http://www.extreme.indiana.edu/.
+
+5. Products derived from this software may not use "Indiana Univeristy"
+name nor may "Indiana Univeristy" appear in their name, without prior
+written permission of the Indiana University.
+
+THIS SOFTWARE IS PROVIDED "AS IS" AND ANY EXPRESSED OR IMPLIED
+WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+IN NO EVENT SHALL THE AUTHORS, COPYRIGHT HOLDERS OR ITS CONTRIBUTORS
+BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+====================================================================================================
+[22]
+  xmlpull:xmlpull 1.1.3.4d_b4_min
+----------------------------------------------------------------------------------------------------
+Indiana University Extreme! Lab Software License, Version 1.2
+
+Copyright (C) 2003 The Trustees of Indiana University.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+1) All redistributions of source code must retain the above
+   copyright notice, the list of authors in the original source
+   code, this list of conditions and the disclaimer listed in this
+   license;
+
+2) All redistributions in binary form must reproduce the above
+   copyright notice, this list of conditions and the disclaimer
+   listed in this license in the documentation and/or other
+   materials provided with the distribution;
+
+3) Any documentation included with all redistributions must include
+   the following acknowledgement:
+
+     "This product includes software developed by the Indiana
+     University Extreme! Lab.  For further information please visit
+     http://www.extreme.indiana.edu/"
+
+   Alternatively, this acknowledgment may appear in the software
+   itself, and wherever such third-party acknowledgments normally
+   appear.
+
+4) The name "Indiana University" or "Indiana University
+   Extreme! Lab" shall not be used to endorse or promote
+   products derived from this software without prior written
+   permission from Indiana University.  For written permission,
+   please contact http://www.extreme.indiana.edu/.
+
+5) Products derived from this software may not use "Indiana
+   University" name nor may "Indiana University" appear in their name,
+   without prior written permission of the Indiana University.
+
+Indiana University provides no reassurances that the source code
+provided does not infringe the patent or any other intellectual
+property rights of any other entity.  Indiana University disclaims any
+liability to any recipient for claims brought by any other entity
+based on infringement of intellectual property rights or otherwise.
+
+LICENSEE UNDERSTANDS THAT SOFTWARE IS PROVIDED "AS IS" FOR WHICH
+NO WARRANTIES AS TO CAPABILITIES OR ACCURACY ARE MADE. INDIANA
+UNIVERSITY GIVES NO WARRANTIES AND MAKES NO REPRESENTATION THAT
+SOFTWARE IS FREE OF INFRINGEMENT OF THIRD PARTY PATENT, COPYRIGHT, OR
+OTHER PROPRIETARY RIGHTS.  INDIANA UNIVERSITY MAKES NO WARRANTIES THAT
+SOFTWARE IS FREE FROM "BUGS", "VIRUSES", "TROJAN HORSES", "TRAP
+DOORS", "WORMS", OR OTHER HARMFUL CODE.  LICENSEE ASSUMES THE ENTIRE
+RISK AS TO THE PERFORMANCE OF SOFTWARE AND/OR ASSOCIATED MATERIALS,
+AND TO THE PERFORMANCE AND VALIDITY OF INFORMATION GENERATED USING
+SOFTWARE.

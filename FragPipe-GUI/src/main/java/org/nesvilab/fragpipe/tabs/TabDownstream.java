@@ -33,12 +33,17 @@ import org.nesvilab.fragpipe.messages.MessageRunDownstream;
 import org.nesvilab.fragpipe.messages.MessageStartProcesses;
 import org.nesvilab.fragpipe.process.ProcessDescription;
 import org.nesvilab.fragpipe.process.ProcessDescription.Builder;
+import org.nesvilab.fragpipe.process.ProcessManager;
+import org.nesvilab.fragpipe.process.RunToken;
 import org.nesvilab.fragpipe.process.RunnableDescription;
 import org.nesvilab.fragpipe.tools.downstream.SaintexpressPanel;
-import org.nesvilab.fragpipe.tools.fpop.FpopCoadaptrPanel;
-import org.nesvilab.fragpipe.tools.fpop.FpopQuantPanel;
 import org.nesvilab.utils.OsUtils;
 import org.nesvilab.utils.SwingUtils;
+import org.nesvilab.utils.swing.BoldTitledBorder;
+import org.nesvilab.utils.swing.Card;
+import org.nesvilab.utils.swing.FieldWidth;
+import org.nesvilab.utils.swing.FormGroup;
+import org.nesvilab.utils.swing.FormLayouts;
 import org.nesvilab.utils.swing.JPanelWithEnablement;
 import org.nesvilab.utils.swing.MigUtils;
 import org.nesvilab.utils.swing.TextConsole;
@@ -53,11 +58,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.UIManager;
+import net.miginfocom.layout.AC;
+import net.miginfocom.layout.CC;
+import net.miginfocom.layout.LC;
+import net.miginfocom.swing.MigLayout;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 import org.slf4j.Logger;
@@ -84,13 +95,14 @@ public class TabDownstream extends JPanelWithEnablement {
 
   public static final MigUtils mu = MigUtils.get();
   public static final String TAB_PREFIX = "tab-downstream.";
+  private static final String FRAGPIPE_ANALYST_URL = Fragpipe.propsFix().getProperty("fragpipe-analyst-url", "http://fragpipe-analyst.nesvilab.org/");
   final TextConsole console;
   Color defTextColor;
   private UiCheck uiCheckDryRun;
   public JButton btnRun;
+  /** Opens the Run tab's output folder in FragViz; the Run tab greys it out while a run is live or the viewer it opened is open. */
+  public JButton btnOpenFragViz;
   private SaintexpressPanel pSaintExpress;
-  public FpopQuantPanel pFpop;
-  public FpopCoadaptrPanel pFpopCoadaptr;
   private JPanel pBottom;
   private JPanel pConsole;
   private UiCheck uiCheckWordWrap;
@@ -113,6 +125,10 @@ public class TabDownstream extends JPanelWithEnablement {
 
   private int runSaintExpress(MessageRunDownstream m) {
     boolean runConfigurationDone = false;
+    final RunToken runToken = ProcessManager.get().tryBeginRun(console);
+    if (runToken == null) {
+      return 1; // another run is live; said so on the console
+    }
     try {
       Bus.post(new MessageRunButtonEnabled(false));
 
@@ -122,10 +138,11 @@ public class TabDownstream extends JPanelWithEnablement {
 
       final TabRun tabRun = Bus.getStickyEvent(TabRun.class);
       if (tabRun.getWorkdirText().isEmpty()) {
+        final String noOutput = "No output directory is set in the Run tab: SAINTexpress runs on the results there.";
         if (Fragpipe.headless) {
-          log.error("Directory " + tabRun.getWorkdirText() + " is empty.");
+          log.error(noOutput);
         } else {
-          JOptionPane.showMessageDialog(this, "Directory " + tabRun.getWorkdirText() + " is empty.", TAB_PREFIX + " error", JOptionPane.ERROR_MESSAGE);
+          JOptionPane.showMessageDialog(this, noOutput, "SAINTexpress error", JOptionPane.ERROR_MESSAGE);
         }
         return 1;
       }
@@ -143,20 +160,14 @@ public class TabDownstream extends JPanelWithEnablement {
         }
       }
 
-      toConsole(OsUtils.OsInfo() + "\n" + OsUtils.JavaInfo() + "\n" + OsUtils.NetCoreInfo() + "\n", console);
+      toConsole(OsUtils.OsInfo() + "\n" + OsUtils.JavaInfo() + "\n" + Fragpipe.processorInfo() + "\n" + OsUtils.NetCoreInfo() + "\n", console);
       toConsole("", console);
       toConsole("Version info:\n" + createVersionsString(), console);
       toConsole("", console);
 
-      final List<ProcessBuilderInfo> pbis = pbDescsBuilderDescs.stream().flatMap(pbd -> pbd.pbis.stream().map(pbi -> {
-        PbiBuilder b = new PbiBuilder();
-        b.setPb(pbi.pb);
-        b.setName(pbi.name != null ? pbi.name : pbd.name);
-        b.setFnStdOut(pbi.fnStdout != null ? pbi.fnStdout : pbd.fnStdout);
-        b.setFnStdErr(pbi.fnStderr != null ? pbi.fnStderr : pbd.fnStderr);
-        b.setParallelGroup(pbi.parallelGroup != null ? pbi.parallelGroup : pbd.getParallelGroup());
-        return b.create();
-      })).collect(Collectors.toList());
+      final List<ProcessBuilderInfo> pbis = pbDescsBuilderDescs.stream()
+          .flatMap(pbd -> pbd.pbis.stream().map(pbi -> PbiBuilder.withDescriptorDefaults(pbi, pbd)))
+          .collect(Collectors.toList());
 
       toConsole(String.format(Locale.ROOT, "%d commands to execute:", pbis.size()), console);
       for (final ProcessBuilderInfo pbi : pbis) {
@@ -175,7 +186,7 @@ public class TabDownstream extends JPanelWithEnablement {
       long startTime = System.nanoTime();
       final List<RunnableDescription> toRun = new ArrayList<>();
       for (final ProcessBuilderInfo pbi : pbis) {
-        Runnable runnable = ProcessBuilderInfo.toRunnable(pbi, wd, FragpipeRun::printProcessDescription, console, true);
+        Runnable runnable = ProcessBuilderInfo.toRunnable(pbi, wd, FragpipeRun::printProcessDescription, console, true, runToken);
         ProcessDescription.Builder b = new ProcessDescription.Builder().setName(pbi.name);
         if (pbi.pb.directory() != null) {
           b.setWorkDir(pbi.pb.directory().toString());
@@ -195,7 +206,8 @@ public class TabDownstream extends JPanelWithEnablement {
       };
       toRun.add(new RunnableDescription(new Builder().setName("Finalizer Task").create(), finalizerRun));
 
-      Bus.post(new MessageStartProcesses(toRun));
+      runToken.setWorkDir(wd);
+      Bus.post(new MessageStartProcesses(runToken, toRun));
 
       runConfigurationDone = true;
     } catch (Exception ex) {
@@ -203,7 +215,9 @@ public class TabDownstream extends JPanelWithEnablement {
       return 1;
     } finally {
       if (!runConfigurationDone) {
-        Bus.post(new MessageRunButtonEnabled(true));
+        if (ProcessManager.get().endRun(runToken)) {
+          Bus.post(new MessageRunButtonEnabled(true));
+        }
       }
     }
 
@@ -215,9 +229,59 @@ public class TabDownstream extends JPanelWithEnablement {
     toConsole(Fragpipe.COLOR_BLACK, "Teo, G., et al. SAINTexpress: improvements and additional features in Significance Analysis of INTeractome software. J Proteomics, 100:37 (2014)", true, console);
   }
 
+  /**
+   * FragPipe-Analyst and FragViz, which look at the results once they are written: a card with a row for each, its
+   * logo in the label column, then its button, then what it does. The two buttons are as wide as the wider, so the two
+   * descriptions start at one edge.
+   */
+  private JPanel createPanelViewers() {
+    final JButton btnOpenAnalyst = UiUtils.createButton("Open FragPipe-Analyst", e -> SwingUtils.openBrowserOrThrow(FRAGPIPE_ANALYST_URL));
+    btnOpenAnalyst.setToolTipText("Open " + FRAGPIPE_ANALYST_URL + " in the web browser.");
+    btnOpenFragViz = UiUtils.createButton("Open FragViz", e -> Fragpipe.getStickyStrict(TabRun.class).openFragVizViewer());
+    btnOpenFragViz.setToolTipText("<html>Open the output folder set on the Run tab in FragViz.<br/>"
+        + "It is greyed out while a run is running, and while the viewer it opened is open.");
+    final int buttonWidth = Math.max(btnOpenAnalyst.getPreferredSize().width, btnOpenFragViz.getPreferredSize().width);
+    FieldWidth.setPx(btnOpenAnalyst, buttonWidth);
+    FieldWidth.setPx(btnOpenFragViz, buttonWidth);
+
+    final JLabel aboutAnalyst = new JLabel("<html>Statistical analysis and visualization of the quantification results in a web browser: "
+        + "differential expression, imputation, PCA, clustering and enrichment.<br/>"
+        + "Upload a quantification table from the output folder, such as <i>combined_protein.tsv</i>, with <i>experiment_annotation.tsv</i>.");
+    final JLabel aboutFragViz = new JLabel("<html>View the results in the Run tab's output folder: the proteins, peptides and PSMs, "
+        + "their annotated spectra and chromatograms, and the quantification.<br/>"
+        + "A run in the run queue on the Run tab opens in FragViz from its FragViz logo, once it has ended.");
+
+    final FormGroup g = new FormGroup(1);
+    g.row(FormGroup.label(logo("/org/nesvilab/fragpipe/icons/fragpipe-analyst.jpg")), btnOpenAnalyst, aboutAnalyst);
+    g.gapBefore(aboutAnalyst, "para");
+    g.unrel().row(FormGroup.label(logo("/org/nesvilab/fragpipe/icons/fragviz-24.png")), btnOpenFragViz, aboutFragViz);
+    g.gapBefore(aboutFragViz, "para");
+
+    final Card card = new Card("Analysis and visualization");
+    card.add(g);
+    return card;
+  }
+
+  /** The logo at {@code resource}, or an empty label if it cannot be read. */
+  private static JLabel logo(String resource) {
+    final java.net.URL url = TabDownstream.class.getResource(resource);
+    if (url == null) {
+      log.warn("No logo at {}", resource);
+      return new JLabel();
+    }
+    return new JLabel(new ImageIcon(url));
+  }
+
+  /**
+   * The bar of actions over the console, as on the Run tab: Run and Dry run at the left; Clear console and Word wrap at
+   * the right.
+   */
   private JPanel createPanelBottom(TextConsole console) {
     uiCheckDryRun = UiUtils.createUiCheck("Dry run", false);
-    btnRun = UiUtils.createButton("Run", e -> Bus.post(new MessageRunDownstream(isDryRun(), pSaintExpress.isRunSaintexpress(), pSaintExpress.getMaxReplicates(), pSaintExpress.getVirtualControls(), pSaintExpress.getCmdOpts())));
+    btnRun = UiUtils.createButton("Run", e -> {
+      btnRun.setEnabled(false); // a double click must not start two runs
+      Bus.post(new MessageRunDownstream(isDryRun(), pSaintExpress.isRunSaintexpress(), pSaintExpress.getMaxReplicates(), pSaintExpress.getVirtualControls(), pSaintExpress.getCmdOpts()));
+    });
 
     JButton btnClearConsole = UiUtils.createButton("Clear console", e -> clearConsole());
     uiCheckWordWrap = UiUtils.createUiCheck("Word wrap", true, e -> {
@@ -228,11 +292,13 @@ public class TabDownstream extends JPanelWithEnablement {
 
     console.setScrollableTracksViewportWidth(true);
 
-    JPanel p = mu.newPanel(null, true);
-    mu.add(p, btnRun).split(5);
-    mu.add(p, uiCheckDryRun);
-    mu.add(p, btnClearConsole);
-    mu.add(p, uiCheckWordWrap).wrap();
+    final JPanel p = new JPanel(new MigLayout(new LC().insets("0").fillX().hideMode(3).gridGap("rel", "0"),
+        new AC(), new AC().align("center")));
+    p.setOpaque(false);
+    p.add(btnRun);
+    p.add(uiCheckDryRun);
+    p.add(btnClearConsole, new CC().pushX().alignX("right"));
+    p.add(uiCheckWordWrap, new CC().gapLeft("para"));
 
     return p;
   }
@@ -256,21 +322,18 @@ public class TabDownstream extends JPanelWithEnablement {
       defTextColor = Color.BLACK;
     }
 
-    pFpopCoadaptr = new FpopCoadaptrPanel();
-    pFpop = new FpopQuantPanel();
-
     pSaintExpress = new SaintexpressPanel();
     pBottom = createPanelBottom(console);
-    pBottom.setPreferredSize(new Dimension(400, 50));
     initConsole(console);
     pConsole = createPanelConsole(console);
 
-    mu.layout(this).fillX();
-    mu.add(this, pFpopCoadaptr).growX().alignY("top").wrap();
-    mu.add(this, pFpop).growX().alignY("top").wrap();
-    mu.add(this, pSaintExpress).growX().alignY("top").wrap();
-    mu.add(this, pBottom).growX().alignY("top").wrap();
-    mu.add(this, pConsole).grow().push().alignY("top").wrap();
+    // the page, as the Run tab's: the viewers card, the SAINTexpress card, the bar of actions, then the console, which
+    // takes the height left
+    setLayout(FormLayouts.page());
+    add(createPanelViewers());
+    add(pSaintExpress);
+    add(pBottom);
+    add(pConsole, new CC().grow().push());
   }
 
 
@@ -284,7 +347,9 @@ public class TabDownstream extends JPanelWithEnablement {
 
 
   private JPanel createPanelConsole(TextConsole tc) {
-    JPanel p = mu.newPanel("Console", mu.lcNoInsetsTopBottom());
+    // a card that holds its room itself (BoldTitledBorder.padded), as the Run tab's console: the console 12 px inside it
+    final JPanel p = new JPanel(new MigLayout(new LC().insets("0").fill()));
+    p.setBorder(BoldTitledBorder.padded("Console"));
 
     JScrollPane scroll = SwingUtils.wrapInScroll(tc);
     scroll.setMinimumSize(new Dimension(400, 50));
@@ -292,7 +357,7 @@ public class TabDownstream extends JPanelWithEnablement {
     // so we mask it off with the same color as the console
     scroll.getViewport().setBackground(tc.getBackground());
 
-    mu.add(p, scroll).grow().push().wrap();
+    p.add(scroll, new CC().grow().push());
     return p;
   }
 

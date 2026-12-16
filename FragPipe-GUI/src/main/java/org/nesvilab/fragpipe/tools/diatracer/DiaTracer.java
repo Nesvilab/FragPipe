@@ -17,30 +17,23 @@
 
 package org.nesvilab.fragpipe.tools.diatracer;
 
-import static org.nesvilab.fragpipe.tools.fragger.Msfragger.patternCustomer;
-import static org.nesvilab.fragpipe.tools.fragger.Msfragger.patternExpiryDate;
-import static org.nesvilab.fragpipe.tools.fragger.Msfragger.patternMode;
+import static org.nesvilab.fragpipe.tools.probe.LicenseOutput.NA;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.apache.commons.lang3.JavaVersion;
 import org.apache.commons.lang3.SystemUtils;
-import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
+import org.nesvilab.fragpipe.Edition;
 import org.nesvilab.fragpipe.Fragpipe;
 import org.nesvilab.fragpipe.FragpipeLocations;
-import org.nesvilab.fragpipe.api.Bus;
-import org.nesvilab.fragpipe.api.VersionFetcher;
 import org.nesvilab.fragpipe.exceptions.ValidationException;
-import org.nesvilab.fragpipe.messages.MessageDiaTracerUpdateAvailable;
-import org.nesvilab.fragpipe.messages.NoteConfigDiaTracer;
 import org.nesvilab.fragpipe.tools.fragger.Msfragger.Version;
-import org.nesvilab.utils.StringUtils;
+import org.nesvilab.fragpipe.tools.probe.JarProbe;
+import org.nesvilab.fragpipe.tools.probe.RustProbe;
+import org.nesvilab.utils.OsUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -49,6 +42,16 @@ public class DiaTracer {
   private static final Logger log = LoggerFactory.getLogger(DiaTracer.class);
   private static final Pattern re = Pattern.compile("diatracer-(Commercial-)?(\\d+\\.\\d+\\.\\d+[\\w-]*).jar", Pattern.CASE_INSENSITIVE);
   private static final Pattern re2 = Pattern.compile("diatracer-(Commercial-)?(\\d+\\.\\d+\\.\\d+[\\w-]*)", Pattern.CASE_INSENSITIVE);
+  /**
+   * What the Rust diaTracer's {@code -V} prints: "diaTracer (Rust) v3.0.0", or "diaTracer (Rust)
+   * v3.0.0-Commercial" in the commercial build. Group 1 is the version, group 2 the suffix.
+   */
+  public static final Pattern RUST_VERSION_LINE = Pattern.compile("diaTracer \\(Rust\\) v(.+?)(-Commercial)?\\s*$", Pattern.CASE_INSENSITIVE);
+
+  /** diaTracer comes as a native build for Windows and Linux; there is none for macOS. */
+  public static boolean isPlatformSupported() {
+    return OsUtils.isWindows() || OsUtils.isUnix();
+  }
 
   public static Version getVersion(Path jar) throws Exception {
     Version test;
@@ -63,107 +66,37 @@ public class DiaTracer {
     return test;
   }
 
-
-  public static void checkUpdates(NoteConfigDiaTracer m) {
-    final DefaultArtifactVersion verLocal = new DefaultArtifactVersion(m.version);
-    Thread t = new Thread(() -> {
-      DiaTracerVersionFetcherServer vfServer = new DiaTracerVersionFetcherServer();
-      List<VersionFetcher> verFetchers = List.of(vfServer);
-      for (final VersionFetcher vf : verFetchers) {
-        if (vf == null) {
-          continue;
-        }
-        try {
-          final String verUpdated = vf.fetchVersion();
-          if (StringUtils.isNullOrWhitespace(verUpdated)) {
-            continue;
-          }
-          if (verLocal.compareTo(new DefaultArtifactVersion(verUpdated)) >= 0) {
-            continue;
-          }
-          String url = vf.getDownloadUrl();
-          Bus.post(new MessageDiaTracerUpdateAvailable(verUpdated, url));
-          break;
-        } catch (Exception ex) {
-          log.warn("Something happened while checking for diatracer updates");
-        }
-      }
-    });
-    t.start();
+  /**
+   * Probe the native Rust diaTracer binary for its version and, for a commercial build, its license
+   * ({@link RustProbe}): {@code -V} gives the version and the academic or commercial marker, and a
+   * commercial build is run with {@code --license <license.dat>}.
+   */
+  public static Version getRustVersion(Path bin) throws Exception {
+    return RustProbe.probe(bin, RUST_VERSION_LINE, FragpipeLocations::locateLicense);
   }
 
-  private static Version testJar(String jarPath) throws Exception {
 
-    String verStr = null;
-    boolean isVersionParsed = false;
-    String license = "N/A";
-    String customer = "N/A";
-    String mode = "N/A";
-    String expiryDate = "N/A";
-    boolean isValid = true;
-    
+  private static Version testJar(String jarPath) throws Exception {
+    // An academic jar is named by its version; only a commercial one is run, to check its license.
     if (!jarPath.contains("-Commercial-")) {
-      license = "Academic";
       Matcher m = re.matcher(jarPath);
       if (m.find()) {
-        isVersionParsed = true;
-        verStr = m.group(2);
+        return new Version(true, m.group(2), Edition.ACADEMIC_LICENSE, NA, NA, NA, true);
       }
     }
 
-    if (!isVersionParsed) {
-      List<String> cmd = new ArrayList<>();
-      cmd.add(Fragpipe.getBinJava());
-      if (Fragpipe.headless) {
-        cmd.add("-Djava.awt.headless=true"); // In some rare case, the server does not have X11 but DISPLAY env var is set, which crashes the headless mode. Setting the headless env to true to prevent the crash.
-      }
-      cmd.add("-jar");
-      cmd.add(jarPath);
-      Path licensePath = FragpipeLocations.locateLicense();
-      if (licensePath != null) {
-        cmd.add("--license");
-        cmd.add(licensePath.toAbsolutePath().normalize().toString());
-      }
-
-      ProcessBuilder pb = new ProcessBuilder(cmd);
-      pb.redirectErrorStream(true);
-      Process pr = pb.start();
-      pr.waitFor(5, TimeUnit.SECONDS);
-      try (BufferedReader in = new BufferedReader(new InputStreamReader(pr.getInputStream()))) {
-        String line;
-        while ((line = in.readLine()) != null) {
-          if (line.startsWith("The license ")) {
-            license = "Commercial";
-            if (line.endsWith(" is corrupted.") || line.endsWith(" is not valid for this product.") || line.contains(" has expired.")) {
-              isValid = false;
-            } else {
-              isValid = true;
-              Matcher m1 = patternExpiryDate.matcher(line);
-              Matcher m2 = patternCustomer.matcher(line);
-              Matcher m3 = patternMode.matcher(line);
-              if (m1.find()) {
-                expiryDate = m1.group(1);
-              }
-              if (m2.find()) {
-                customer = m2.group(1);
-              }
-              if (m3.find()) {
-                mode = m3.group(1);
-              }
-            }
-          }  else if (line.startsWith("No license file found.")) {
-            isValid = false;
-          }
-
-          Matcher m = re2.matcher(line);
-          if (m.find()) {
-            isVersionParsed = true;
-            verStr = m.group(2);
-          }
-        }
-      }
+    List<String> cmd = new ArrayList<>();
+    cmd.addAll(Fragpipe.getJavaCmd());
+    if (Fragpipe.headless) {
+      cmd.add("-Djava.awt.headless=true"); // In some rare case, the server does not have X11 but DISPLAY env var is set, which crashes the headless mode. Setting the headless env to true to prevent the crash.
     }
-
-    return new Version(isVersionParsed, verStr, license, customer, mode, expiryDate, isValid);
+    cmd.add("-jar");
+    cmd.add(jarPath);
+    Path licensePath = FragpipeLocations.locateLicense();
+    if (licensePath != null) {
+      cmd.add("--license");
+      cmd.add(licensePath.toAbsolutePath().normalize().toString());
+    }
+    return JarProbe.run(cmd, jarPath.contains("-Commercial-") ? Edition.NO_LICENSE : Edition.ACADEMIC_LICENSE, re2);
   }
 }

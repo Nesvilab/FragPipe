@@ -1,0 +1,7 @@
+batmass-io 1.39.2: third-party notices
+
+The Java files of batmass-io that carry the Apache License 2.0 header, much of them from MSFTBX
+(https://github.com/chhh/MSFTBX) and MSNumpress, are under Apache-2.0 (license-texts/Apache-2.0.txt).
+
+umich/ms/util/jaxb/JAXBCollection.java and JaxbUtils.java are based on Serializer.java of
+https://gist.github.com/itavero/5858958. Copyright (c) 2013, Arno Moonen <info@arnom.nl>. MIT (license-texts/MIT.txt).

@@ -1,0 +1,662 @@
+Third-party licenses of fragdia 0.13.0
+For FragPipe's Windows package, academic edition.
+
+Packages by license
+[(Apache-2.0 OR MIT) AND BSD-3-Clause]
+  encoding_rs 0.8.35:
+    Copyright © WHATWG (Apple, Google, Mozilla, Microsoft).
+    Copyright Mozilla Foundation
+[(MIT OR Apache-2.0) AND BSD-3-Clause]
+  zstd-sys 2.0.13+zstd.1.5.6:
+    Copyright (c) 2016 Alexandre Bury
+[0BSD OR MIT OR Apache-2.0, taken under 0BSD]
+  adler2 2.0.1
+[Apache-2.0]
+  ab_glyph 0.2.32, ab_glyph_rasterizer 0.1.10, arrow 51.0.0, arrow-arith 51.0.0, arrow-array 51.0.0,
+  arrow-buffer 51.0.0, arrow-cast 51.0.0, arrow-csv 51.0.0, arrow-data 51.0.0, arrow-ipc 51.0.0,
+  arrow-json 51.0.0, arrow-ord 51.0.0, arrow-row 51.0.0, arrow-schema 51.0.0, arrow-select 51.0.0,
+  arrow-string 51.0.0, flatbuffers 23.5.26, mzdata 0.65.5, mzpeaks 1.0.9, owned_ttf_parser 0.25.1,
+  parquet 51.0.0, prost 0.14.4, thrift 0.17.0
+[Apache-2.0 OR BSL-1.0]
+  ryu 1.0.23
+[Apache-2.0 OR MIT, taken under Apache-2.0]
+  equivalent 1.0.2, identity-hash 0.1.0, indexmap 2.11.1, rustc-hash 2.0.0, utf8parse 0.2.2
+[blessing]
+  SQLite 3.53.2
+[BSD-2-Clause OR Apache-2.0 OR MIT, taken under Apache-2.0]
+  zerocopy 0.7.35, zerocopy 0.8.48
+[BSD-3-Clause]
+  snap 1.1.1:
+    Copyright 2011, The Snappy-Rust Authors. All rights reserved.
+[BSD-3-Clause OR GPL-2.0-only]
+  Zstandard 1.5.6
+[CC-BY-4.0]
+  PSI-MS controlled vocabulary 4.1.249
+[ISC]
+  libloading 0.9.0:
+    Copyright © 2015, Simonas Kazlauskas
+[LicenseRef-Design-Science-License]
+  Unimod:
+    Copyright (C) 2002-2006 Unimod; this information may be copied, distributed and/or modified under certain conditions, but it comes WITHOUT ANY WARRANTY; see the accompanying Design Science License for more details
+[MIT]
+  integer-encoding 3.0.4, libm 0.2.16
+  atoi 2.0.0:
+    Copyright (c) 2017
+  base64-simd 0.8.0, vsimd 0.8.0:
+    Copyright (c) 2021 Nugine
+  bytes 1.7.2:
+    Copyright (c) 2018 Carl Lerche
+  generic-array 0.14.7:
+    Copyright (c) 2015 Bartłomiej Kamiński
+  libmimalloc-sys 0.1.49:
+    Copyright 2019 Octavian Oncescu
+    Copyright (c) 2018-2025 Microsoft Corporation, Daan Leijen
+  libsqlite3-sys 0.38.1, rusqlite 0.40.1:
+    Copyright (c) 2014 The rusqlite developers
+  mimalloc 0.1.52:
+    Copyright 2019 Octavian Oncescu
+  ordered-float 2.10.1:
+    Copyright (c) 2015 Jonathan Reem
+  outref 0.5.2:
+    Copyright (c) 2022 Nugine
+  plotters 0.3.7, plotters-backend 0.3.7:
+    Copyright (c) 2019-2021 Hao Hou <haohou302@gmail.com>
+  quick-xml 0.41.0:
+    Copyright (c) 2016 Johann Tuffe
+  simd-adler32 0.3.9:
+    Copyright (c) [2021] [Marvin Countryman]
+  strsim 0.11.1:
+    Copyright (c) 2015 Danny Guo
+    Copyright (c) 2016 Titus Wormer <tituswormer@gmail.com>
+    Copyright (c) 2018 Akash Kurdekar
+  twox-hash 1.6.3:
+    Copyright (c) 2015 Jake Goulding
+  zstd 0.13.3:
+    Copyright (c) 2016 Alexandre Bury
+[MIT AND Apache-2.0 WITH LLVM-exception AND (MIT OR Apache-2.0)]
+  compiler_builtins (of the Rust standard library) 0.1.160
+[MIT OR Apache-2.0, taken under Apache-2.0]
+  ahash 0.8.12, allocator-api2 0.2.21, anstream 0.6.21, anstyle 1.0.14, anstyle-parse 0.2.7,
+  anstyle-query 1.1.5, anstyle-wincon 3.0.11, anyhow 1.0.86, base64 0.22.1, bitflags 1.3.2,
+  bitflags 2.11.1, block-buffer 0.10.4, cfg-if 1.0.4, cfg-if (of the Rust standard library) 1.0.4,
+  chrono 0.4.38, clap 4.5.4, clap_builder 4.5.2, clap_lex 0.7.7, colorchoice 1.0.5,
+  cpufeatures 0.2.17, crc32fast 1.5.0, crossbeam-deque 0.8.6, crossbeam-epoch 0.9.18,
+  crossbeam-utils 0.8.21, crypto-common 0.1.7, deranged 0.5.8, digest 0.10.7, either 1.15.0,
+  env_filter 0.1.4, env_logger 0.11.8, fallible-iterator 0.3.0, fallible-streaming-iterator 0.1.9,
+  flate2 1.1.9, getrandom 0.2.15, getrandom 0.3.4, half 2.4.1, hashbrown 0.14.5, hashbrown 0.15.5,
+  hashbrown 0.17.1, hashbrown (of the Rust standard library) 0.17.1, hashlink 0.12.1,
+  is_terminal_polyfill 1.70.2, itoa 1.0.18, lazy_static 1.5.0, lexical-core 0.8.5,
+  lexical-parse-float 0.8.5, lexical-parse-integer 0.8.6, lexical-util 0.8.5,
+  lexical-write-float 0.8.5, lexical-write-integer 0.8.5, log 0.4.28, memmap2 0.9.4, num 0.4.3,
+  num-bigint 0.4.6, num-complex 0.4.6, num-conv 0.1.0, num-integer 0.1.46, num-iter 0.1.45,
+  num-rational 0.4.2, num-traits 0.2.19, once_cell 1.20.2, once_cell_polyfill 1.70.2,
+  pdf-writer 0.15.0, powerfmt 0.2.0, ppv-lite86 0.2.21, rand 0.8.5, rand_chacha 0.3.1,
+  rand_core 0.6.4, rayon 1.8.1, rayon-core 1.12.1, regex 1.10.6, regex-automata 0.4.8,
+  regex-syntax 0.8.5, Rust standard library 1.100.1,
+  Rust standard library (library/backtrace) 1.100.1,
+  Rust standard library (library/std/src/sync/mpmc) 1.100.1,
+  rustc-demangle (of the Rust standard library) 0.1.28, serde 1.0.203, serde_json 1.0.143,
+  sha1 0.10.7, smallvec 1.15.1, static_assertions 1.1.0, thiserror 2.0.19, time 0.3.44,
+  time-core 0.1.6, ttf-parser 0.25.1, typenum 1.20.1, windows-link 0.2.1, windows-sys 0.59.0,
+  windows-sys 0.61.2, windows-targets 0.52.6, windows_x86_64_msvc 0.52.6, zstd-safe 7.2.1
+[MIT OR Zlib OR Apache-2.0, taken under Zlib]
+  miniz_oxide 0.8.9
+[NOASSERTION]
+  Microsoft C runtime (static libraries) MSVC 14.52
+[OFL-1.1]
+  Liberation Sans (Regular, Bold) 2.1.5
+[Unicode-3.0]
+  Rust standard library (library/core/src/unicode/unicode_data.rs) 1.100.1:
+    Copyright © 1991-2024 Unicode, Inc.
+[Unlicense OR MIT, taken under Unlicense]
+  aho-corasick 1.1.4, byteorder 1.5.0, csv 1.3.1, csv-core 0.1.13, memchr 2.8.0
+[Zlib]
+  foldhash 0.2.0
+[Zlib OR Apache-2.0 OR MIT, taken under Zlib]
+  bytemuck 1.25.0
+
+Statements their licenses require
+  PSI-MS controlled vocabulary 4.1.249: Published by the HUPO Proteomics Standards Initiative Mass Spectrometry
+    Standards Working Group and HUPO Proteomics Standards Initiative Proteomics Informatics Working Group
+    (http://purl.obolibrary.org/obo/ms/psi-ms.obo) under the Creative Commons Attribution 4.0 International (CC BY
+    4.0) license. The programs hold extracts of it: tables of the accession numbers of its terms that mzdata 0.65.5
+    makes.
+
+Standard license texts, in license-texts/ at the top of FragPipe: 0BSD, Apache-2.0, blessing, BSD-2-Clause, BSD-3-Clause, BSL-1.0, CC-BY-4.0, GPL-2.0-only, ISC, LicenseRef-Design-Science-License, LLVM-exception, MIT, OFL-1.1, Unicode-3.0, Unlicense, Zlib
+
+Other license texts
+
+====================================================================================================
+[1]
+  arrow 51.0.0, arrow-arith 51.0.0, arrow-array 51.0.0, arrow-buffer 51.0.0, arrow-cast 51.0.0,
+  arrow-csv 51.0.0, arrow-data 51.0.0, arrow-ipc 51.0.0, arrow-json 51.0.0, arrow-ord 51.0.0,
+  arrow-row 51.0.0, arrow-schema 51.0.0, arrow-select 51.0.0, arrow-string 51.0.0, parquet 51.0.0
+----------------------------------------------------------------------------------------------------
+                                 Apache License
+[license-texts/Apache-2.0.txt]
+
+
+This project includes code from Apache Aurora.
+
+* dev/release/{release,changelog,release-candidate} are based on the scripts from
+  Apache Aurora
+
+Copyright: 2016 The Apache Software Foundation.
+Home page: https://aurora.apache.org/
+License: http://www.apache.org/licenses/LICENSE-2.0
+
+====================================================================================================
+[2]
+  arrow 51.0.0, arrow-arith 51.0.0, arrow-array 51.0.0, arrow-buffer 51.0.0, arrow-cast 51.0.0,
+  arrow-csv 51.0.0, arrow-data 51.0.0, arrow-ipc 51.0.0, arrow-json 51.0.0, arrow-ord 51.0.0,
+  arrow-row 51.0.0, arrow-schema 51.0.0, arrow-select 51.0.0, arrow-string 51.0.0, parquet 51.0.0
+----------------------------------------------------------------------------------------------------
+Apache Arrow
+Copyright 2016-2019 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+This product includes software from the SFrame project (BSD, 3-clause).
+* Copyright (C) 2015 Dato, Inc.
+* Copyright (c) 2009 Carnegie Mellon University.
+
+This product includes software from the Feather project (Apache 2.0)
+https://github.com/wesm/feather
+
+This product includes software from the DyND project (BSD 2-clause)
+https://github.com/libdynd
+
+This product includes software from the LLVM project
+ * distributed under the University of Illinois Open Source
+
+This product includes software from the google-lint project
+ * Copyright (c) 2009 Google Inc. All rights reserved.
+
+This product includes software from the mman-win32 project
+ * Copyright https://code.google.com/p/mman-win32/
+ * Licensed under the MIT License;
+
+This product includes software from the LevelDB project
+ * Copyright (c) 2011 The LevelDB Authors. All rights reserved.
+ * Use of this source code is governed by a BSD-style license that can be
+ * Moved from Kudu http://github.com/cloudera/kudu
+
+This product includes software from the CMake project
+ * Copyright 2001-2009 Kitware, Inc.
+ * Copyright 2012-2014 Continuum Analytics, Inc.
+ * All rights reserved.
+
+This product includes software from https://github.com/matthew-brett/multibuild (BSD 2-clause)
+ * Copyright (c) 2013-2016, Matt Terry and Matthew Brett; all rights reserved.
+
+This product includes software from the Ibis project (Apache 2.0)
+ * Copyright (c) 2015 Cloudera, Inc.
+ * https://github.com/cloudera/ibis
+
+This product includes software from Dremio (Apache 2.0)
+  * Copyright (C) 2017-2018 Dremio Corporation
+  * https://github.com/dremio/dremio-oss
+
+This product includes software from Google Guava (Apache 2.0)
+  * Copyright (C) 2007 The Guava Authors
+  * https://github.com/google/guava
+
+This product include software from CMake (BSD 3-Clause)
+  * CMake - Cross Platform Makefile Generator
+  * Copyright 2000-2019 Kitware, Inc. and Contributors
+
+The web site includes files generated by Jekyll.
+
+--------------------------------------------------------------------------------
+
+This product includes code from Apache Kudu, which includes the following in
+its NOTICE file:
+
+  Apache Kudu
+  Copyright 2016 The Apache Software Foundation
+
+  This product includes software developed at
+  The Apache Software Foundation (http://www.apache.org/).
+
+  Portions of this software were developed at
+  Cloudera, Inc (http://www.cloudera.com/).
+
+--------------------------------------------------------------------------------
+
+This product includes code from Apache ORC, which includes the following in
+its NOTICE file:
+
+  Apache ORC
+  Copyright 2013-2019 The Apache Software Foundation
+
+  This product includes software developed by The Apache Software
+  Foundation (http://www.apache.org/).
+
+  This product includes software developed by Hewlett-Packard:
+  (c) Copyright [2014-2015] Hewlett-Packard Development Company, L.P
+
+====================================================================================================
+[3]
+  bytemuck 1.25.0
+----------------------------------------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2019 Daniel "Lokathor" Gee.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice (including the next paragraph) shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+====================================================================================================
+[4]
+  chrono 0.4.38
+----------------------------------------------------------------------------------------------------
+Rust-chrono is dual-licensed under The MIT License [1] and
+Apache 2.0 License [2]. Copyright (c) 2014--2017, Kang Seonghoon and
+contributors.
+
+Nota Bene: This is same as the Rust Project's own license.
+
+
+[1]: <http://opensource.org/licenses/MIT>, which is reproduced below:
+
+~~~~
+The MIT License (MIT)
+
+Copyright (c) 2014, Kang Seonghoon.
+
+[license-texts/MIT.txt]
+~~~~
+
+
+[2]: <http://www.apache.org/licenses/LICENSE-2.0>, which is reproduced below:
+
+~~~~
+[license-texts/Apache-2.0.txt]
+~~~~
+
+====================================================================================================
+[5]
+  compiler_builtins (of the Rust standard library) 0.1.160
+----------------------------------------------------------------------------------------------------
+The compiler-builtins crate is available for use under both the MIT license
+and the Apache-2.0 license with the LLVM exception (MIT AND Apache-2.0 WITH
+LLVM-exception).
+
+The libm crate is available for use under the MIT license.
+
+As a contributor, you agree that your code may be used under any of the
+following: the MIT license, the Apache-2.0 license, or the Apache-2.0 license
+with the LLVM exception. In other words, original (non-derivative) work is
+licensed under MIT OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception. This is
+the default license for all other source in this repository.
+
+Text of the relevant licenses is provided below:
+
+------------------------------------------------------------------------------
+[license-texts/MIT.txt]
+------------------------------------------------------------------------------
+[license-texts/Apache-2.0.txt]
+[license-texts/LLVM-exception.txt]
+------------------------------------------------------------------------------
+
+Portions of this software are derived from third-party works licensed under
+terms compatible with the above Apache-2.0 WITH LLVM-exception AND MIT
+license:
+
+* compiler-builtins is derived from LLVM's compiler-rt (https://llvm.org/).
+  Work derived from compiler-rt prior to 2019-01-19 is usable under the MIT
+  license, with the following copyright:
+
+      Copyright (c) 2009-2016 by the contributors listed in CREDITS.TXT
+
+  The relevant CREDITS.TXT is located at
+  https://github.com/llvm/llvm-project/blob/main/compiler-rt/CREDITS.TXT.
+
+* Work derived from compiler-rt after 2019-01-19 is usable under the
+  Apache-2.0 license with the LLVM exception.
+
+* The bundled `math` module is from the libm crate, usable under the MIT
+  license. For further details and copyrights, see see libm/LICENSE.txt at
+  https://github.com/rust-lang/compiler-builtins.
+
+Additionally, some source files may contain comments with specific copyrights
+or licenses.
+
+====================================================================================================
+[6]
+  compiler_builtins (of the Rust standard library) 0.1.160, libm 0.2.16
+----------------------------------------------------------------------------------------------------
+rust-lang/libm as a whole is available for use under the MIT license:
+
+------------------------------------------------------------------------------
+[license-texts/MIT.txt]
+------------------------------------------------------------------------------
+
+As a contributor, you agree that your code can be used under either the MIT
+license or the Apache-2.0 license:
+
+------------------------------------------------------------------------------
+[license-texts/Apache-2.0.txt]
+------------------------------------------------------------------------------
+
+This Rust library contains the following copyrights:
+
+    Copyright (c) 2018 Jorge Aparicio
+
+Portions of this software are derived from third-party works licensed under
+terms compatible with the above MIT license:
+
+* musl libc https://www.musl-libc.org/. This library contains the following
+  copyright:
+
+      Copyright © 2005-2020 Rich Felker, et al.
+
+* The CORE-MATH project https://core-math.gitlabpages.inria.fr/. CORE-MATH
+  routines are available under the MIT license on a per-file basis.
+
+The musl libc COPYRIGHT file also includes the following notice relevant to
+math portions of the library:
+
+------------------------------------------------------------------------------
+Much of the math library code (src/math/* and src/complex/*) is
+Copyright © 1993,2004 Sun Microsystems or
+Copyright © 2003-2011 David Schultz or
+Copyright © 2003-2009 Steven G. Kargl or
+Copyright © 2003-2009 Bruce D. Evans or
+Copyright © 2008 Stephen L. Moshier or
+Copyright © 2017-2018 Arm Limited
+and labelled as such in comments in the individual source files. All
+have been licensed under extremely permissive terms.
+------------------------------------------------------------------------------
+
+Copyright notices are retained in src/* files where relevant.
+
+====================================================================================================
+[7]
+  hashlink 0.12.1
+----------------------------------------------------------------------------------------------------
+This work is derived in part from the `linked-hash-map` crate, Copyright (c)
+2015 The Rust Project Developers
+
+[license-texts/MIT.txt]
+
+====================================================================================================
+[8]
+  integer-encoding 3.0.4
+----------------------------------------------------------------------------------------------------
+The MIT License (MIT)
+
+Copyright (c) 2016 Google Inc. (lewinb@google.com) -- though not an official
+Google product or in any way related!
+Copyright (c) 2018-2020 Lewin Bormann (lbo@spheniscida.de)
+
+[license-texts/MIT.txt]
+
+====================================================================================================
+[9]
+  Liberation Sans (Regular, Bold) 2.1.5
+----------------------------------------------------------------------------------------------------
+Digitized data copyright (c) 2010 Google Corporation
+	with Reserved Font Arimo, Tinos and Cousine.
+Copyright (c) 2012 Red Hat, Inc.
+	with Reserved Font Name Liberation.
+
+This Font Software is licensed under the SIL Open Font License,
+Version 1.1.
+
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+[license-texts/OFL-1.1.txt]
+
+====================================================================================================
+[10]
+  regex-syntax 0.8.5
+----------------------------------------------------------------------------------------------------
+UNICODE, INC. LICENSE AGREEMENT - DATA FILES AND SOFTWARE
+
+Unicode Data Files include all data files under the directories
+http://www.unicode.org/Public/, http://www.unicode.org/reports/,
+http://www.unicode.org/cldr/data/, http://source.icu-project.org/repos/icu/, and
+http://www.unicode.org/utility/trac/browser/.
+
+Unicode Data Files do not include PDF online code charts under the
+directory http://www.unicode.org/Public/.
+
+Software includes any source code published in the Unicode Standard
+or under the directories
+http://www.unicode.org/Public/, http://www.unicode.org/reports/,
+http://www.unicode.org/cldr/data/, http://source.icu-project.org/repos/icu/, and
+http://www.unicode.org/utility/trac/browser/.
+
+NOTICE TO USER: Carefully read the following legal agreement.
+BY DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING UNICODE INC.'S
+DATA FILES ("DATA FILES"), AND/OR SOFTWARE ("SOFTWARE"),
+YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT.
+IF YOU DO NOT AGREE, DO NOT DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE
+THE DATA FILES OR SOFTWARE.
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright © 1991-2018 Unicode, Inc. All rights reserved.
+Distributed under the Terms of Use in http://www.unicode.org/copyright.html.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Unicode data files and any associated documentation
+(the "Data Files") or Unicode software and any associated documentation
+(the "Software") to deal in the Data Files or Software
+without restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, and/or sell copies of
+the Data Files or Software, and to permit persons to whom the Data Files
+or Software are furnished to do so, provided that either
+(a) this copyright and permission notice appear with all copies
+of the Data Files or Software, or
+(b) this copyright and permission notice appear in associated
+Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT OF THIRD PARTY RIGHTS.
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS
+NOTICE BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL
+DAMAGES, OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE,
+DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THE DATA FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder
+shall not be used in advertising or otherwise to promote the sale,
+use or other dealings in these Data Files or Software without prior
+written authorization of the copyright holder.
+
+====================================================================================================
+[11]
+  Rust standard library 1.100.1
+----------------------------------------------------------------------------------------------------
+Short version for non-lawyers:
+
+The Rust Project is dual-licensed under Apache 2.0 and MIT
+terms.
+
+It is Copyright (c) The Rust Project Contributors.
+
+Longer version:
+
+Copyrights in the Rust project are retained by their contributors. No
+copyright assignment is required to contribute to the Rust project.
+
+Some files include explicit copyright notices and/or license notices.
+For full authorship information, see the version control history or
+<https://thanks.rust-lang.org>
+
+Except as otherwise noted, Rust is licensed under the Apache License, Version
+2.0 <LICENSE-APACHE> or <http://www.apache.org/licenses/LICENSE-2.0> or the MIT
+license <LICENSE-MIT> or <http://opensource.org/licenses/MIT>, at your option.
+
+We track licenses for third-party materials in two ways:
+
+* We use [REUSE](https://reuse.software) to track license information for
+  in-tree source files - both those authored by the Rust project and those
+  authored by third parties. See `REUSE.toml`, and our cached output of the
+  `reuse` tool which is committed to `license-metadata.json`.
+* We use `cargo` to track license information for out-of-tree dependencies.
+
+These two sources of information are collected by the tool `generate-copyright`
+into a file called `COPYRIGHT.html`, which is shipped with each binary release
+of Rust. Please refer to that file for detailed information as to the components of
+any given Rust release. We also produce a `COPYRIGHT-library.html` file which only
+covers the subset of source code used in the Rust Standard Library, as opposed
+to the toolchain as a whole.
+
+====================================================================================================
+[12]
+  thrift 0.17.0
+----------------------------------------------------------------------------------------------------
+                                 Apache License
+[license-texts/Apache-2.0.txt]
+
+--------------------------------------------------
+SOFTWARE DISTRIBUTED WITH THRIFT:
+
+The Apache Thrift software includes a number of subcomponents with
+separate copyright notices and license terms. Your use of the source
+code for the these subcomponents is subject to the terms and
+conditions of the following licenses.
+
+--------------------------------------------------
+Portions of the following files are licensed under the MIT License:
+
+  lib/erl/src/Makefile.am
+
+Please see doc/otp-base-license.txt for the full terms of this license.
+
+--------------------------------------------------
+For the aclocal/ax_boost_base.m4 and contrib/fb303/aclocal/ax_boost_base.m4 components:
+
+#   Copyright (c) 2007 Thomas Porschberg <thomas@randspringer.de>
+#
+#   Copying and distribution of this file, with or without
+#   modification, are permitted in any medium without royalty provided
+#   the copyright notice and this notice are preserved.
+
+--------------------------------------------------
+For the lib/nodejs/lib/thrift/json_parse.js:
+
+/*
+    json_parse.js
+    2015-05-02
+    Public Domain.
+    NO WARRANTY EXPRESSED OR IMPLIED. USE AT YOUR OWN RISK.
+
+*/
+(By Douglas Crockford <douglas@crockford.com>)
+
+--------------------------------------------------
+For lib/cpp/src/thrift/windows/SocketPair.cpp
+
+/* socketpair.c
+ * Copyright 2007 by Nathan C. Myers <ncm@cantrip.org>; some rights reserved.
+ * This code is Free Software.  It may be copied freely, in original or
+ * modified form, subject only to the restrictions that (1) the author is
+ * relieved from all responsibilities for any use for any purpose, and (2)
+ * this copyright notice must be retained, unchanged, in its entirety.  If
+ * for any reason the author might be held responsible for any consequences
+ * of copying or use, license is withheld.
+ */
+
+
+--------------------------------------------------
+For lib/py/compat/win32/stdint.h
+
+// ISO C9x  compliant stdint.h for Microsoft Visual Studio
+// Based on ISO/IEC 9899:TC2 Committee draft (May 6, 2005) WG14/N1124
+//
+//  Copyright (c) 2006-2008 Alexander Chemeris
+//
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that the following conditions are met:
+//
+//   1. Redistributions of source code must retain the above copyright notice,
+//      this list of conditions and the following disclaimer.
+//
+//   2. Redistributions in binary form must reproduce the above copyright
+//      notice, this list of conditions and the following disclaimer in the
+//      documentation and/or other materials provided with the distribution.
+//
+//   3. The name of the author may be used to endorse or promote products
+//      derived from this software without specific prior written permission.
+//
+// THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR IMPLIED
+// WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+// MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO
+// EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+// SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+// PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+// OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+// WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+// OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+// ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+///////////////////////////////////////////////////////////////////////////////
+
+
+--------------------------------------------------
+Codegen template in t_html_generator.h
+
+* Bootstrap v2.0.3
+*
+* Copyright 2012 Twitter, Inc
+* Licensed under the Apache License v2.0
+* http://www.apache.org/licenses/LICENSE-2.0
+*
+* Designed and built with all the love in the world @twitter by @mdo and @fat.
+
+---------------------------------------------------
+For t_cl_generator.cc
+
+ * Copyright (c) 2008- Patrick Collison <patrick@collison.ie>
+ * Copyright (c) 2006- Facebook
+
+---------------------------------------------------
+
+====================================================================================================
+[13]
+  thrift 0.17.0
+----------------------------------------------------------------------------------------------------
+Apache Thrift
+Copyright (C) 2006 - 2019, The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+====================================================================================================
+[14]
+  Zstandard 1.5.6
+----------------------------------------------------------------------------------------------------
+BSD License
+
+For Zstandard software
+
+Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved.
+
+[license-texts/BSD-3-Clause.txt]
+
+====================================================================================================
+[15]
+  zstd-sys 2.0.13+zstd.1.5.6
+----------------------------------------------------------------------------------------------------
+The auto-generated bindings are under the 3-clause BSD license:
+
+BSD License
+
+For Zstandard software
+
+Copyright (c) 2016-present, Facebook, Inc. All rights reserved.
+
+[license-texts/BSD-3-Clause.txt]

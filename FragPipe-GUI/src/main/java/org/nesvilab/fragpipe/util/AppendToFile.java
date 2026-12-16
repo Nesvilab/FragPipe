@@ -18,6 +18,9 @@
 package org.nesvilab.fragpipe.util;
 
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -44,31 +47,65 @@ public class AppendToFile {
 
     /**
      * Append the contents of "fileAppendFrom" to the end of "fileAppendTo", removing duplicate masses if present.
+     * Masses are compared at 0.001 Da, the resolution IonQuant matches modification masses with.
      * @param fileAppendTo destination file
      * @param fileAppendFrom source file
      */
     private static void appendMassesFileContents(String fileAppendTo, String fileAppendFrom) throws IOException {
-        BufferedReader appendFromReader = new BufferedReader(new FileReader(fileAppendFrom));
-        BufferedReader appendToReader = new BufferedReader(new FileReader(fileAppendTo));
-
-        BufferedWriter writer = new BufferedWriter(new FileWriter(fileAppendTo, true));
-
         Set<Long> masses = new HashSet<>();
+
         // read all masses in the file to append to so we can avoid duplicates while appending
-        String readline;
-        while ((readline = appendToReader.readLine()) != null) {
-            long mass = Math.round(Double.parseDouble(readline.trim()) * 100);
-            masses.add(mass);
+        try (BufferedReader appendToReader = new BufferedReader(new FileReader(fileAppendTo))) {
+            String readline;
+            while ((readline = appendToReader.readLine()) != null) {
+                if (!readline.trim().isEmpty()) {
+                    masses.add(massKey(readline));
+                }
+            }
+        }
+
+        // a destination file with no trailing newline would have its last mass concatenated with the first mass
+        // appended below, corrupting one entry and losing the other
+        if (!endsWithNewline(fileAppendTo)) {
+            try (BufferedWriter newlineWriter = new BufferedWriter(new FileWriter(fileAppendTo, true))) {
+                newlineWriter.write("\n");
+            }
         }
 
         // read new masses and append, checking for duplicates
-        while ((readline = appendFromReader.readLine()) != null) {
-            long mass = Math.round(Double.parseDouble(readline.trim()) * 100);
-            if (!masses.contains(mass)) {
-                writer.write(readline + "\n");
+        try (BufferedReader appendFromReader = new BufferedReader(new FileReader(fileAppendFrom));
+             BufferedWriter writer = new BufferedWriter(new FileWriter(fileAppendTo, true))) {
+            String readline;
+            while ((readline = appendFromReader.readLine()) != null) {
+                if (readline.trim().isEmpty()) {
+                    continue;
+                }
+                // add() reports whether the mass is new, so masses repeated within the source file are
+                // appended once rather than once per occurrence
+                if (masses.add(massKey(readline))) {
+                    writer.write(readline.trim() + "\n");
+                }
             }
         }
-        writer.close();
+    }
+
+    /** Parse a mass line to the 0.001 Da key used for duplicate detection */
+    private static long massKey(String line) {
+        return Math.round(Double.parseDouble(line.trim()) * 1000);
+    }
+
+    /** True if the file is empty or its last byte is a line terminator, i.e. safe to append a new line to */
+    private static boolean endsWithNewline(String filePath) throws IOException {
+        Path path = Paths.get(filePath);
+        long size = Files.size(path);
+        if (size == 0) {
+            return true;
+        }
+        try (RandomAccessFile raf = new RandomAccessFile(path.toFile(), "r")) {
+            raf.seek(size - 1);
+            int lastByte = raf.read();
+            return lastByte == '\n' || lastByte == '\r';
+        }
     }
 
 }

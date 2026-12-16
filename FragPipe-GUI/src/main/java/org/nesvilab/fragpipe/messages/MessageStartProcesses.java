@@ -18,12 +18,15 @@
 package org.nesvilab.fragpipe.messages;
 
 import java.util.List;
+import org.nesvilab.fragpipe.process.RunToken;
 import org.nesvilab.fragpipe.process.RunnableDescription;
 
 public class MessageStartProcesses {
+  public final RunToken runToken;
   public final List<RunnableDescription> runDescs;
 
-  public MessageStartProcesses(List<RunnableDescription> pbi) {
+  public MessageStartProcesses(RunToken runToken, List<RunnableDescription> pbi) {
+    this.runToken = runToken;
     this.runDescs = pbi;
   }
 }

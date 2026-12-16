@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 public class QuantLabel {
 
@@ -45,6 +46,15 @@ public class QuantLabel {
 
   public static final List<QuantLabel> LABELS;
   public static final Multimap<String, Float> labelModMap;
+  // hyperplexing cysteine-probe masses (light, medium, heavy). The TMT tag is built into the probe.
+  public static final List<Float> HYPERPLEX_PROBE_MASSES = List.of(826.535f, 831.5455f, 836.5559f);
+
+  // TMT tag mass that MSFragger has to search, as a fixed or variable mod, for these labels to be quantified
+  public static final Map<String, Float> TMT_SEARCH_MASSES = Map.of(
+      "TMT-6", 229.16293f, "TMT-10", 229.16293f, "TMT-11", 229.16293f,
+      "TMT-16", 304.20715f, "TMT-18", 304.20715f, "TMT-35", 304.20715f);
+  // how far a searched mod mass may be from the TMT tag mass
+  public static final float TMT_SEARCH_MASS_TOLERANCE = 0.005f;
 
   static {
     List<QuantLabel> labels = new ArrayList<>();
@@ -69,7 +79,7 @@ public class QuantLabel {
     labels.add(new QuantLabel(TYPE_CUSTOM2, CUSTOM_LABEL_NAME2, Arrays.asList("114, 115a, 115b, 115c, 116a, 116b, 116c, 116d, 116e, 117a, 117b, 117c, 117d, 117e, 117f, 118a, 118b, 118c, 118d, 118e, 118f, 118g, 119a, 119b, 119c, 119d, 119e, 119f, 119g".split("[,\\s]+"))));
     LABELS = Collections.unmodifiableList(labels);
 
-    labelModMap = HashMultimap.create(LABELS.size(), 1);
+    labelModMap = HashMultimap.create(LABELS.size(), 1 + HYPERPLEX_PROBE_MASSES.size());
     labelModMap.put("TMT-0", 295.1896f);
     labelModMap.put("TMT-0", 224.152478f);
     labelModMap.put("TMT-2", 225.155833f);
@@ -85,6 +95,14 @@ public class QuantLabel {
     labelModMap.put("sCLIP-6", 481.2f);
     labelModMap.put("IBT-16", 227.1f);
     labelModMap.put("Trp-2", 875.3903f);
+    // IonQuant accepts any Trp-2 modification mass starting with 887 and any DeAla-13 one starting with 203.1. TMT-Integrator matches label masses within 0.1 Da, so these cover the same ranges.
+    labelModMap.putAll("Trp-2", List.of(887.1f, 887.3f, 887.5f, 887.7f, 887.9f));
+    labelModMap.put("Trp-2", 797.45703f); // isoCys probe
+    labelModMap.put("DeAla-13", 203.15f);
+    // DiLeu-12 and DiLeu-1 have no label masses: IonQuant accepts any modification above 100 Da, which label_masses cannot express, so TMT-Integrator does not filter them by label.
+    for (String name : List.of("TMT-0", "TMT-2", "TMT-6", "TMT-10", "TMT-11", "TMT-16", "TMT-18", "TMT-35")) {
+      labelModMap.putAll(name, HYPERPLEX_PROBE_MASSES);
+    }
   }
 
   public QuantLabel(String type, String name, List<String> reagentNames) {

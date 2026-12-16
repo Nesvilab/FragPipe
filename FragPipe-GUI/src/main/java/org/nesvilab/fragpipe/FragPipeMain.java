@@ -20,56 +20,43 @@ package org.nesvilab.fragpipe;
 import static org.nesvilab.utils.OsUtils.isUnix;
 import static org.nesvilab.utils.OsUtils.isWindows;
 
+import java.util.Arrays;
 import java.util.Locale;
 import org.nesvilab.utils.SwingUtils;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
+import org.nesvilab.fragpipe.util.HeadlessLogAppender;
 
 public class FragPipeMain {
 
+  /** Philosopher's folder, holding the Linux binary and the .exe. */
+  public static final String PHILOSOPHER_FOLDER = "tools/supporting/philosopher";
   public static String PHILOSOPHER_VERSION = "0.0.0";
   private static final Pattern patternWin = Pattern.compile("philosopher-v(.+)\\.exe");
   private static final Pattern patternUnix = Pattern.compile("philosopher-v((?!.*\\.exe$).+)");
 
   public static void main(String[] args) {
     Locale.setDefault(Locale.US);
-    if (args.length == 1 && (args[0].equalsIgnoreCase("--help") || args[0].equalsIgnoreCase("-h"))) {
+    // --help or -h anywhere prints the help, as asked for, and nothing else runs
+    if (Arrays.stream(args).anyMatch(arg -> arg.equalsIgnoreCase("--help") || arg.equalsIgnoreCase("-h"))) {
       System.out.print(Fragpipe.help());
+      System.exit(0);
+    }
+    final String error = parseArguments(args);
+    if (error != null) {
+      System.err.println(error);
       System.exit(1);
-    } else if (args.length > 0) {
-      for (int i = 0; i < args.length; ++i) {
-        if (args[i].equalsIgnoreCase("--headless")) {
-          System.setProperty("java.awt.headless", "true"); // In some rare case, the server does not have X11 but DISPLAY env var is set, which crashes the headless mode. Setting the headless env to true to prevent the crash.
-          Fragpipe.headless = true;
-        } else if (args[i].equalsIgnoreCase("--dry-run")) {
-          Fragpipe.dryRun = true;
-        } else if (args[i].equalsIgnoreCase("--workflow")) {
-          Fragpipe.workflowFile = Paths.get(args[++i]);
-        } else if (args[i].equalsIgnoreCase("--manifest")) {
-          Fragpipe.manifestFile = Paths.get(args[++i]);
-        } else if (args[i].equalsIgnoreCase("--ram")) {
-          Fragpipe.ram = Integer.parseInt(args[++i]);
-        } else if (args[i].equalsIgnoreCase("--threads")) {
-          Fragpipe.nThreadsHeadlessOnly = Integer.parseInt(args[++i]);
-        } else if (args[i].equalsIgnoreCase("--workdir")) {
-          Fragpipe.workdir = args[++i].trim();
-        } else if (args[i].equalsIgnoreCase("--config-tools-folder")) {
-          Fragpipe.toolsFolderPath = args[++i].trim();
-        } else if (args[i].equalsIgnoreCase("--config-diann")) {
-          Fragpipe.diannBinPath = args[++i].trim();
-        } else if (args[i].equalsIgnoreCase("--config-python")) {
-          Fragpipe.pythonBinPath = args[++i].trim();
-        } else {
-          System.err.println("Cannot recognize the argument " + args[i]);
-          System.exit(1);
-        }
-      }
+    }
+    if (Fragpipe.headless) {
+      // what the run logs goes into its log file too, once it is open, and not only to stdout
+      HeadlessLogAppender.install();
     }
 
     getPhilosopherBin();
@@ -77,8 +64,78 @@ public class FragPipeMain {
     Fragpipe.main0();
   }
 
+  /** Thrown for an argument that cannot be taken; its message says why. */
+  static final class ArgumentException extends Exception {
+    ArgumentException(String message) {
+      super(message);
+    }
+  }
+
+  /**
+   * Sets {@link Fragpipe}'s options from the command line's {@code args}, but --help and -h, which {@link #main}
+   * takes first. The error to print for the first argument that cannot be taken, else null.
+   */
+  static String parseArguments(String[] args) {
+    try {
+      for (int i = 0; i < args.length; ++i) {
+        final String flag = args[i];
+        if (flag.equalsIgnoreCase("--headless")) {
+          System.setProperty("java.awt.headless", "true"); // In some rare case, the server does not have X11 but DISPLAY env var is set, which crashes the headless mode. Setting the headless env to true to prevent the crash.
+          Fragpipe.headless = true;
+        } else if (flag.equalsIgnoreCase("--dry-run")) {
+          Fragpipe.dryRun = true;
+        } else if (flag.equalsIgnoreCase("--resume")) {
+          Fragpipe.resume = true;
+        } else if (flag.equalsIgnoreCase("--workflow")) {
+          Fragpipe.workflowFile = pathArgument(flag, value(args, i++));
+        } else if (flag.equalsIgnoreCase("--manifest")) {
+          Fragpipe.manifestFile = pathArgument(flag, value(args, i++));
+        } else if (flag.equalsIgnoreCase("--ram")) {
+          Fragpipe.ram = integerArgument(flag, value(args, i++));
+        } else if (flag.equalsIgnoreCase("--threads")) {
+          Fragpipe.nThreadsHeadlessOnly = integerArgument(flag, value(args, i++));
+        } else if (flag.equalsIgnoreCase("--workdir")) {
+          Fragpipe.workdir = value(args, i++).trim();
+        } else if (flag.equalsIgnoreCase("--config-tools-folder")) {
+          Fragpipe.toolsFolderPath = value(args, i++).trim();
+        } else {
+          throw new ArgumentException("Cannot recognize the argument " + flag);
+        }
+      }
+      return null;
+    } catch (ArgumentException e) {
+      return e.getMessage();
+    }
+  }
+
+  /** The value after the option {@code args[i]}. */
+  private static String value(String[] args, int i) throws ArgumentException {
+    if (i + 1 >= args.length) {
+      throw new ArgumentException("The option " + args[i] + " needs a value.");
+    }
+    return args[i + 1];
+  }
+
+  /** The path given with {@code flag}, if {@code value} is one (not, for example, {@code <path>}). */
+  private static Path pathArgument(String flag, String value) throws ArgumentException {
+    try {
+      return Paths.get(value);
+    } catch (InvalidPathException e) {
+      throw new ArgumentException("The path given with " + flag + " is not a path: " + value);
+    }
+  }
+
+  /** The whole number given with {@code flag}. */
+  private static int integerArgument(String flag, String value) throws ArgumentException {
+    try {
+      return Integer.parseInt(value.trim());
+    } catch (NumberFormatException e) {
+      throw new ArgumentException("The value given with " + flag + " is not a whole number: " + value);
+    }
+  }
+
   private static void getPhilosopherBin() {
-    Path p = FragpipeLocations.get().getDirTools().resolve("Philosopher");
+    Path p = FragpipeLocations.get().path(PHILOSOPHER_FOLDER);
     DefaultArtifactVersion latestVersionWin = new DefaultArtifactVersion(PHILOSOPHER_VERSION);
     DefaultArtifactVersion latestVersionUnix = new DefaultArtifactVersion(PHILOSOPHER_VERSION);
     Path pWin = null;
