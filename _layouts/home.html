@@ -1,0 +1,27 @@
+---
+layout: default
+---
+<section class="hero">
+  <div class="hero-text">
+    <h1 class="hero-title"><img class="logo-light" src="{{ '/assets/img/fragpipe-logo.png' | relative_url }}" alt="FragPipe" width="280" height="120"><img class="logo-dark" src="{{ '/assets/img/fragpipe-logo-dark.png' | relative_url }}" alt="FragPipe" width="280" height="120"></h1>
+    <p class="hero-lead">{{ site.description }}.</p>
+    <p class="hero-sub">Identification, quantification, PTM discovery, and DIA analysis, from a graphical interface or the command line, on Windows, Linux, or in the cloud.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ '/docs/tutorial_fragpipe.html' | relative_url }}">{% include icon.html name="play" %}Get started</a>
+      <a class="btn btn-secondary" href="https://fragpipe.info/fragpipe/">{% include icon.html name="download" %}Download</a>
+      <a class="btn btn-ghost" href="https://hub.docker.com/r/fcyucn/fragpipe">{% include icon.html name="box" %}Docker image</a>
+    </div>
+    <div class="hero-badges">
+      <img src="https://img.shields.io/github/v/release/Nesvilab/FragPipe.svg" alt="Latest release" loading="lazy">
+      <img src="https://img.shields.io/github/downloads/Nesvilab/FragPipe/total.svg" alt="Total downloads" loading="lazy">
+      <img src="https://img.shields.io/docker/pulls/fcyucn/fragpipe" alt="Docker pulls" loading="lazy">
+    </div>
+  </div>
+  <div class="hero-visual" aria-hidden="true">
+    <div class="hero-window">
+      <div class="hero-window-bar"><span></span><span></span><span></span></div>
+      <img src="{{ '/images/fragpipe-workflow-tab.png' | relative_url }}" alt="" width="1280" height="848">
+    </div>
+  </div>
+</section>
+{{ content }}

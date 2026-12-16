@@ -1,0 +1,92 @@
+# Builds a docs branch and publishes it as a password-protected preview.
+#
+# The server address, SSH user, deploy key, and pinned host key are repository
+# secrets on Nesvilab/FragPipe-dev; this file names none of them. The deploy key
+# is restricted on the server to rsync into the preview folder. The password is
+# set in the server's Apache config and never passes through GitHub.
+#
+# The check on github.repository keeps the job from running after this file is
+# merged into the public Nesvilab/FragPipe gh-pages branch.
+name: Docs preview
+
+on:
+  push:
+    branches:
+      - 'gh-pages-updates-*'
+  workflow_dispatch:
+
+concurrency:
+  group: docs-preview
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.repository == 'Nesvilab/FragPipe-dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PREVIEW_PATH: /docs-preview
+    steps:
+      - uses: actions/checkout@v7
+
+      # Runs the image behind actions/jekyll-build-pages, the builder GitHub
+      # Pages uses. The action itself forces the site metadata to come from the
+      # repository it runs in (FragPipe-dev); setting GITHUB_REPOSITORY here
+      # makes the header and footer links match the live site.
+      - name: Build the site
+        env:
+          INPUT_TOKEN: ${{ github.token }}
+        run: |
+          printf '\nbaseurl: %s\n' "$PREVIEW_PATH" >> _config.yml
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/github/workspace" \
+            -e GITHUB_WORKSPACE=/github/workspace \
+            -e GITHUB_REPOSITORY=Nesvilab/FragPipe \
+            -e GITHUB_API_URL \
+            -e INPUT_TOKEN \
+            -e INPUT_SOURCE=./ \
+            -e INPUT_DESTINATION=./_site \
+            -e INPUT_BUILD_REVISION="$GITHUB_SHA" \
+            -e INPUT_VERBOSE=false \
+            -e INPUT_FUTURE=false \
+            ghcr.io/actions/jekyll-build-pages:v1.0.13
+          sudo chown -R "$(id -u):$(id -g)" _site
+
+      # Pages link to each other, and to images and downloads, with absolute
+      # URLs on the live site. Rewrite them in the built HTML so the preview
+      # shows this branch's pages and images. The first expression fixes the
+      # canonical and og:url tags, which already include the baseurl.
+      - name: Point absolute links at the preview
+        run: |
+          find _site -name '*.html' -print0 | xargs -0 sed -i \
+            -e "s#https://fragpipe\.nesvilab\.org$PREVIEW_PATH/#$PREVIEW_PATH/#g" \
+            -e "s#https://fragpipe\.nesvilab\.org/#$PREVIEW_PATH/#g" \
+            -e "s#https://raw\.githubusercontent\.com/Nesvilab/FragPipe/gh-pages/#$PREVIEW_PATH/#g"
+
+      - name: Deploy
+        env:
+          SSH_KEY: ${{ secrets.DOCS_PREVIEW_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DOCS_PREVIEW_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DOCS_PREVIEW_HOST }}
+          DEPLOY_USER: ${{ secrets.DOCS_PREVIEW_USER }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/docs_preview
+          chmod 600 ~/.ssh/docs_preview
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # The server's authorized_keys entry pins this key to the preview
+          # folder, so the remote path is that folder.
+          rsync -rlptz --delete --delay-updates --chmod=D755,F644 \
+            -e "ssh -i $HOME/.ssh/docs_preview -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+            _site/ "$DEPLOY_USER@$DEPLOY_HOST:"
+
+      - name: Check that the preview still asks for a password
+        env:
+          DEPLOY_HOST: ${{ secrets.DOCS_PREVIEW_HOST }}
+        run: |
+          code=$(curl -sk -o /dev/null -w '%{http_code}' "https://$DEPLOY_HOST$PREVIEW_PATH/")
+          echo "Request without a login returned HTTP $code"
+          test "$code" = 401

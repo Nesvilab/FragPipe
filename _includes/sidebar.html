@@ -1,0 +1,31 @@
+<nav class="nav" aria-label="Documentation">
+  {%- for s in site.data.navigation %}
+  {%- assign open = false -%}
+  {%- for it in s.items -%}
+    {%- if it.url == page.url -%}{%- assign open = true -%}{%- endif -%}
+    {%- for c in it.children -%}{%- if c.url == page.url -%}{%- assign open = true -%}{%- endif -%}{%- endfor -%}
+  {%- endfor %}
+  <details class="nav-section" data-section="{{ s.section | slugify }}"{% if open %} open data-current{% endif %}>
+    <summary>{% include icon.html name=s.icon %}<span>{{ s.section }}</span>{% include icon.html name="chevron-right" %}</summary>
+    <ul>
+      {%- for it in s.items %}
+      <li>
+        <a href="{{ it.url | relative_url }}" title="{{ it.desc }}"{% if it.url == page.url %} class="active" aria-current="page"{% endif %}>{{ it.title }}</a>
+        {%- if it.children %}
+        <ul>
+          {%- for c in it.children %}
+          <li><a href="{{ c.url | relative_url }}" title="{{ c.desc }}"{% if c.url == page.url %} class="active" aria-current="page"{% endif %}>{{ c.title }}</a></li>
+          {%- endfor %}
+        </ul>
+        {%- endif %}
+      </li>
+      {%- endfor %}
+    </ul>
+  </details>
+  {%- endfor %}
+</nav>
+<div class="nav-footer">
+  <a href="https://github.com/Nesvilab/FragPipe/issues">{% include icon.html name="message" %}<span>Questions and bug reports</span></a>
+  <a href="https://github.com/Nesvilab/FragPipe/releases">{% include icon.html name="download" %}<span>Releases</span></a>
+  <a href="https://www.nesvilab.org">{% include icon.html name="external" %}<span>nesvilab.org</span></a>
+</div>

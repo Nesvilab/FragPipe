@@ -1,0 +1,18 @@
+<header class="topbar">
+  <button class="icon-btn nav-toggle" type="button" aria-label="Show the navigation" aria-controls="sidebar" aria-expanded="false">{% include icon.html name="menu" %}</button>
+  <a class="brand" href="{{ '/' | relative_url }}">
+    <img class="logo-light" src="{{ '/assets/img/fragpipe-logo.png' | relative_url }}" alt="FragPipe" width="84" height="36">
+    <img class="logo-dark" src="{{ '/assets/img/fragpipe-logo-dark.png' | relative_url }}" alt="FragPipe" width="84" height="36">
+    <span class="brand-sub">Documentation</span>
+  </a>
+  <button class="search-trigger" type="button" data-search-open aria-label="Search the documentation">
+    {% include icon.html name="search" %}<span class="search-trigger-text">Search the docs…</span><kbd class="search-kbd">Ctrl K</kbd>
+  </button>
+  <div class="top-actions">
+    <a class="btn btn-primary btn-sm top-download" href="https://fragpipe.info/fragpipe/">{% include icon.html name="download" %}<span>Download</span></a>
+    <a class="icon-btn" href="https://github.com/Nesvilab/FragPipe" aria-label="FragPipe on GitHub" title="FragPipe on GitHub">{% include icon.html name="github" %}</a>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch between light and dark mode" title="Switch between light and dark mode">
+      <span class="when-light">{% include icon.html name="moon" %}</span><span class="when-dark">{% include icon.html name="sun" %}</span>
+    </button>
+  </div>
+</header>

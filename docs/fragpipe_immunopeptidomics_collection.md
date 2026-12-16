@@ -2,6 +2,8 @@
 
 Curated collection of representative recent manuscripts (last 12 months; compiled in January 2026) that used the MSFragger/FragPipe computational platform for immunopeptidomics.
 
+<div class="paper-list" data-noun="papers"></div>
+
 ---
 
 **HLA export by melanoma cells decoys cytotoxic T cells to promote immune evasion**  
@@ -100,7 +102,7 @@ Systematic benchmarking study of mass spectrometry strategies for identifying an
 
 ---
 
-*PCI-DB: a novel primary tissue immunopeptidome database to guide next-generation peptide-based immunotherapy development**  
+**PCI-DB: a novel primary tissue immunopeptidome database to guide next-generation peptide-based immunotherapy development**  
 Lemke, S.; Dubbelaar, M.L.; Zimmermann, P.; Bauer, J.; Nelde, A.; Hoenisch Gravel, N.; Scheid, J.; Wacker, M.; Jung, S.; Dengler, A.; Maringer, Y.; Rammensee, H.-G.; Gouttefangeas, C.; Nahnsen, S.; Walz, J.S.; *Journal for ImmunoTherapy of Cancer*. 2025.  
 [https://doi.org/10.1136/jitc-2024-011366](https://doi.org/10.1136/jitc-2024-011366)
 
@@ -139,4 +141,3 @@ Raja, R.; Mangalaparthi, K.K.; Madugundu, A.K.; Jessen, E.; Pathangey, L.; Magti
 Proteogenomic immunopeptidomics study of metastatic ovarian cancer identifying HLA class I cryptic peptides derived from noncoding transcripts. Personalized, RNA-seq–derived three-frame databases were searched using MSFragger within FragPipe under non-enzymatic settings with stringent FDR control, enabling sensitive detection of noncanonical peptides absent from reference proteomes. FragPipe-based analysis showed that cryptic peptides comprise a small fraction of the ligandome but represent a dominant class of tumor antigens and informed downstream immunogenicity testing. 
 
 ---
-

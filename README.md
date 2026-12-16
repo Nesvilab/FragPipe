@@ -1,61 +1,14 @@
-![Release](https://img.shields.io/github/v/release/Nesvilab/FragPipe.svg) ![Downloads](https://img.shields.io/github/downloads/Nesvilab/FragPipe/total.svg) ![Docker pulls](https://img.shields.io/docker/pulls/fcyucn/fragpipe) ![Downloads](https://img.shields.io/github/downloads/Nesvilab/FragPipe/latest/total.svg)
+FragPipe is a comprehensive computational platform designed for the analysis of mass spectrometry-based proteomics data. It includes a Graphical User Interface and pipeline wrapper code (FragPipe-GUI), distributed alongside various independent software tools and workflow files. FragPipe can be run using GUI or in the command line mode, on Windows, Linux, or in the cloud environment. It is powered by [MSFragger](https://msfragger.nesvilab.org/) - an ultrafast proteomic search engine suitable for both conventional and "open" (wide precursor mass tolerance) peptide identification. FragPipe includes Percolator and the [Philosopher](https://nesvilab.github.io/philosopher/) toolkit for downstream post-processing of MSFragger search results (PeptideProphet, iProphet, ProteinProphet), FDR filtering, and multi-experiment summary report generation. FragPipe includes MSBooster module for deep-learning based rescoring of peptide identifications. In open searches, MSFragger removes artifacts with the Crystal-C algorithm, and [PTM-Shepherd](https://github.com/Nesvilab/PTM-Shepherd) is included to aid interpretation of results from "open" and "mass offset" searches for post-translational modifications (PTM). FragPipe supports all modes of quantification, including MS1-based isotope labeling (e.g. SILAC) or MS1-based label-free quantification with FDR-controlled match-between-run (LFQ-MBR) using IonQuant [IonQuant](https://ionquant.nesvilab.org/), TMT/iTRAQ isobaric labeling-based quantification using IonQuant and [TMT-Integrator](https://tmt-integrator.nesvilab.org/). FragPipe provides a comprehensive list of workflows for the analysis of data independent acquisition (DIA) data: peptide identification directly from DIA files with MSFragger-DIA, DIA-Umpire/MSFragger, and diaTracer/MSFragger, empirical spectral library building with FragSpecLib, spectral library prediction and transfer learning with FragCast, and library search and quantification with FragDIA (or Skyline).
+{: .home-intro}
 
-<div align="center">
-<img src="https://raw.githubusercontent.com/Nesvilab/FragPipe/master/images/fragpipe-01.png" width="350px"/>
-</div>
+## Find a tutorial
 
-FragPipe is a comprehensive computational platform designed for the analysis of mass spectrometry-based proteomics data. It includes a Graphical User Interface and pipeline wrapper code (FragPipe-GUI), distributed alongside various independent software tools and workflow files. FragPipe can be run using GUI or in the command line mode, on Windows, Linux, or in the cloud environment. It is powered by [MSFragger](https://msfragger.nesvilab.org/) - an ultrafast proteomic search engine suitable for both conventional and "open" (wide precursor mass tolerance) peptide identification. FragPipe includes Percolator and the [Philosopher](https://nesvilab.github.io/philosopher/) toolkit for downstream post-processing of MSFragger search results (PeptideProphet, iProphet, ProteinProphet), FDR filtering, and multi-experiment summary report generation. FragPipe includes MSBooster module for deep-learning based rescoring of peptide identifications. [Crystal-C](https://www.nesvilab.org/Crystal-C/) and [PTM-Shepherd](https://github.com/Nesvilab/PTM-Shepherd) are included to aid interpretation of results from "open" and "mass offset" searches for post-translational modifications (PTM). FragPipe supports all modes of quantification, including MS1-based isotope labeling (e.g. SILAC) or MS1-based label-free quantification with FDR-controlled match-between-run (LFQ-MBR) using IonQuant [IonQuant](https://ionquant.nesvilab.org/), TMT/iTRAQ isobaric labeling-based quantification using IonQuant and [TMT-Integrator](https://tmt-integrator.nesvilab.org/). FragPipe provides a comprehensive list of workflows for the analysis of data independent acquisition (DIA) data with MSFragger-DIA, DIA-Umpire/MSFragger, and diaTracer/MSFragger workflows for direct ("library-free") peptide identification from DIA files, spectral library building with EasyPQP, and extraction of quantification using DIA-NN and Skyline.     
+{% include home-cards.html %}
 
-
-### [Download](https://github.com/Nesvilab/FragPipe/releases)
-#### [Docker image](https://hub.docker.com/r/fcyucn/fragpipe)
-
-#### FragPipe tutorials
-* [Using FragPipe](https://fragpipe.nesvilab.org/docs/tutorial_fragpipe.html) (general tutorial covering all FragPipe modules)
-* [Running FragPipe in command line interface](https://fragpipe.nesvilab.org/docs/tutorial_headless.html)
-* [Running multiple FragPipe jobs in Batch](https://fragpipe.nesvilab.org/docs/tutorial_batch.html)
-* [Pulling and running FragPipe using Docker or Singularity](https://fragpipe.nesvilab.org/docs/tutorial_docker.html)
-* PTM discovery
-  * [Open search](https://fragpipe.nesvilab.org/docs/tutorial_open.html)
-  * [Mass offset search](https://fragpipe.nesvilab.org/docs/tutorial_offset.html)
-  * [Labile PTM search](https://fragpipe.nesvilab.org/docs/tutorial_labile.html)
-  * [Glycoproteomics search](https://fragpipe.nesvilab.org/docs/tutorial_glyco.html)
-  * [Custom mass offset workflow (RNA crosslinking example)](https://fragpipe.nesvilab.org/docs/tutorial_custom_mass_offset.html) 
-  * [Diagnostic ion mining](https://fragpipe.nesvilab.org/docs/tutorial_diagnostic_mining.html)
-  * [FPOP](https://fragpipe.nesvilab.org/docs/tutorial_fpop.html)
-* TMT/iTRAQ quantification
-  * [Single plex](https://fragpipe.nesvilab.org/docs/tutorial_tmt.html)
-  * [Multiple plexes with a pooled reference sample](https://fragpipe.nesvilab.org/docs/tutorial_tmt-2plexes.html)
-  * [Streamlined activity-based protein profiling of reactive cysteines (SLC-ABPP)](https://fragpipe.nesvilab.org/docs/tutorial_abpp.html)
-* [Label-free quantification](https://fragpipe.nesvilab.org/docs/tutorial_lfq.html)
-* [SILAC (or other MS1-labeled) data](https://fragpipe.nesvilab.org/docs/tutorial_silac.html)
-* [DIA analysis](https://fragpipe.nesvilab.org/docs/tutorial_DIA.html)
-* [Novel/variant peptide detection using two-pass search](https://fragpipe.nesvilab.org/docs/tutorial_two_pass_search.html)
-* [Group FDR estimation for novel/variant peptide analysis](https://fragpipe.nesvilab.org/docs/tutorial_group_fdr.html)
-* [Use peptide prediction models from Koina for MSBooster feature generation](https://fragpipe.nesvilab.org/docs/tutorial_koina.html)
-
-#### Resources
-* [Interpreting output files](https://fragpipe.nesvilab.org/docs/tutorial_fragpipe_outputs.html)
-* [List of built-in workflows](https://fragpipe.nesvilab.org/docs/tutorial_fragpipe_workflows.html)
-* [FragPipe setup](https://fragpipe.nesvilab.org/docs/tutorial_setup_fragpipe.html)
-* [Converting LC/MS data files to mzML](https://fragpipe.nesvilab.org/docs/tutorial_convert.html)
-* [Setting up FragPipe on remote Linux server (with X forwarding)](https://fragpipe.nesvilab.org/docs/tutorial_setup_x_forwarding.html)
-
-#### Using FragPipe with other tools
-* [Running MSstats with IonQuant results](https://fragpipe.nesvilab.org/docs/tutorial_msstats.html)
-* [Importing results into Skyline](https://fragpipe.nesvilab.org/docs/tutorial_skyline.html)
-* [Importing results into Perseus](https://fragpipe.nesvilab.org/docs/tutorial_perseus.html)
-
-#### Representative papers using FragPipe
-* [Chemoproteomics](https://fragpipe.nesvilab.org/docs/fragpipe_chemoproteomics_collection.html)
-* [Immunopeptidomics](https://fragpipe.nesvilab.org/docs/fragpipe_immunopeptidomics_collection.html)
-* [Glycoproteomics](https://fragpipe.nesvilab.org/docs/fragpipe_glycoproteomics_collection.html)
-
-
-#### Supported instruments and file formats  
+## Supported instruments and file formats
 The table below shows the compatibility of FragPipe workflow components with different spectral file formats.
 
-_Bruker .d indicates ddaPASEF files from timsTOF, other Bruker .d files should be converted to .mzML. Please also note that timsTOF data requires [Visual C++ Redistributable for Visual Studio 2017](https://aka.ms/vs/16/release/VC_redist.x64.exe) in Windows. If you see an error saying cannot find Bruker native library, please try to install the Visual C++ redistibutable._
+_Bruker .d indicates ddaPASEF and diaPASEF files from timsTOF, other Bruker .d files should be converted to .mzML. Please also note that timsTOF data requires [Visual C++ Redistributable for Visual Studio 2017](https://aka.ms/vs/16/release/VC_redist.x64.exe) in Windows. If you see an error saying cannot find Bruker native library, please try to install the Visual C++ redistibutable._
 
 | Workflow Step                      | .mzML | Thermo (.raw) | Bruker (.d) |  .mgf |
 |------------------------------------|:-----:|:-------------:|:-----------:|:-----:|
@@ -63,59 +16,80 @@ _Bruker .d indicates ddaPASEF files from timsTOF, other Bruker .d files should b
 | diaTracer pseudo-MS/MS generation  |       |               | ✔           |       | 
 | MSFragger search                   | ✔     | ✔             | ✔           | ✔     | 
 | MSFragger-DIA                      | ✔     | ✔             |             |       | 
-| Crystal-C artifact removal         | ✔     | ✔             |             |       | 
-| PTMProphet localization            | ✔     | ✔             | ✔           |       | 
+| MSFragger open search artifact removal | ✔     | ✔             | ✔†          | ✔†    | 
+| PTMProphet-rs localization         | ✔     | ✔             | ✔           |       | 
 | PTM-Shepherd summarization         | ✔     | ✔             | ✔           |       | 
 | Label-free quantification          | ✔     | ✔             | ✔           |       | 
 | SILAC/dimethyl quantification      | ✔     | ✔             | ✔           |       | 
 | TMT/iTRAQ quantification           | ✔     | ✔             |             |       | 
-| Spectral library generation        | ✔     | ✔             | ✔           | ✔     | 
-| DIA-NN quantification              | ✔     | ✔*            | ✔           |       | 
+| Empirical spectral library generation | ✔     | ✔             | ✔           | ✔     | 
+| FragDIA search and quantification  | ✔     | ✔             | ✔           |       | 
 
 _DIA data acquired with overlapping/staggered windows must be [converted to mzML with demultiplexing](https://fragpipe.nesvilab.org/docs/tutorial_convert.html#convert-thermo-dia-raw-files-with-staggered-windows)._
-_Quantification from Thermo .raw files with DIA-NN requires installation of Thermo MS File Reader, see the [DIA-NN documentation](https://github.com/vdemichev/DiaNN#raw-data-formats) for details._
 
+_† Artifact removal corrects the peptide sequence for all formats, but corrects the precursor mass and charge from MS1 scans only for .mzML, .mzXML, and Thermo .raw files._
 
-#### Additional Documentation
+## Help and resources
+
+<div class="home-grid" markdown="1">
+<div class="home-panel" markdown="1">
+
+### How to run
+
+- **Windows**: [download](https://fragpipe.info/fragpipe/) and run `FragPipe-x.x-installer.exe`, then open **FragPipe x.x** from the Start menu or the desktop.
+- **Linux**: [download](https://fragpipe.info/fragpipe/) and unzip `FragPipe-x.x-linux.zip`, then run the `fragpipe` script in its `bin` folder.
+- **Docker**: pull the [Docker image](https://hub.docker.com/r/fcyucn/fragpipe) (see [Docker and Singularity](https://fragpipe.nesvilab.org/docs/tutorial_docker.html)).
+
+See [Setting up FragPipe](https://fragpipe.nesvilab.org/docs/tutorial_setup_fragpipe.html) for details.
+</div>
+<div class="home-panel" markdown="1">
+
+### Questions and technical support
+
+View previous questions and bug reports in the [FragPipe issue tracker](https://github.com/Nesvilab/FragPipe/issues), or open a new issue there.
+
+For other tools developed by the Nesvizhskii lab, visit our website [nesvilab.org](https://www.nesvilab.org).
+</div>
+<div class="home-panel" markdown="1">
+
+### Additional documentation
+
 - [DIA-Umpire](https://diaumpire.nesvilab.org/)
 - [diaTracer](https://diatracer.nesvilab.org/)
+- [FragDIA](https://fragpipe.nesvilab.org/docs/tutorial_fragdia.html)
+- [FragCast](https://fragpipe.nesvilab.org/docs/tutorial_fragcast.html)
+- [FragNovo](https://fragpipe.nesvilab.org/docs/tutorial_denovo.html)
+- [FragViz](https://fragpipe.nesvilab.org/docs/tutorial_fragviz.html)
 - [MSFragger wiki](https://github.com/Nesvilab/MSFragger/wiki)
-- [Crystal-C](https://www.nesvilab.org/Crystal-C/)
 - [MSBooster](https://github.com/Nesvilab/MSBooster)
-- [Philosopher wiki](https://github.com/Nesvilab/philosopher/wiki)
+- [Philosopher](https://philosopher.nesvilab.org/)
+- [PTMProphet-rs](https://github.com/Nesvilab/PTMProphet-rs)
 - [PTM-Shepherd](https://github.com/Nesvilab/PTM-Shepherd)
 - [IonQuant](https://ionquant.nesvilab.org/)
 - [TMT-Integrator](https://tmt-integrator.nesvilab.org/)
+- [MBG](https://github.com/Nesvilab/MBG)
+</div>
+<div class="home-panel" markdown="1">
 
-#### Questions and Technical Support
-View previous questions/bug reports in the
-[FragPipe issue tracker](https://github.com/Nesvilab/FragPipe/issues).
+### Integration
 
-For other tools developed by Nesvizhskii lab, visit our website 
-[nesvilab.org](https://www.nesvilab.org)
+FragPipe is open source, and its output is supported by:
 
-#### How to Run
-- **Windows**:
-  - Install FragPipe by double-clicking the `FragPipe-x.x-Installer.exe`
-  - Double click the `FragPipe-x.x.exe` at the Desktop
-- **Linux**:
-  - Run the `fragpipe` shell script (can double-click to run)
- 
-#### Integration
-FragPipe is open source and the output is currently supported by the following software projects:
 - [Skyline](https://skyline.ms/project/home/software/Skyline/begin.view)
 - [AlphaPeptDeep](https://github.com/MannLabs/alphapeptdeep)
 - [AlphaPeptStats](https://github.com/MannLabs/alphapeptstats)
 - [AlphaMap](https://github.com/MannLabs/alphamap)
 - [directLFQ](https://github.com/MannLabs/directlfq)
-- [DIA-NN](https://github.com/vdemichev/DiaNN)
 - [MSstats](https://msstats.org/)
 - [picked_group_fdr](https://github.com/kusterlab/picked_group_fdr)
 - [FragPipe-Analyst](http://fragpipe-analyst.nesvilab.org/)
+</div>
+</div>
 
+## Key references
 
+<div class="refs" markdown="1">
 
-#### Key references
 ##### Database search
 - Kong, A. T., Leprevost, F. V., Avtonomov, D. M., Mellacheruvu, D., & Nesvizhskii, A. I. (2017). MSFragger: ultrafast and comprehensive peptide identification in mass spectrometry–based proteomics. Nature Methods, 14(5), 513-520.
 - Yu, F., Teo, G. C., Kong, A. T., Haynes, S. E., Avtonomov, D. M., Geiszler, D. J., & Nesvizhskii, A. I. (2020). Identification of modified peptides using localization-aware open search. Nature Communications, 11, 4065.
@@ -158,9 +132,9 @@ FragPipe is open source and the output is currently supported by the following s
 - da Veiga Leprevost, F., Haynes, S. E., Avtonomov, D. M., Chang, H. Y., Shanmugam, A. K., Mellacheruvu, D., Kong, A. T., & Nesvizhskii, A. I. (2020). Philosopher: a versatile toolkit for shotgun proteomics data analysis. Nature Methods, 17(9), 869-870.
 - Yang, K. L., Yu, F., Teo, G. C., Kai, L., Demichev, V., Ralser, M., & Nesvizhskii, A. I. (2023). MSBooster: improving peptide identification rates using deep learning-based features. Nature Communications, 14, 4539.
 
+</div>
 
-
-#### Building from scratch
+## Building from scratch
 
 You don't need to have Gradle installed, the Gradle wrapper included in this repository will be used. From the root directory of the repository issue the following commands:
 
@@ -170,5 +144,5 @@ cd FragPipe-GUI
 ./gradlew makeReleaseZipLinux # for Linux
 ```
     
-The `FragPipe-x.x-Installer.exe` will be in the `FragPipe-GUI/build/installer` directory.
+The `FragPipe-x.x-installer.exe` will be in the `FragPipe-GUI/build/installer` directory.
 The `FragPipe-x.x-linux.zip` will be in the `FragPipe-GUI/build/github-release` directory.

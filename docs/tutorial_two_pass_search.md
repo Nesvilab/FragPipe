@@ -1,88 +1,70 @@
-## Perform two-pass search to analyze novel peptides and PTMs
+# Two-pass search for novel peptides and PTMs
 
-##### [FragPipe](https://fragpipe.nesvilab.org) can be downloaded [here](https://github.com/Nesvilab/FragPipe/releases). Follow the instructions on that same Releases page to launch the program. See [here](https://fragpipe.nesvilab.org/docs/tutorial_fragpipe.html#configure-fragpipe) for help configuring FragPipe.
+A two-pass search looks for novel peptides (such as variant peptides) and PTMs in the spectra that a standard search does not identify:
+1. The **first pass** searches all spectra for canonical peptides and common PTMs.
+2. FragPipe writes the spectra that were not confidently identified to new "sub mzML" files.
+3. The **second pass** searches only these spectra, for example against a database of variant sequences, or with more modifications.
 
-FragPipe has the ability to perform the "two-pass search" to detect novel peptides and PTMs semi-automatically. It performs the following three steps.
-1. Perform the first search to identify the canonical peptides and/or common PTMs
-2. Generate new "sub mzML" files by excluding the scans having good matches
-3. Perform the second search to identify the novel peptides and/or PTMs
+Searching only the spectra that are left has a common problem: there are often too few good spectra among them to calibrate the masses well, or for Percolator to learn a good scoring model.
+FragPipe therefore writes the sub mzML files from the mass-calibrated spectra of the first pass, and saves the Percolator models of the first pass for the second pass to use.
 
-#### Common issues of two-pass search approaches due to the limited high-quality scans in the second search
-1. The spectra are not mass calibrated or the mass calibration does not work well
-2. The rescoring tools, such as Percolator, cannot learn a good model in the second search
+| Step | What to do | FragPipe tab |
+|---|---|---|
+| First pass | Run the workflow with **Write sub mzML** checked | Workflow, Database, Run |
+| Second pass | Load the workflow and file list that the first pass wrote for the second pass, choose the database, and run | Workflow, Database, Run |
 
-#### To address these issues, FragPipe 
-1. performs mass calibration in the first search, and then generates sub mzML files using the calibrated spectra
-2. writes the Percolator models (`*_percolator.weights` files) to the result directory after the first search. These models will be used in the second search.
+> **What's new in FragPipe 25.0** (for users of earlier versions)
+>
+> * **The Quant tab**: the TMT annotation is on the **DDA Isobaric** sub-tab of the **Quant** tab (previously the *Quant (Isobaric)* tab).
 
-##### _An alternaive approach to analyze novel/variant peptides_
-FragPipe can also perform group FDR estimation for the peptides with different levels of evidences. Please check [Perform group FDR estimation for different identification groups](https://fragpipe.nesvilab.org/docs/tutorial_group_fdr.html) for details.
+## Requirements
+* **DDA data**: all files must have the DDA data type.
+* **Spectral files in mzML, mzXML, or Thermo .raw format**: sub mzML files cannot be written from Bruker .d folders or .mgf files.
+* **MSFragger** must run in the first pass, and PSMs should be validated with **Percolator**, so that its models can be used in the second pass. Most built-in DDA workflows, such as **Basic-Search**, **LFQ-MBR**, and **TMT10**, do both.
 
-### The two-pass search approach supports the `Default`, `LFQ-MBR`, and TMT-related workflows.
+## First pass
+1. On the **Workflow** tab, choose the workflow (for example **LFQ-MBR**), add the spectral files, and assign their experiments and bioreplicates as usual (see [Select workflow and add spectral files](https://fragpipe.nesvilab.org/docs/tutorial_fragpipe.html#select-workflow-and-add-spectral-files)).
+2. On the **Database** tab, choose the database for the first pass, for example the reference proteome.
+3. For TMT data, set the annotation of each plex (see [TMT data](https://fragpipe.nesvilab.org/docs/tutorial_two_pass_search.html#tmt-data)).
+4. On the **Run** tab, set the **Output dir**, and check **Write sub mzML**. The **Probability threshold** (0.5 by default) decides which spectra are left out of the sub mzML files: those whose PSM passed the FDR filter with a probability above the threshold. All other spectra are written to the sub mzML files.
 
-### Perform two-pass search for the label-free quantification data
-1. Load the `LFQ-MBR` workflow in the `Workflow` tab
-2. Load the LC-MS files, assign experiments and bioreplicates (if applicable), and set the `Data type` to `DDA`
-3. Load your FASTA file in the `Database` tab
-4. Go to the `Run` tab, specify the output directory
-5. **[Critical]** In the `Run` tab, enable the `Write sub mzML`. FragPipe will generate "sub mzML" files containing the scans do not pass the FDR filtering and have the probability smaller than or equal to the `Min probability threshold of excluding scans from sub mzML files`. 
+   Checking **Write sub mzML** also checks **Print decoys** in **FDR filter and report** on the Validation tab, so the reports of the first pass list decoy matches too.
 
-![](https://raw.githubusercontent.com/Nesvilab/FragPipe/gh-pages/images/two_pass_search_1.png)
+   ![](https://raw.githubusercontent.com/Nesvilab/FragPipe/gh-pages/images/twopass-run-tab.png)
 
-6. Click run. FragPipe will perform the "first-pass search".
-7. After FragPipe finish, go back to the `Workflow` tab
-8. Select the `Custom` workflow and click `Load workflow`
+5. Click **RUN**.
 
-![](https://raw.githubusercontent.com/Nesvilab/FragPipe/gh-pages/images/two_pass_search_2.png)
+When the run is finished, the output folder holds, besides the usual results, the files for the second pass:
 
-9. Locate the `fragpipe-second-pass.workflow` file in the result directory and load it
-10. Click `Clear files` to remove all LC-MS files used in the first-pass search
-11. Click `Load manifest`, locate the `fragpipe-second-pass.manifest` file in the result directory, and load it
+| File | Contents |
+|---|---|
+| `<file name>_sub.mzML` | The spectra of each spectral file for the second pass |
+| `<file name>_percolator.weights` | The Percolator model of each spectral file |
+| `fragpipe-second-pass.workflow` | The settings for the second pass |
+| `fragpipe-files-second-pass.fp-manifest` | The list of sub mzML files, with the experiments, bioreplicates, and data types of the first pass |
 
-![](https://raw.githubusercontent.com/Nesvilab/FragPipe/gh-pages/images/two_pass_search_3.png)
+Keep this folder as it is: the second pass reads the sub mzML files and the Percolator models from it.
 
-12. Go to the `Database` tab to specify the FASTA file for the second search.
-13. Go to `Run` tab, specify the new output directory and click `Run`
+## Second pass
+1. On the **Workflow** tab, choose **Custom** from the *Select a workflow* list, and select `fragpipe-second-pass.workflow` in the output folder of the first pass.
+2. Click **Clear files** to remove the files of the first pass from the table (**Load manifest** adds files to those already in the table).
+3. Click **Load manifest**, and select `fragpipe-files-second-pass.fp-manifest` in the output folder of the first pass. The table now lists the sub mzML files, with the same experiments, bioreplicates, and data types as in the first pass.
+4. On the **Database** tab, choose the database for the second pass, for example one with variant or novel sequences, with decoys. The second-pass workflow keeps neither the database of the first pass nor its decoy prefix: check that **Decoy protein prefix** matches the decoys of the new database, or click **Try auto-detect tag**.
+5. Change other settings for the second pass if needed, such as the variable modifications or mass offsets on the MSFragger tab.
+6. On the **Run** tab, set a new **Output dir**, and click **RUN**.
 
+The second-pass workflow is the workflow of the first pass, with these changes:
+* PSMs are validated with Percolator (not PeptideProphet), using the models of the first pass.
+* Mass calibration is off: the search uses the fragment mass tolerance and the other settings that mass calibration and parameter optimization chose in the first pass.
+* **Write sub mzML** and **Print decoys** are off.
 
-### Perform two-pass search for the isobaric-labeling data
-1. Load one of the TMT workflow in the `Workflow` tab
-2. Load the LC-MS files, assign experiments and bioreplicates (if applicable), and set the `Data type` to `DDA`
-3. Load your FASTA file in the `Database` tab
-4. Go to the `Quant (Isobaric)` tab, configure the sample/channel annotations. Details can be found in the [other tutorial](https://fragpipe.nesvilab.org/docs/tutorial_tmt-2plexes.html)
-5. Go to the `Run` tab, specify the output directory
-6. **[Critical]** In the `Run` tab, enable the `Write sub mzML`. FragPipe will generate "sub mzML" files containing the scans do not pass the FDR filtering and have the probability smaller than or equal to the `Min probability threshold of excluding scans from sub mzML files`. 
+## TMT data
+For TMT workflows:
+* In the first pass, set the annotation file of each plex on the **DDA Isobaric** sub-tab of the **Quant** tab, as described in [Sample and channel annotation](https://fragpipe.nesvilab.org/docs/tutorial_tmt.html#sample-and-channel-annotation).
+* In the second pass, after loading the manifest, check the *Sample/channel annotation* table on the same sub-tab, and click **Browse** to choose the annotation file of a plex again if it is missing or wrong.
 
-![](https://raw.githubusercontent.com/Nesvilab/FragPipe/gh-pages/images/two_pass_search_1.png)
+## Group FDR as an alternative
+Novel and variant peptides can also be analyzed in a single search, by estimating the FDR separately for proteins with different levels of evidence. See [Group FDR estimation](https://fragpipe.nesvilab.org/docs/tutorial_group_fdr.html).
 
-7. Click run. FragPipe will perform the "first-pass search".
-8. After FragPipe finish, go back to the `Workflow` tab
-9. Select the `Custom` workflow and click `Load workflow`
-
-![](https://raw.githubusercontent.com/Nesvilab/FragPipe/gh-pages/images/two_pass_search_2.png)
-
-10. Locate the `fragpipe-second-pass.workflow` file in the result directory and load it
-11. Click `Clear files` to remove all LC-MS files used in the first-pass search
-12. Click `Load manifest`, locate the `fragpipe-second-pass.manifest` file in the result directory, and load it
-
-![](https://raw.githubusercontent.com/Nesvilab/FragPipe/gh-pages/images/two_pass_search_3.png)
-
-13. Go to the `Database` tab to specify the FASTA file for the second search.
-14. Go to the `Quant (Isobaric)` tab to ensure that the sample/channel annotation is correct.
-15. Go to `Run` tab, specify the new output directory and click `Run`
-
-
-
-<br>
-<br>
-
-
-#### Key References
+## Key reference
 Desai H, Andrews K H, Bergersen K V, Ofori S, Yu F, Shikwana F, Arbing M A, Boatner L M, Villanueva M, Ung N, Reed E F, Nesvizhskii A I & Backus K M. [Chemoproteogenomic stratification of the missense variant cysteinome](https://doi.org/10.1038/s41467-024-53520-x), Nature Communications, 15, 9284 (2024).
-
-
-
-<br>
-<br>
-
-#### [Back to FragPipe homepage](https://fragpipe.nesvilab.org/)

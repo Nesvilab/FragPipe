@@ -1,0 +1,40 @@
+---
+layout: null
+sitemap: false
+---
+{%- comment -%}
+  Search index for assets/js/fragpipe.js: one entry per page, split into its
+  sections at the h2, h3, and h4 headings, with the heading ids that kramdown
+  gives them. t = page title, u = page URL, s = sections, h = heading,
+  a = anchor, l = heading level, x = plain text of the section.
+{%- endcomment -%}
+[
+{%- assign first = true -%}
+{%- for p in site.pages -%}
+  {%- unless p.url contains ".html" or p.url == "/" -%}{%- continue -%}{%- endunless -%}
+  {%- if p.url == "/404.html" -%}{%- continue -%}{%- endif -%}
+  {%- assign html = p.content | markdownify | replace: "</p>", "</p> " | replace: "</li>", "</li> " | replace: "</td>", "</td> " | replace: "</th>", "</th> " | replace: "</pre>", "</pre> " | replace: "<br", " <br" | replace: "<h3 ", "<h2 data-l3 " | replace: "<h4 ", "<h2 data-l4 " | replace: "</h3>", "</h2>" | replace: "</h4>", "</h2>" -%}
+  {%- assign chunks = html | split: "<h2" -%}
+  {%- assign title = p.title | default: site.title -%}
+  {%- unless first %},{% endunless -%}
+  {%- assign first = false %}
+{"t":{{ title | jsonify }},"u":{{ p.url | jsonify }},"s":[
+  {%- for c in chunks -%}
+    {%- if forloop.first -%}
+      {%- assign intro = c | split: "</h1>" | last | strip_html | strip_newlines | normalize_whitespace | split: "{%" | first | truncate: 1200 -%}
+{"h":{{ title | jsonify }},"a":"","l":1,"x":{{ intro | jsonify }}}
+    {%- else -%}
+      {%- assign head = c | split: "</h2>" | first -%}
+      {%- assign attrs = head | split: ">" | first -%}
+      {%- assign id = attrs | split: 'id="' | last | split: '"' | first -%}
+      {%- assign level = 2 -%}
+      {%- if attrs contains "data-l3" -%}{%- assign level = 3 -%}{%- endif -%}
+      {%- if attrs contains "data-l4" -%}{%- assign level = 4 -%}{%- endif -%}
+      {%- assign htext = head | remove_first: attrs | remove_first: ">" | strip_html | normalize_whitespace -%}
+      {%- assign body = c | remove_first: head | strip_html | strip_newlines | normalize_whitespace -%}
+,{"h":{{ htext | jsonify }},"a":{{ id | jsonify }},"l":{{ level }},"x":{{ body | jsonify }}}
+    {%- endif -%}
+  {%- endfor -%}
+]}
+{%- endfor %}
+]

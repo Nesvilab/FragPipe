@@ -1,6 +1,6 @@
+# Quality control figures
 Last update: Jan 7, 2026
 
-# Quality control figures
 During transfer learning, PSMs are split 80-20 into training and holdout test sets. The training set is further split 90-10 into training and validation sets. Various plots elucidate the outcome of the transfer learning process.
 
 ## Score distributions

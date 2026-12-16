@@ -1,0 +1,8 @@
+# lines starting with '#' are ignored				
+# mass	allowed site(s)	diagnostic ions	peptide remainder ions	fragment remainder ions
+0				
+15.9949	M			
+79.96633	ST			-18.01056
+79.96633	Y	216.043		79.96633		
+# sites: residues (STY), any residue (*), termini (n^ c^ [^ ]^, nQ = Q at a peptide N-terminus), or {regex} sequons such as {N[^P][ST]}; add - to also allow unlocalized matches; blank = anywhere				
+892.3172	{N[^P][ST]}	204.08667,366.13949	0,203.07937,406.15874	203.07937

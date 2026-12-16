@@ -1,87 +1,81 @@
-## Using TIMS-TOF PASEF data in FragPipe
+# Analyzing timsTOF ddaPASEF data
 
-##### FragPipe can be downloaded [here](https://github.com/Nesvilab/FragPipe/releases). Follow the instructions on that same Releases page to launch the program.
+FragPipe reads Bruker timsTOF data directly from the .d folders written by the instrument, and uses the ion mobility of the precursors in rescoring and quantification.
+This page covers what is specific to timsTOF data when you analyze your own ddaPASEF runs, with a label-free analysis of four HeLa runs with the **LFQ-MBR** workflow as the example.
+For the steps that are the same for all data, it links to the [FragPipe tutorial](https://fragpipe.nesvilab.org/docs/tutorial_fragpipe.html) and the [label-free quantification tutorial](https://fragpipe.nesvilab.org/docs/tutorial_lfq.html). For diaPASEF data, see the [DIA tutorial](https://fragpipe.nesvilab.org/docs/tutorial_DIA.html).
 
-__Bruker's native library needs [Visual C++ Redistributable for Visual Studio 2017](https://aka.ms/vs/16/release/VC_redist.x64.exe) in Windows.__ If you see an error saying cannot find Bruker native library, please try to install the Visual C++ redistibutable.
+| Step | Tool | FragPipe tab |
+|---|---|---|
+| Input | The .d folders, with the data type of each read from its contents | Workflow |
+| Search | **MSFragger**: database search | MSFragger |
+| Validation | **MSBooster** (rescoring, including predicted ion mobility), **Percolator**, **ProteinProphet**, and **Philosopher** | Validation |
+| Quantification | **IonQuant**: label-free quantification, with ion mobility tolerances | Quant (DDA MS1) |
+| Visualization | **FragViz**: interactive viewer for the results | Downstream |
 
-#### Configure FragPipe
-Please see the tutorials [here](https://fragpipe.nesvilab.org/docs/tutorial_fragpipe.html#configure-fragpipe) and [here](https://fragpipe.nesvilab.org/docs/tutorial_setup_fragpipe.html).
+> **What's new in FragPipe 25.0** (for users of earlier versions)
+>
+> * **Nothing to install or configure.** MSFragger, IonQuant, and the Bruker library that reads .d folders come with FragPipe. See [Setting up FragPipe](https://fragpipe.nesvilab.org/docs/tutorial_setup_fragpipe.html).
+> * **No MS data type to choose.** The *Regular MS* and *IM-MS* buttons of the Workflow tab are gone: adding a .d folder makes the analysis an ion mobility analysis.
+> * **The data type is read from each file.** FragPipe reads each .d folder you add and sets its *Data type*: DDA for ddaPASEF data, DIA for diaPASEF data. See [Load the .d folders](https://fragpipe.nesvilab.org/docs/tutorial_fragpipe_pasef.html#load-the-d-folders).
+> * **The Quant tab**: the IonQuant settings, including the ion mobility tolerances, are on the **DDA MS1** sub-tab of the **Quant** tab (previously the *Quant (MS1)* tab).
+> * **FragViz** replaces the FragPipe-PDV viewer, and every run writes `fragpipe-report.pdf`, a summary of the run, to the output folder.
 
-![](https://raw.githubusercontent.com/Nesvilab/FragPipe/gh-pages/images/share-config.png)
- 
- <br>
+## Before you start
+* **Load the .d folders, not converted files.** FragPipe uses ion mobility only when the inputs are .d folders: mzML files converted from timsTOF data are analyzed as data without ion mobility. The .mgf files written by Bruker's software are not recommended either: FragPipe warns that MSFragger's support for MGF files is limited, and MGF files have no MS1 spectra for quantification. Only timsTOF .d folders can be read directly; data from other Bruker instruments must be [converted to mzML](https://fragpipe.nesvilab.org/docs/tutorial_convert.html).
+* **On Windows**, the Bruker library that reads .d folders needs the [Microsoft Visual C++ Redistributable](https://aka.ms/vs/16/release/VC_redist.x64.exe), which is already installed on many computers. If FragPipe shows an error about the Bruker native library, install it and restart FragPipe (see [Troubleshooting](https://fragpipe.nesvilab.org/docs/tutorial_setup_fragpipe.html#troubleshooting)).
+* **Memory and disk space**: timsTOF data needs more of both than most data: likely 24 GB of RAM or more, and more disk space for quantification (see the [system requirements](https://fragpipe.nesvilab.org/docs/tutorial_setup_fragpipe.html#system-requirements)). The memory FragPipe may use is set with **RAM** on the Workflow tab (0 lets FragPipe choose).
+* **.mzBIN files**: the first time MSFragger searches a .d folder, it writes the spectra to an .mzBIN file next to it (X.d gives X.mzBIN). Later analyses of the same data reuse the .mzBIN file and start faster, so keep it next to its .d folder, and move them together. FragPipe does not delete .mzBIN files, even with **Delete temp files** checked on the Run tab.
 
-#### Add input files
-In the next tab, 'Select LC/MS Files', drag & drop raw PASEF files (.d extension, each data file is a folder) into the window or select 'Add files'. 'Add Folder Recursively' can also be used, make sure to remove any .d folders from the input list before continuing. If you have already run MSFragger on the .d files, make sure the .mzBIN files resulting from that analysis are in the same directory as the .d files to speed up the analysis.
+## Load the .d folders
+On the **Workflow** tab:
 
-Specify the appropriate labels for the replicates/fractions in your experiment.
+1. **Add the .d folders**: click **Add files** and select the .d folders (each run is a folder whose name ends in .d), or drag and drop them onto the file table. **Add folder recursively** adds every .d folder under the folder you choose, without looking inside the .d folders; remove anything else it adds with **Remove selected files**.
+2. **Check the Data type column.** While **Detect data types from file contents** is checked (the default), FragPipe reads each .d folder and sets **DDA** for ddaPASEF data (**DDA+** if its median isolation window is wider than 4 Th). If the box is unchecked, or the contents do not settle it, FragPipe goes by the path instead, and then takes a .d folder as DIA unless its path contains "dda". Point at a *Data type* cell to see how the type was chosen. To change it, select the rows and click **Set DDA**.
+3. **Assign experiments and bioreplicates.** In this example, the four HeLa runs are replicates of one sample: select them, click **Custom** next to *Set experiments* and enter `HeLa`, then click **Consecutive** next to *Set bioreplicates* to number them 1 to 4. Each run then gets its own folder of reports (HeLa_1 to HeLa_4), and the combined reports compare the four runs. For fractionated samples and other designs, see [Select workflow and add spectral files](https://fragpipe.nesvilab.org/docs/tutorial_fragpipe.html#select-workflow-and-add-spectral-files).
 
-**Note**: If you do not need to perform quantification, .mgf or \_calibrated.mgf files can be used instead of .d.
+![](https://raw.githubusercontent.com/Nesvilab/FragPipe/gh-pages/images/pasef-workflow-tab.png)
 
-![](https://raw.githubusercontent.com/Nesvilab/FragPipe/gh-pages/images/share-workflow.png)
+## Choose a workflow
+Choose the workflow for your experiment from the *Select a workflow* list at the top of the Workflow tab, as for any DDA data. There are no separate workflows for timsTOF data: FragPipe adjusts the analysis to ion mobility data by itself. For example:
 
-#### Group input files
-In the 'Select LC/MS Files' tab, indicate how you'd like PSM/peptide/protein reports to be generated.
+| Experiment | Workflow |
+|---|---|
+| Label-free quantification (this example) | **LFQ-MBR** |
+| Identification without quantification | **Basic-Search** |
+| Phosphoproteomics with label-free quantification | **LFQ-phospho** |
+| HLA immunopeptidomics | **Nonspecific-HLA** |
 
-##### For a single set of reports (search results from all input files merged)
-Leave the 'Experiment' and 'Bioreplicate' fields blank, and ensure that the 'Multi-Experiment Report' box on the 'Report' tab is not checked.
+See the [list of built-in workflows](https://fragpipe.nesvilab.org/docs/tutorial_fragpipe_workflows.html) for the others.
 
-##### For reports with results from different replicates shown in separate columns
-Indicate the 'Experiment' and 'Bioreplicate' for each input file as shown below, where there are three replicates for two experimental conditions. On the 'Report' tab, check 'Multi-Experiment Report'. 
-![](https://raw.githubusercontent.com/Nesvilab/FragPipe/gh-pages/images/specify_replicates_pasef.png)
+## Sequence database
+Choose or download the protein sequence database on the **Database** tab as for any other data: see [Specify a protein sequence database](https://fragpipe.nesvilab.org/docs/tutorial_fragpipe.html#specify-a-protein-sequence-database). For human samples such as the HeLa runs of this example, click **Download** and get the human proteome from UniProt, with decoys and common contaminants added.
 
-##### For reports with results from different fractionated replicates shown in separate columns
-Indicate the 'Experiment' and 'Bioreplicate' for each input file as shown below, where each replicate (rep1, rep2) of two experimental conditions is composed of two fractions. Different fractions (1 & 2) from the same sample should have the same 'Experiment'/'Bioreplicate' name. On the 'Report' tab, check 'Multi-Experiment Report'.
-![](https://raw.githubusercontent.com/Nesvilab/FragPipe/gh-pages/images/specify_fractions_pasef.png)
-<br>
+## Search and validation settings
+* **MSFragger** has no settings specific to timsTOF data: the search settings of the workflow apply to .d folders as they are. To change them, see [Configure MSFragger search](https://fragpipe.nesvilab.org/docs/tutorial_fragpipe.html#configure-msfragger-search).
+* **MSBooster** (**Rescoring (MSBooster)** on the **Validation** tab) predicts the ion mobility of each peptide when the inputs are .d folders, besides its retention time and spectrum, and adds how well the measured ion mobility matches the prediction as a feature for Percolator.
 
-**Note:** for compatibility with REPRINT ([Resource for Evaluation of Protein Interaction Networks](https://reprint-apms.org/)), 'Experiment' names should be written as `gene_condition`, e.g. `HDAC8_control`.
+## Quantification settings
+Label-free quantification is set up on the **DDA MS1** sub-tab of the **Quant** tab, as described in [Quantification settings](https://fragpipe.nesvilab.org/docs/tutorial_lfq.html#quantification-settings) of the label-free quantification tutorial.
+With .d folders, IonQuant also uses the ion mobility (1/K<sub>0</sub>) of the precursors. The **IM (1/k0)** column under **Advanced options** sets the ion mobility tolerance for quantification (**Tolerance**, 0.05 in the LFQ-MBR workflow) and for match-between-runs (**MBR tolerance**, also 0.05). These tolerances are used only for ion mobility data.
 
-<br>
+![](https://raw.githubusercontent.com/Nesvilab/FragPipe/gh-pages/images/fragpipe-quant-ionquant.png)
 
-#### Specify a protein sequence database
-In the 'Database' tab,
+## Run the analysis
+On the **Run** tab, set the **Output dir** to a new folder for the results, and click **RUN**. The first analysis of a .d folder takes longer, because MSFragger first writes its .mzBIN file (see [Before you start](https://fragpipe.nesvilab.org/docs/tutorial_fragpipe_pasef.html#before-you-start)).
 
-If you haven't made a database file using FragPipe/Philosopher before, select 'Download' to fetch one from Uniprot. Then choose your options and select an organism (use the uniprot proteome ID to specify your own, e.g. 'UP000000625' for E. coli).
+![](https://raw.githubusercontent.com/Nesvilab/FragPipe/gh-pages/images/pasef-run-tab.png)
 
-Use 'Browse' to select a FASTA file from a previous FragPipe/Philosopher analysis.
+To view the results in FragViz on another computer, check **Save FragViz project** before clicking **RUN**. With **Include raw data** also checked, the .d folders are stored whole in the project, which can make it much larger. For more on the Run tab, see [Run FragPipe](https://fragpipe.nesvilab.org/docs/tutorial_fragpipe.html#run-fragpipe).
 
-If you need to use a custom FASTA database, it must follow a certain format and contain decoy sequences. Click 'Browse' to navigate to your custom FASTA. If you select 'Try Auto-Detect', 50% of the entries should contain the decoy tag. For help adding decoys and database formatting, see the instructions on the 'Database' tab or [here](https://github.com/Nesvilab/philosopher/wiki/Database).
+## Ion mobility in the results
+The output folder holds the same reports as for other data, described in the [guide to FragPipe results](https://fragpipe.nesvilab.org/docs/tutorial_fragpipe_outputs.html). For timsTOF data, [psm.tsv](https://fragpipe.nesvilab.org/docs/tutorial_fragpipe_outputs.html#psmtsv) also has:
+* **Ion Mobility**: the ion mobility (1/K<sub>0</sub>) of the precursor.
+* Ion mobility columns of the precursor's MS1 peak, such as **Apex Ion Mobility**, from IonQuant.
+* **IMScore**: how well the ion mobility matches MSBooster's prediction.
 
+To explore the results, click **Open FragViz** on the **Downstream** tab: see [Visualizing results in FragViz](https://fragpipe.nesvilab.org/docs/tutorial_lfq.html#visualizing-results-in-fragviz) in the label-free quantification tutorial.
 
-![](https://raw.githubusercontent.com/Nesvilab/FragPipe/gh-pages/images/share-database.png)
+## Key references
+Yu, F., Haynes, S. E., Teo, G. C., Avtonomov, D. M., Polasky, D. A., & Nesvizhskii, A. I. (2020). [Fast quantitative analysis of timsTOF PASEF data with MSFragger and IonQuant](https://doi.org/10.1074/mcp.TIR120.002048). Molecular & Cellular Proteomics, 19(9), 1575-1585.
 
-<br>
-
-#### Set MSFragger search parameters
-In the 'MSFragger' tab, Specify the search parameters you want to use. For more information on these parameters, see the [MSFragger wiki page](https://github.com/Nesvilab/MSFragger/wiki/Setting-the-Parameters). 
- 
-![](https://raw.githubusercontent.com/Nesvilab/FragPipe/gh-pages/images/share-msfragger.png)
- 
- 
- <br>
- 
-
-#### Set downstream processing parameters
-In the 'Downstream' tab, if you previously load one of the built-in workflows, you can skip to the next section.
-
-![](https://raw.githubusercontent.com/Nesvilab/FragPipe/gh-pages/images/share-validation.png)
-
-<br>
-
-#### Set quantification
-In the 'Quant (MS1)' tab, make sure 'IonQuant' is selected. We recommend using the defaults.
-
-![](https://raw.githubusercontent.com/Nesvilab/FragPipe/gh-pages/images/share-lfq.png)
-
- <br>
- 
-#### Run FragPipe
-1. Browse for the folder where you would like the search results to be written.
-2. The 'Print Commands' button can be used to see every line of commands that will be executed without actually running them.
-3. Press 'RUN' to begin the analysis!
-
-For more information, see the MSFragger [wiki](https://github.com/Nesvilab/MSFragger/wiki) for technical documentation and the [FAQ](https://github.com/Nesvilab/MSFragger/wiki/Frequently-Asked-Questions).
-
-![](https://raw.githubusercontent.com/Nesvilab/FragPipe/gh-pages/images/share-run.png)
-
+Yu, F., Haynes, S. E., & Nesvizhskii, A. I. (2021). [IonQuant enables accurate and sensitive label-free quantification with FDR-controlled match-between-runs](https://doi.org/10.1016/j.mcpro.2021.100077). Molecular & Cellular Proteomics, 20, 100077.

@@ -1,5 +1,7 @@
 # FragPipe in Chemoproteomics — Annotated Literature
 
+<div class="paper-list" data-noun="papers"></div>
+
 ---
 
 ## ABPP / Covalent Profiling and Ligandability Mapping

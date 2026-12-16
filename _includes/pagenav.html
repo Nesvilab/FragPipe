@@ -1,0 +1,31 @@
+{%- comment -%}
+  Previous/next links, from the order of the pages in _data/navigation.yml.
+{%- endcomment -%}
+{%- assign flat = "" | split: "" -%}
+{%- for s in site.data.navigation -%}
+  {%- for it in s.items -%}
+    {%- assign flat = flat | push: it -%}
+    {%- for c in it.children -%}{%- assign flat = flat | push: c -%}{%- endfor -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- assign idx = nil -%}
+{%- for it in flat -%}{%- if it.url == page.url -%}{%- assign idx = forloop.index0 -%}{%- endif -%}{%- endfor -%}
+{%- if idx != nil -%}
+  {%- assign last = flat.size | minus: 1 -%}
+  {%- assign pi = idx | minus: 1 -%}
+  {%- assign ni = idx | plus: 1 -%}
+<nav class="pagenav" aria-label="Previous and next pages">
+  {%- if idx > 0 -%}{%- assign prev = flat[pi] %}
+  <a class="pagenav-link prev" href="{{ prev.url | relative_url }}">
+    <span class="pagenav-dir">{% include icon.html name="chevron-left" %}Previous</span>
+    <span class="pagenav-title">{{ prev.title }}</span>
+  </a>
+  {%- else %}<span></span>{%- endif -%}
+  {%- if idx < last -%}{%- assign next = flat[ni] %}
+  <a class="pagenav-link next" href="{{ next.url | relative_url }}">
+    <span class="pagenav-dir">Next{% include icon.html name="chevron-right" %}</span>
+    <span class="pagenav-title">{{ next.title }}</span>
+  </a>
+  {%- endif %}
+</nav>
+{%- endif -%}

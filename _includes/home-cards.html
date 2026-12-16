@@ -1,0 +1,22 @@
+{%- comment -%}
+  Cards of the homepage: one for each section of _data/navigation.yml.
+{%- endcomment -%}
+<div class="section-cards">
+  {%- for s in site.data.navigation %}
+  <section class="section-card">
+    <div class="section-card-head">
+      <span class="section-card-icon">{% include icon.html name=s.icon %}</span>
+      <div>
+        <h3 class="section-card-title">{{ s.section }}</h3>
+        <p class="section-card-blurb">{{ s.blurb }}</p>
+      </div>
+    </div>
+    <ul class="section-card-links">
+      {%- for it in s.items %}
+      {%- if it.url == "/" %}{% continue %}{% endif %}
+      <li><a href="{{ it.url | relative_url }}" title="{{ it.desc }}">{{ it.title }}</a></li>
+      {%- endfor %}
+    </ul>
+  </section>
+  {%- endfor %}
+</div>

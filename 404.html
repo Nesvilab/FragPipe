@@ -1,0 +1,17 @@
+---
+layout: default
+title: Page not found
+permalink: /404.html
+sitemap: false
+bare: true
+---
+<div class="not-found">
+  <p class="not-found-code">404</p>
+  <h1>Page not found</h1>
+  <p>The page you asked for is not here. It may have been renamed or merged into another tutorial.</p>
+  <div class="hero-actions">
+    <button type="button" class="btn btn-primary" data-search-open>{% include icon.html name="search" %}Search the docs</button>
+    <a class="btn btn-ghost" href="{{ '/' | relative_url }}">{% include icon.html name="book" %}All tutorials</a>
+  </div>
+  <p class="not-found-hint">Still stuck? <a href="https://github.com/Nesvilab/FragPipe/issues">Ask on the FragPipe issue tracker</a>.</p>
+</div>

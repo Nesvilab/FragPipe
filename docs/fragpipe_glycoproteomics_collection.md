@@ -2,6 +2,8 @@
 
 Curated collection of recent manuscripts (last 12 months; compiled in January 2026) that used the MSFragger/FragPipe computational platform for glycoproteomics and related applications.
 
+<div class="paper-list" data-noun="papers"></div>
+
 ---
 
 **Uncovering protein glycosylation dynamics and heterogeneity using deep quantitative glycoprofiling (DQGlyco)**  
@@ -19,7 +21,6 @@ DeBono, N.J.; D’Andrea, S.; Bandala-Sanchez, E.; Goddard-Borger, E.; Zenaidee,
 Structural glycoproteomics study defining how site-specific N- and O-glycosylation of soluble CD52 governs immunosuppressive activity via selective binding to the HMGB1 Box B domain. High-resolution LC–MS/MS with MSFragger/FragPipe glycoproteomics workflows enabled confident localization of a low-occupancy but functionally critical O-glycosylation site at Thr8 and detailed characterization of highly sialylated N-glycans. These experimentally defined glycoforms informed molecular dynamics simulations revealing atomistic glycan-mediated interactions underlying HMGB1 Box B specificity and downstream SIGLEC-10 engagement.
 
 ---
-
 
 **Glycoproteomic and single-protein glycomic analyses reveal zwitterionic N-glycans on natural and recombinant proteins derived from insect cells**  
 Yan, S.; Vanbeselaere, J.; Ives, C.; Stenitzer, D.; Nuschy, L.; Wöls, F.; Paschinger, K.; Fadda, E.; Stadlmann, J.; Wilson, I.B.H.; *Molecular & Cellular Proteomics*. 2025.  
@@ -139,6 +140,3 @@ Wantuch, P.L.; Robinson, L.S.; Knoot, C.J.; Darwech, I.; Matsuguma, A.M.; Vinogr
 Development and preclinical evaluation of a tetravalent *K. pneumoniae* capsule bioconjugate vaccine (K1, K2, KL102, KL107) assessed in immunocompetent and immunocompromised murine bacteremia models. Mass spectrometry was used to characterize vaccine glycoproteins, with intact glycopeptide LC–MS/MS data analyzed using MSFragger in open-search mode to confirm glycan masses and localize polysaccharide attachment sites on the EPA carrier protein. MSFragger-supported glycopeptide identification and annotation (including EThcD and CID spectra) were used to verify glycoform composition and site occupancy prior to in vivo studies, providing analytical validation of bioconjugate structure without extensive downstream computational modeling. 
 
 ---
-
-
-

@@ -1,0 +1,188 @@
+# The navigator pane (sidebar), the homepage cards, and the previous/next links
+# at the bottom of each page are all generated from this file.
+#
+# A new page under docs/ must be added here, or it is not listed anywhere.
+# Keys:
+#   section  name of a group of pages
+#   icon     icon of the group (see _includes/icon.html)
+#   blurb    one line about the group, shown on its homepage card
+#   items    pages of the group, in order
+#     title     name of the page in the sidebar (keep it short)
+#     url       path of the page, starting with /
+#     desc      one line about the page (shown on hover and in search)
+#     children  pages listed under this page (optional, one level only)
+
+- section: Getting started
+  icon: rocket
+  blurb: Install FragPipe, run your first analysis, and read the results.
+  items:
+    - title: Overview
+      url: /
+      desc: The FragPipe homepage
+    - title: Setting up FragPipe
+      url: /docs/tutorial_setup_fragpipe.html
+      desc: Download, install, and update FragPipe
+    - title: Using FragPipe
+      url: /docs/tutorial_fragpipe.html
+      desc: The general tutorial, covering every tab of FragPipe
+    - title: Built-in workflows
+      url: /docs/tutorial_fragpipe_workflows.html
+      desc: The workflows that come with FragPipe, and what each one does
+    - title: Output files
+      url: /docs/tutorial_fragpipe_outputs.html
+      desc: The output folder, and the columns of every report
+    - title: Viewing results with FragViz
+      url: /docs/tutorial_fragviz.html
+      desc: Browse proteins, peptides, spectra, and chromatograms
+    - title: Converting files to mzML
+      url: /docs/tutorial_convert.html
+      desc: Convert spectral files with MSConvert
+
+- section: Running FragPipe
+  icon: terminal
+  blurb: The command line, the run queue, containers, and Linux servers.
+  items:
+    - title: Command line (headless)
+      url: /docs/tutorial_headless.html
+      desc: Run FragPipe without its graphical interface
+    - title: Run queue and jobs
+      url: /docs/tutorial_batch.html
+      desc: Run several analyses one after another
+    - title: Docker and Singularity
+      url: /docs/tutorial_docker.html
+      desc: Pull and run the FragPipe container image
+    - title: Linux
+      url: /docs/tutorial_linux.html
+      desc: Install and run FragPipe on Linux
+    - title: Remote server (X forwarding)
+      url: /docs/tutorial_setup_x_forwarding.html
+      desc: Use the FragPipe window of a remote Linux server
+
+- section: DIA
+  icon: layers
+  blurb: Empirical, predicted, and screened predicted spectral libraries.
+  items:
+    - title: DIA analysis
+      url: /docs/tutorial_DIA.html
+      desc: Choose a DIA workflow and run it on an example dataset
+    - title: FragDIA
+      url: /docs/tutorial_fragdia.html
+      desc: Library search and quantification of DIA data
+    - title: FragCast
+      url: /docs/tutorial_fragcast.html
+      desc: Prediction of spectra, retention times, and ion mobilities
+    - title: Transfer learning
+      url: /docs/tutorial_transfer_learning.html
+      desc: Fine-tune FragCast on your own data
+      children:
+        - title: QC figures
+          url: /docs/transfer_learning_QCfigures.html
+          desc: Quality control figures of transfer learning
+
+- section: Quantification
+  icon: chart
+  blurb: Label-free, isobaric (TMT, iTRAQ), and MS1-labeled quantification.
+  items:
+    - title: Label-free (LFQ)
+      url: /docs/tutorial_lfq.html
+      desc: Label-free quantification with match-between-runs
+    - title: TMT, single plex
+      url: /docs/tutorial_tmt.html
+      desc: Quantification of one TMT plex
+    - title: TMT, multiple plexes
+      url: /docs/tutorial_tmt-2plexes.html
+      desc: Several TMT plexes with a pooled reference sample
+    - title: SLC-ABPP
+      url: /docs/tutorial_abpp.html
+      desc: Activity-based profiling of reactive cysteines
+    - title: SILAC and dimethyl
+      url: /docs/tutorial_silac.html
+      desc: MS1-labeled quantification
+    - title: timsTOF ddaPASEF
+      url: /docs/tutorial_fragpipe_pasef.html
+      desc: Analyze timsTOF ddaPASEF data
+
+- section: PTM and modification searches
+  icon: target
+  blurb: Open, mass offset, labile, and glyco searches for modifications.
+  items:
+    - title: Open search
+      url: /docs/tutorial_open.html
+      desc: Find unexpected modifications with a wide precursor window
+    - title: Mass offset search
+      url: /docs/tutorial_offset.html
+      desc: Search a list of modification masses
+      children:
+        - title: Common mass offsets
+          url: /docs/common_mass_offsets.html
+          desc: The mass offsets of the Mass-Offset-CommonPTMs workflow
+    - title: Histone PTMs (HiP-Frag)
+      url: /docs/tutorial_DMO_histones_example.html
+      desc: Detailed mass offset search for histone modifications
+    - title: Labile PTMs
+      url: /docs/tutorial_labile.html
+      desc: Labile search mode of MSFragger
+    - title: Glycoproteomics
+      url: /docs/tutorial_glyco.html
+      desc: N- and O-glycoproteomics with FragPipe
+      children:
+        - title: Example glyco analysis
+          url: /docs/tutorial_glyco_example.html
+          desc: A complete N-glycoproteomics example
+    - title: Custom mass offsets
+      url: /docs/tutorial_custom_mass_offset.html
+      desc: A custom mass offset workflow, for RNA crosslinking
+    - title: Diagnostic ion mining
+      url: /docs/tutorial_diagnostic_mining.html
+      desc: Find diagnostic ions of modifications with PTM-Shepherd
+    - title: FPOP
+      url: /docs/tutorial_fpop.html
+      desc: Fast photochemical oxidation of proteins
+
+- section: Advanced searches
+  icon: sliders
+  blurb: Novel peptides, de novo sequencing, group FDR, prediction models, and protein databases.
+  items:
+    - title: Two-pass search
+      url: /docs/tutorial_two_pass_search.html
+      desc: Find novel and variant peptides with a second search
+    - title: Group FDR
+      url: /docs/tutorial_group_fdr.html
+      desc: FDR estimated separately for groups of peptides
+    - title: De novo sequencing
+      url: /docs/tutorial_denovo.html
+      desc: Read peptides from their spectra with FragNovo
+    - title: Koina models in MSBooster
+      url: /docs/tutorial_koina.html
+      desc: Use prediction models from Koina for rescoring
+    - title: Protein headers
+      url: /docs/how_philosopher_parst_portein_headers.html
+      desc: How Philosopher reads the headers of a FASTA database
+
+- section: Other tools
+  icon: share
+  blurb: Take FragPipe results to MSstats, Skyline, and Perseus.
+  items:
+    - title: MSstats
+      url: /docs/tutorial_msstats.html
+      desc: Statistical analysis of IonQuant and FragDIA results
+    - title: Skyline
+      url: /docs/tutorial_skyline.html
+      desc: Export the results to Skyline
+    - title: Perseus
+      url: /docs/tutorial_perseus.html
+      desc: Import the results into Perseus
+
+- section: Papers using FragPipe
+  icon: book
+  blurb: Annotated collections of published work that used FragPipe.
+  items:
+    - title: Chemoproteomics
+      url: /docs/fragpipe_chemoproteomics_collection.html
+      desc: Chemoproteomics papers that used FragPipe
+    - title: Immunopeptidomics
+      url: /docs/fragpipe_immunopeptidomics_collection.html
+      desc: Immunopeptidomics papers that used FragPipe
+    - title: Glycoproteomics
+      url: /docs/fragpipe_glycoproteomics_collection.html
+      desc: Glycoproteomics papers that used FragPipe
