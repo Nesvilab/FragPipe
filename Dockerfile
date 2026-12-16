@@ -1,3 +1,9 @@
+# Builds a Docker image of FragPipe for Linux. FragPipe 25.0 and later are downloaded from
+# https://fragpipe.info/fragpipe/ after registration, not from GitHub. Download
+# FragPipe-<version>-linux.zip there, put it beside this Dockerfile, and run
+#   docker build -t fragpipe:25.0 .
+# For another version, add --build-arg FRAGPIPE_VERSION=<version>. The build needs BuildKit,
+# which Docker 23 and later use by default.
 FROM ubuntu:24.04
 USER root
 ARG DEBIAN_FRONTEND=noninteractive
@@ -31,9 +37,11 @@ WORKDIR /fragpipe_bin
 RUN mkdir tmp
 RUN chmod 777 tmp
 
-# download and install fragPipe
-RUN wget https://github.com/Nesvilab/FragPipe/releases/download/25.0/FragPipe-25.0-linux.zip -P fragpipe-25.0
-RUN unzip fragpipe-25.0/FragPipe-25.0-linux.zip -d fragpipe-25.0
+# install FragPipe from the Linux zip beside this Dockerfile. The zip is mounted for this step
+# only, so it does not stay in the image.
+ARG FRAGPIPE_VERSION=25.0
+RUN --mount=type=bind,source=FragPipe-${FRAGPIPE_VERSION}-linux.zip,target=/tmp/fragpipe.zip \
+    unzip /tmp/fragpipe.zip -d fragpipe-${FRAGPIPE_VERSION}
 RUN chmod -R 777 /fragpipe_bin
 
 # set environment variables
